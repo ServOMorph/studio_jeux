@@ -1,0 +1,9 @@
+{
+  "biome_visite": 1,
+  "salle_secrete": 1,
+  "elite_vaincu": 1,
+  "boss_vaincu": 2,
+  "resurrection": 1,
+  "bonus_victoire": 3,
+  "multiplicateur_echec": 0.5
+}

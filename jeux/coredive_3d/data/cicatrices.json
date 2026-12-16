@@ -1,0 +1,12 @@
+{
+  "types": {
+    "sang": {"nom": "Cicatrice du Sang", "texte": "-10 % de vie maximale", "mods": {"pv_max_mult": 0.9}},
+    "os": {"nom": "Cicatrice de l'Os", "texte": "Déplacement ralenti", "mods": {"vitesse_mult": 0.92}},
+    "ame": {"nom": "Cicatrice de l'Âme", "texte": "Soins moins efficaces", "mods": {"soin_mult": 0.75}},
+    "peur": {"nom": "Cicatrice de la Peur", "texte": "Les ennemis te repèrent plus vite", "mods": {"detection_mult": 1.35}},
+    "noyau": {"nom": "Cicatrice du Noyau", "texte": "+20 % de dégâts, -20 % de vie maximale", "mods": {"degats_mult": 1.2, "pv_max_mult": 0.8}}
+  },
+  "planchers": {"pv_max": 2, "vitesse_mult": 0.5, "soin_mult": 0.3, "degats_mult": 0.5},
+  "plafonds": {"detection_mult": 3.0, "degats_mult": 3.0},
+  "escalade_gardien": [1.0, 1.3, 1.6, 2.0, 2.5]
+}

@@ -1,0 +1,8 @@
+{
+  "armure_bois": {"pv_max": 8, "reduction": 1},
+  "armure_cuivre": {"pv_max": 9, "reduction": 1},
+  "armure_renforcee": {"pv_max": 10, "reduction": 2},
+  "armure_cristal": {"pv_max": 11, "reduction": 2},
+  "armure_volcanique": {"pv_max": 12, "reduction": 3},
+  "armure_noyau": {"pv_max": 14, "reduction": 4}
+}

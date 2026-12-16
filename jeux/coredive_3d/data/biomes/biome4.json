@@ -1,0 +1,6 @@
+{"id": "biome4", "nom": "Descente vers le Noyau", "etoiles": 4, "direction": "bas", "salles": [8, 10], "branches": [1, 2],
+ "gabarits": {"terrasses": 3, "pont": 3, "fosse": 2, "piliers": 2, "colonnade": 2, "balcons": 1},
+ "ennemis": {"revenant": 4, "creature_corrompue": 3, "manifestation_voile": 2}, "ennemis_par_salle": [3, 6], "elite_proba": 0.22, "elite_mult": {"pv": 2.0, "degats": 1.5},
+ "gisements": {"minerai_abyssal": 7, "fragment_noyau": 6}, "gisements_par_salle": [2, 3],
+ "boss": "gardien_noyau", "porteurs": {"forgeron_maudit": 0.7}, "etabli": 3, "decouvertes": "Salle B4", "lave": true,
+ "theme": {"sol": "#2a1d1c", "sol2": "#3a2320", "mur": "#231a1c", "accent": "#ff6a2a", "brouillard": "#3a0f0a", "densite": 0.03, "ambiante": "#804030", "energie_ambiante": 0.45, "soleil": "#ff8a4a", "energie_soleil": 0.5, "ciel": "#0c0405", "decor": ["obsidienne", "braise", "monolithe", "fissure"], "plafond": true, "musique": "biome4"}}

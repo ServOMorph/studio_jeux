@@ -1,0 +1,15 @@
+{
+  "bois": {"nom": "Bois", "biome": "biome1", "niveau": 1, "gisement": {"pv": 2, "forme": "souche", "couleur": "#7a5230"}},
+  "pierre": {"nom": "Pierre", "biome": "biome1", "niveau": 1, "gisement": {"pv": 3, "forme": "roche", "couleur": "#8b8d92"}},
+  "cuivre": {"nom": "Cuivre", "biome": "biome1", "niveau": 1, "gisement": {"pv": 3, "forme": "filon", "couleur": "#d0773a"}},
+  "cuir": {"nom": "Cuir", "biome": "biome1", "niveau": 1},
+  "fer": {"nom": "Fer", "biome": "biome2", "niveau": 2, "gisement": {"pv": 4, "forme": "filon", "couleur": "#b9bcc6"}},
+  "charbon": {"nom": "Charbon", "biome": "biome2", "niveau": 2, "gisement": {"pv": 3, "forme": "roche", "couleur": "#24242a"}},
+  "minerai_sombre": {"nom": "Minerai sombre", "biome": "biome2", "niveau": 2, "gisement": {"pv": 5, "forme": "filon", "couleur": "#5a3d86"}},
+  "cristal": {"nom": "Cristal", "biome": "biome3", "niveau": 2, "gisement": {"pv": 4, "forme": "cristal", "couleur": "#6fe3ff"}},
+  "minerai_celeste": {"nom": "Minerai céleste", "biome": "biome3", "niveau": 2, "gisement": {"pv": 5, "forme": "filon", "couleur": "#f2e6a0"}},
+  "essence_vent": {"nom": "Essence de vent", "biome": "biome3", "niveau": 2},
+  "fragment_noyau": {"nom": "Fragment du Noyau", "biome": "biome4", "niveau": 3, "gisement": {"pv": 6, "forme": "cristal", "couleur": "#ff7a2a"}},
+  "minerai_abyssal": {"nom": "Minerai abyssal", "biome": "biome4", "niveau": 3, "gisement": {"pv": 6, "forme": "filon", "couleur": "#b02a4a"}},
+  "essence_voile": {"nom": "Essence du Voile", "biome": "voile", "niveau": 3}
+}

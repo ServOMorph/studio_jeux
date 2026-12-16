@@ -1,0 +1,5 @@
+{
+  "potion_petite": {"soin": 3},
+  "bombe_instable": {"explosion": {"degats": 6, "rayon": 4.5, "delai": 1.0}},
+  "elixir_resurgence": {"soin_complet": true, "bonus_degats": 1.5, "duree_bonus": 20.0}
+}

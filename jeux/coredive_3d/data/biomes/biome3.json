@@ -1,0 +1,6 @@
+{"id": "biome3", "nom": "Îles Célestes", "etoiles": 3, "direction": "haut", "salles": [7, 9], "branches": [1, 2],
+ "gabarits": {"ilots": 4, "spirale": 3, "piliers": 2, "pont": 1, "balcons": 1},
+ "ennemis": {"sentinelle_volante": 3, "elementaire_vent": 3, "creature_celeste": 3, "gardien_cristallin": 2}, "ennemis_par_salle": [3, 5], "elite_proba": 0.18, "elite_mult": {"pv": 2.0, "degats": 1.5},
+ "gisements": {"cristal": 7, "minerai_celeste": 5}, "gisements_par_salle": [2, 3],
+ "boss": "orage_eternel", "porteurs": {"archiviste_perdu": 0.5, "golem_artisan": 0.5}, "etabli": 2, "decouvertes": "Salle B3", "vide": true,
+ "theme": {"sol": "#8a93a8", "sol2": "#b8c2d6", "mur": "#9aa6c0", "accent": "#6fe3ff", "brouillard": "#9cc4f0", "densite": 0.006, "ambiante": "#c8dcff", "energie_ambiante": 0.9, "soleil": "#fff6e0", "energie_soleil": 2.0, "ciel": "#5aa0e8", "decor": ["cristal", "ruine", "nuage", "herbe_claire"], "plafond": false, "musique": "biome3"}}

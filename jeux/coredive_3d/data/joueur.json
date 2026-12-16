@@ -1,0 +1,10 @@
+{
+  "modele": "paladin",
+  "deplacement": {"vitesse": 5.5, "course": 8.8, "acceleration": 42.0, "freinage": 36.0, "controle_air": 16.0, "chute_max": 42.0},
+  "saut": {"vitesse": 9.6, "gravite": 26.0, "gravite_chute": 34.0, "coyote": 0.1, "tampon": 0.12, "coupe": 0.45, "double_vitesse": 8.8},
+  "grappin": {"portee": 24.0, "vitesse": 26.0, "recharge": 1.0, "distance_arret": 1.8, "duree_max": 1.6},
+  "combat": {"pv_max": 6, "degats": 2, "portee": 2.4, "angle_deg": 120.0, "impact": 0.12, "duree": 0.34, "recharge": 0.42, "recul": 7.0},
+  "blessure": {"recul": 7.0, "rebond": 5.0, "etourdissement": 0.18, "invulnerabilite": 0.8, "degats_vide": 1},
+  "minage": {"niveau_base": 1},
+  "interaction": {"portee": 2.6}
+}

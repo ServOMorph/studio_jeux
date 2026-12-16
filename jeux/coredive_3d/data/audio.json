@@ -1,0 +1,190 @@
+{
+  "effets": {
+    "saut": {
+      "fichier": "res://assets/audio/effets/saut.ogg",
+      "volume_db": 0.0,
+      "variation": 0.08
+    },
+    "double_saut": {
+      "fichier": "res://assets/audio/effets/double_saut.ogg",
+      "volume_db": 0.0,
+      "variation": 0.08
+    },
+    "atterrissage": {
+      "fichier": "res://assets/audio/effets/atterrissage.ogg",
+      "volume_db": -2.0,
+      "variation": 0.1
+    },
+    "pas": {
+      "fichier": "res://assets/audio/effets/pas.ogg",
+      "volume_db": -8.0,
+      "variation": 0.15
+    },
+    "attaque_melee": {
+      "fichier": "res://assets/audio/effets/attaque_melee.ogg",
+      "volume_db": 0.0,
+      "variation": 0.1
+    },
+    "attaque_distance": {
+      "fichier": "res://assets/audio/effets/attaque_distance.ogg",
+      "volume_db": -1.0,
+      "variation": 0.08
+    },
+    "impact": {
+      "fichier": "res://assets/audio/effets/impact.ogg",
+      "volume_db": 2.0,
+      "variation": 0.1
+    },
+    "coup_recu": {
+      "fichier": "res://assets/audio/effets/coup_recu.ogg",
+      "volume_db": 0.0,
+      "variation": 0.06
+    },
+    "minage": {
+      "fichier": "res://assets/audio/effets/minage.ogg",
+      "volume_db": -2.0,
+      "variation": 0.12
+    },
+    "minerai_casse": {
+      "fichier": "res://assets/audio/effets/minerai_casse.ogg",
+      "volume_db": 0.0,
+      "variation": 0.08
+    },
+    "fabrication": {
+      "fichier": "res://assets/audio/effets/fabrication.ogg",
+      "volume_db": -1.0,
+      "variation": 0.05
+    },
+    "decouverte_recette": {
+      "fichier": "res://assets/audio/effets/decouverte_recette.ogg",
+      "volume_db": 0.0,
+      "variation": 0.0
+    },
+    "maitrise_recette": {
+      "fichier": "res://assets/audio/effets/maitrise_recette.ogg",
+      "volume_db": 0.0,
+      "variation": 0.0
+    },
+    "mort": {
+      "fichier": "res://assets/audio/effets/mort.ogg",
+      "volume_db": 0.0,
+      "variation": 0.0
+    },
+    "resurrection": {
+      "fichier": "res://assets/audio/effets/resurrection.ogg",
+      "volume_db": 0.0,
+      "variation": 0.0
+    },
+    "victoire_boss": {
+      "fichier": "res://assets/audio/effets/victoire_boss.ogg",
+      "volume_db": 0.0,
+      "variation": 0.0
+    },
+    "menu_ouvrir": {
+      "fichier": "res://assets/audio/effets/menu_ouvrir.ogg",
+      "volume_db": -4.0,
+      "variation": 0.03
+    },
+    "menu_valider": {
+      "fichier": "res://assets/audio/effets/menu_valider.ogg",
+      "volume_db": -4.0,
+      "variation": 0.03
+    },
+    "menu_refus": {
+      "fichier": "res://assets/audio/effets/menu_refus.ogg",
+      "volume_db": -4.0,
+      "variation": 0.03
+    },
+    "grappin": {
+      "fichier": "res://assets/audio/effets/grappin.ogg",
+      "volume_db": -1.0,
+      "variation": 0.08
+    },
+    "portail": {
+      "fichier": "res://assets/audio/effets/portail.ogg",
+      "volume_db": -1.0,
+      "variation": 0.04
+    },
+    "potion": {
+      "fichier": "res://assets/audio/effets/potion.ogg",
+      "volume_db": 2.0,
+      "variation": 0.06
+    },
+    "explosion": {
+      "fichier": "res://assets/audio/effets/explosion.ogg",
+      "volume_db": 0.0,
+      "variation": 0.1
+    },
+    "alerte_zone": {
+      "fichier": "res://assets/audio/effets/alerte_zone.ogg",
+      "volume_db": -2.0,
+      "variation": 0.0
+    },
+    "tir_ennemi": {
+      "fichier": "res://assets/audio/effets/tir_ennemi.ogg",
+      "volume_db": -3.0,
+      "variation": 0.1
+    },
+    "ennemi_mort": {
+      "fichier": "res://assets/audio/effets/ennemi_mort.ogg",
+      "volume_db": -1.0,
+      "variation": 0.1
+    },
+    "boss_rugit": {
+      "fichier": "res://assets/audio/effets/boss_rugit.ogg",
+      "volume_db": 0.0,
+      "variation": 0.04
+    },
+    "cicatrice": {
+      "fichier": "res://assets/audio/effets/cicatrice.ogg",
+      "volume_db": -1.0,
+      "variation": 0.03
+    }
+  },
+  "musiques": {
+    "titre": {
+      "fichier": "res://assets/audio/musiques/titre.ogg",
+      "volume_db": -6.0
+    },
+    "hub": {
+      "fichier": "res://assets/audio/musiques/hub.ogg",
+      "volume_db": -6.0
+    },
+    "biome1": {
+      "fichier": "res://assets/audio/musiques/biome1.ogg",
+      "volume_db": -6.0
+    },
+    "biome2": {
+      "fichier": "res://assets/audio/musiques/biome2.ogg",
+      "volume_db": -6.0
+    },
+    "biome3": {
+      "fichier": "res://assets/audio/musiques/biome3.ogg",
+      "volume_db": -6.0
+    },
+    "biome4": {
+      "fichier": "res://assets/audio/musiques/biome4.ogg",
+      "volume_db": -6.0
+    },
+    "boss": {
+      "fichier": "res://assets/audio/musiques/boss.ogg",
+      "volume_db": -6.0
+    },
+    "voile": {
+      "fichier": "res://assets/audio/musiques/voile.ogg",
+      "volume_db": -6.0
+    },
+    "miroir": {
+      "fichier": "res://assets/audio/musiques/miroir.ogg",
+      "volume_db": -6.0
+    },
+    "victoire": {
+      "fichier": "res://assets/audio/musiques/victoire.ogg",
+      "volume_db": -6.0
+    },
+    "defaite": {
+      "fichier": "res://assets/audio/musiques/defaite.ogg",
+      "volume_db": -6.0
+    }
+  }
+}

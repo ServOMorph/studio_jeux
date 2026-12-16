@@ -1,0 +1,5 @@
+{
+  "bottes_vent": {"vitesse_mult": 1.12, "saut_mult": 1.15},
+  "couronne_spectrale": {"degats_mult": 1.25},
+  "anneau_revenants": {"attenuation_cicatrices": 0.5}
+}

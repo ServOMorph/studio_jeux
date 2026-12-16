@@ -1,0 +1,6 @@
+{"id": "biome1", "nom": "Galeries Verdoyantes", "etoiles": 1, "direction": "est", "salles": [5, 7], "branches": [1, 2],
+ "gabarits": {"plaine": 3, "terrasses": 2, "piliers": 2, "pont": 1, "fosse": 1, "colonnade": 1, "balcons": 1},
+ "ennemis": {"limace": 4, "scarabee": 3, "chauve_souris": 3, "creature_vegetale": 2}, "ennemis_par_salle": [2, 4], "elite_proba": 0.12, "elite_mult": {"pv": 2.0, "degats": 1.5},
+ "gisements": {"bois": 6, "pierre": 6, "cuivre": 5}, "gisements_par_salle": [2, 4],
+ "boss": "gardien_racines", "porteurs": {"archiviste_perdu": 0.6}, "etabli": 0, "decouvertes": "Salle B1",
+ "theme": {"sol": "#3d5a34", "sol2": "#55492f", "mur": "#4a4436", "accent": "#7ad65a", "brouillard": "#27402a", "densite": 0.018, "ambiante": "#6f8f6a", "energie_ambiante": 0.55, "soleil": "#fff2c8", "energie_soleil": 1.5, "ciel": "#1c2b1e", "decor": ["champignon", "racine", "fougere", "rocher", "lueur"], "plafond": true, "musique": "biome1"}}

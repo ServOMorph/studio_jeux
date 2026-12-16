@@ -1,0 +1,6 @@
+{"id": "biome2", "nom": "Mines Obscures", "etoiles": 2, "direction": "ouest", "salles": [6, 8], "branches": [1, 2],
+ "gabarits": {"plaine": 2, "colonnade": 3, "piliers": 2, "pont": 2, "fosse": 2, "balcons": 1, "terrasses": 1},
+ "ennemis": {"mineur_spectral": 4, "golem_pierre": 2, "araignee": 3, "machine_abandonnee": 2}, "ennemis_par_salle": [3, 5], "elite_proba": 0.15, "elite_mult": {"pv": 2.0, "degats": 1.5},
+ "gisements": {"fer": 7, "charbon": 5, "minerai_sombre": 3}, "gisements_par_salle": [2, 4],
+ "boss": "foreur_maudit", "porteurs": {"mineur_porteur": 0.5, "golem_artisan": 0.5}, "etabli": 2, "decouvertes": "Salle B2", "sombre": true,
+ "theme": {"sol": "#3a3630", "sol2": "#2a2622", "mur": "#2c2a28", "accent": "#ffb03a", "brouillard": "#0b0a0c", "densite": 0.045, "ambiante": "#3a3a48", "energie_ambiante": 0.12, "soleil": "#8a8aa0", "energie_soleil": 0.0, "ciel": "#050506", "decor": ["etai", "rail", "rocher", "lanterne", "caisse"], "plafond": true, "musique": "biome2"}}

@@ -1,0 +1,13 @@
+{
+  "epee_bois": {"type": "melee", "degats": 3, "portee": 2.4, "niveau_pioche": 1},
+  "epee_cuivre": {"type": "melee", "degats": 4, "portee": 2.6, "niveau_pioche": 2},
+  "epee_fer": {"type": "melee", "degats": 5, "portee": 2.8, "niveau_pioche": 3},
+  "arc_bois": {"type": "distance", "degats": 3, "portee": 30.0, "vitesse_projectile": 30.0, "recharge": 0.5},
+  "arbalete_fer": {"type": "distance", "degats": 5, "portee": 36.0, "vitesse_projectile": 36.0, "recharge": 0.6},
+  "lance_cristalline": {"type": "melee", "degats": 6, "portee": 3.3},
+  "arc_celeste": {"type": "distance", "degats": 6, "portee": 42.0, "vitesse_projectile": 42.0, "recharge": 0.55},
+  "marteau_magmatique": {"type": "melee", "degats": 8, "portee": 3.0, "lourde": true},
+  "epee_tempete_noyau": {"type": "melee", "degats": 9, "portee": 3.2},
+  "lame_noyau": {"type": "melee", "degats": 10, "portee": 3.4},
+  "lame_spectrale": {"type": "melee", "degats": 8, "portee": 3.2, "bonus_voile": 1.5}
+}

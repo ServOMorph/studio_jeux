@@ -1,0 +1,24 @@
+{
+  "base": {"nom": "Le Miroir du Noyau", "modele": "paladin", "taille": 3.0, "teinte": "#c9f0ff", "spectral": true, "voile": true, "pv": 140, "contact": 3, "vitesse": 3.8, "rayon": 1.2, "pause": 0.9,
+    "attaques": [{"type": "charge", "vitesse": 13.0, "duree": 1.0, "degats": 3, "anim": "course"}, {"type": "frappe", "rayon": 5.5, "delai": 1.1, "degats": 3, "anim": "frappe"}]},
+  "pv_par_biome": 25,
+  "biomes": {
+    "biome1": {"corps": "humanoide", "pouvoir": "racines", "attaques": [{"type": "racines", "rayon": 4.0, "delai": 1.0, "degats": 2, "immobilise": 1.2, "anim": "magie"}, {"type": "invocation", "ennemi": "liane", "nombre": 2, "max": 4, "anim": "rugir"}]},
+    "biome2": {"corps": "golem", "pouvoir": "foreuse", "reduction": 1, "attaques": [{"type": "charge", "vitesse": 17.0, "duree": 1.2, "degats": 4, "anim": "course"}, {"type": "mines", "nombre": 3, "rayon": 4.0, "delai": 1.8, "degats": 3}]},
+    "biome3": {"corps": "spectre", "pouvoir": "tempete", "attaques": [{"type": "teleport", "distance": 8.0}, {"type": "eclairs", "nombre": 3, "rayon": 3.2, "delai": 0.9, "intervalle": 0.4, "degats": 3}, {"type": "salve", "nombre": 7, "ecart_deg": 30.0, "vitesse": 15.0, "degats": 2, "couleur": "#6fe3ff"}]},
+    "biome4": {"corps": "noyau", "pouvoir": "corruption", "attaques": [{"type": "onde", "rayon": 18.0, "vitesse": 9.0, "degats": 4, "repetitions": 1, "anim": "magie"}]}
+  },
+  "cicatrices": {
+    "sang": {"mutation": "saignement", "saignement": {"degats": 1, "ticks": 2, "intervalle": 1.5}, "pause_mult": 0.85},
+    "os": {"mutation": "bouclier_spectral", "reduction": 1},
+    "ame": {"mutation": "drain", "drain": 2, "soin_joueur_mult": 0.6},
+    "peur": {"mutation": "rage", "vitesse_mult": 1.2},
+    "noyau": {"mutation": "explosion", "degats_mult": 1.35}
+  },
+  "style": {
+    "lourde": {"pause_mult": 0.85},
+    "distance": {"vitesse_mult": 1.15},
+    "explosifs": {"reduction_zone": 0.5}
+  },
+  "phrase": "Le Noyau t'a compris."
+}

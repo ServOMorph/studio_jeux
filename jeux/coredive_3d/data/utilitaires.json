@@ -1,0 +1,5 @@
+{
+  "pioche_renforcee": {"niveau_pioche": 2},
+  "corde": {"grappin": true},
+  "etabli_portable": {"etabli_niveau": 1}
+}

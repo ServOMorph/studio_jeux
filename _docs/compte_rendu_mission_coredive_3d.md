@@ -3,6 +3,11 @@
 Mission exécutée dans la session de lancement (décision de l'utilisateur), de 16:34 à 18:10 environ.
 
 ## Raison de l'arrêt
+**Mise à jour de 21:16 — réserve de quota atteinte.** Le suivi a repris à 21:15 (correctif du
+Tableau de bord demandé par l'utilisateur). Mesure lue à 21:16 : relevé 21:15:37, jauge 66 %,
+repère 59,68 %, écart -6,32 points, soit au-delà de la réserve de -5. La mission se clôt pour cette
+raison ; aucune tranche n'est reprise. Le texte ci-dessous décrit la suspension de 17:14 à 21:15.
+
 Aucune des deux raisons prévues par le prompt (liste de repli épuisée, réserve atteinte) :
 **les relevés de quota se sont arrêtés à 17:01** (jauge 48 %, repère 57,16 %, écart 9,16 points)
 alors que `GET /api/pilotage/mission` répond toujours « enCours : true ». Un relevé de plus de

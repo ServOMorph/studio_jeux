@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.2 — 2026-12-16
+
+### Ajouté
+- Base de connaissances `DOCUMENTATION/` (template du kit) et `scripts/check_docs.py`.
+- Guide `DOCUMENTATION/20_guides/godot_chemin_path_windows.md` (piège du chemin `--path` sous Windows).
+
+### Modifié
+- Protocole mis à jour vers le kit v9.3 (`/start`, `/close`, `/telephone`).
+
 ## v0.1 — 2026-12-16
 
 ### Ajouté

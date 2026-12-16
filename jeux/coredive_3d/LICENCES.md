@@ -1,4 +1,19 @@
-# Licences audio
+# Licences des assets — CoreDive Challenge 3D
+
+## Personnages (hors git)
+Modèles et animations Mixamo (paladin, warrok, akai, maria), recopiés depuis
+`jeux/duel_clairiere/assets/mixamo/` dans `assets/mixamo/`. Ils ne sont pas versionnés
+(`.gitignore` : `jeux/*/assets/mixamo/`, `*.fbx`). Conditions d'usage : celles du compte Mixamo
+de l'utilisateur ; elles n'ont pas été relues pendant cette mission.
+
+## Décors, ennemis, effets, interface
+Construits par le code (`addons/studio_monde3d/fabrique.gd`, `data/ennemis.json`, `scripts/ui/`).
+Aucun fichier tiers.
+
+## Polices
+Police par défaut de Godot.
+
+## Audio
 
 Tous les fichiers de `assets/audio/` proviennent d'œuvres publiées sous licence CC0 1.0 (domaine public, https://creativecommons.org/publicdomain/zero/1.0/). La licence a été lue sur la page OpenGameArt de chaque œuvre le 2026-12-16. Les auteurs sont identifiés par leur compte OpenGameArt. Les packs Kenney proviennent du compte officiel `kenney` sur OpenGameArt (kenney.nl refusait le téléchargement automatisé).
 

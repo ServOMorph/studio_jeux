@@ -167,19 +167,29 @@ Lire `.claude/zones.md` pour obtenir la table des alias → dossiers réels.
    sinon signalée dans le bilan de l'étape 15. Le fichier est commité avec `_contexte/` à l'étape 13.
 
 7. Base de connaissances (`DOCUMENTATION/`), si la zone fermée n'est pas `documentation` elle-même :
-   - Si `<racine du projet>/DOCUMENTATION/INDEX.md` n'existe pas (pas d'agent documentaire sur ce
+   - Si `<racine du projet>/DOCUMENTATION/INDEX.md` n'existe pas (pas de base de connaissances sur ce
      projet) : ignorer cette étape.
    - Sinon : évaluer si la session a produit une information utile aux autres zones du projet
      (décision transversale, référence externe stable, donnée métier durable) — pas une info propre
      à cette seule zone.
-   - Si oui : proposer à l'utilisateur l'entrée à ajouter/mettre à jour dans `DOCUMENTATION/`
-     (fichier concerné + ligne d'`INDEX.md`) et attendre confirmation avant d'écrire — cette zone
-     n'a pas la main sur le dossier d'une autre zone.
-   - Si oui : ajouter aussi une action de triage dans `DOCUMENTATION/_contexte/signals.md`, sans
-     modifier les documents de connaissance. Utiliser le format `[P2|ouvert|source=<alias>]`, avec
-     `fait quand:` (décision documentaire prise) et `réf:` (fichier ou décision source). Ne pas
-     créer de doublon si une action portant la même référence est déjà ouverte.
-   - Si `DOCUMENTATION/_contexte/signals.md` a été modifié : l'inclure au commit de l'étape 13.
+   - Si oui : préparer la proposition d'entrée à ajouter/mettre à jour dans `DOCUMENTATION/`
+     (fichier concerné + ligne d'`INDEX.md`) pour l'étape 9-ter ; attendre confirmation avant
+     d'écrire.
+   - Le projet a une zone `documentation` (ligne `documentation` dans `.claude/zones.md`) : cette zone
+     garde la main sur son dossier. Si les droits d'écriture de l'étape 3-bis le permettent (sinon :
+     élément conservé dans le `signals.md` de la zone fermée sous la mention
+     `[à transférer vers <alias>]`), ajouter une action de triage dans
+     `DOCUMENTATION/_contexte/signals.md`, sans modifier les documents de connaissance. Format
+     `[P2|ouvert|source=<alias>]`, avec `fait quand:` (décision documentaire prise) et `réf:`
+     (fichier ou décision source). Ne pas créer de doublon si une action portant la même référence
+     est déjà ouverte.
+   - Aucune zone `documentation` : `/close` tient la documentation, à l'étape 9-ter et après la
+     confirmation de l'utilisateur. Écrire ou mettre à jour un seul document de `DOCUMENTATION/` et sa
+     ligne d'`INDEX.md` (frontmatter `type`, `description`, `tags`, `maj` ; 200 lignes au plus ; sources
+     citées ; jamais de donnée sensible) ; aucune action de triage. Toute autre information durable de la
+     session va au backlog (étape 4). Lancer ensuite `python scripts/check_docs.py` s'il existe : un écart
+     bloque l'ajout tant que l'utilisateur ne l'a pas corrigé ou écarté.
+   - Si un fichier de `DOCUMENTATION/` a été modifié : l'inclure au commit de l'étape 13.
    - Si non : ne rien faire, ne pas le mentionner dans le bilan.
 
 8. Mettre à jour `README.md` à la racine du projet :
@@ -190,7 +200,7 @@ Lire `.claude/zones.md` pour obtenir la table des alias → dossiers réels.
 9. Bumper la version dans `CHANGELOG.md` :
    - Lire la dernière entrée de `CHANGELOG.md` pour extraire la version actuelle (ex: `v2.2`).
    - Si `CHANGELOG.md` n'existe pas : le créer avec l'en-tête `# Changelog` et une première entrée
-     `## v0.1 — AAAA-MM-JJ` (pas de calcul de bump), puis passer à l'étape 10.
+     `## v0.1 — AAAA-MM-JJ` (pas de calcul de bump), puis passer à l'étape 9-ter.
    - Si la session n'a modifié ni créé aucun fichier hors `_contexte/`, `README.md`,
      `CHANGELOG.md`, `tests_manuels.md` et `roadmap*.md` (fichiers de suivi ; hors fichiers
      régénérés par les commandes de l'étape 12) : ne pas bumper la version et n'ajouter aucune
@@ -207,6 +217,31 @@ Lire `.claude/zones.md` pour obtenir la table des alias → dossiers réels.
      - [reprendre les livrables produits ou décisions actées de l'étape 3]
      ```
    - Ne pas modifier les entrées existantes.
+
+9-ter. **Améliorations proposées — avant le commit.** Rassembler les propositions issues des
+   étapes 4 et 7 : actions obsolètes, promotions et tri du backlog, références à préciser et
+   entrées documentaires. Ajouter celles prévues par les spécificités du projet, le cas échéant.
+   S'il y a des propositions, les présenter puis poser une seule question : « Travailler maintenant
+   sur les améliorations proposées ? » Attendre la réponse.
+   - Non : conserver les propositions et leur inscription dans les signals ou le backlog selon les
+     étapes précédentes ; les reprendre dans le bilan de l'étape 15.
+   - Oui : demander à l'utilisateur lesquelles traiter, une question à la fois, puis traiter chaque
+     choix successivement. Consigner chaque traitement et son résultat dans le journal de session.
+     Une commande ne peut être créée ou modifiée qu'après accord explicite pour cette commande ;
+     une entrée documentaire exige aussi la confirmation et les droits prévus à l'étape 7.
+   - Ne jamais traiter ici une amélioration touchant `CLAUDE.md`, `AGENTS.md` ou `GEMINI.md` :
+     elle reste proposée pour la procédure de validation applicable. Une amélioration refusée ou
+     échouée reste à signaler et n'interrompt pas la clôture. Si le travail paraît long, proposer
+     son report au backlog, dans le respect des règles de l'étape 4.
+   - Une seule boucle par `/close` : ne pas relancer cette étape. Toute amélioration découverte
+     pendant le traitement est inscrite au backlog selon l'étape 4, ou dans les signals si sa
+     référence manque ; elle n'est pas traitée dans cette boucle.
+   - Après les traitements, relire le journal, actualiser la synthèse et les signals, le backlog et
+     le contexte concernés selon les étapes 3 à 5 ; revoir aussi les étapes 6 à 9 si leur contenu
+     est affecté, notamment README et CHANGELOG. Adapter l'entrée de version déjà créée sans
+     ajouter un second bump ; si aucun bump n'avait été nécessaire, appliquer la règle de l'étape 9.
+     Reprendre ensuite la clôture à l'étape 10, y compris les contrôles et l'étape 12. Le bilan de
+     l'étape 15 distingue les propositions traitées de celles encore ouvertes.
 
 10. Avant de committer, si `scripts/check_kit.py` existe à la racine du projet, exécuter le
    contrôle d'intégrité mécanique (sinon passer directement à l'étape 12) :

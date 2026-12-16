@@ -190,9 +190,9 @@ static func construire(gabarit: String, graine: int, portes: Array, vide: bool, 
 		var base := Vector3(l * 0.25, 0, -w * 0.2)
 		var rayon := 5.0
 		var marches := 7
-		var chemin: Array = [centre, Vector3(l * 0.25, 0, 0)]
+		var chemin: Array = [centre, Vector3(l * 0.25, 0, base.z + rayon + 2.1)]
 		if sans_sol:
-			_flottant(blocs, base.x, 0.0, base.z + rayon, 5.0, 5.0, "ile")
+			_flottant(blocs, base.x, 0.0, base.z + rayon + 0.6, 5.0, 6.2, "ile")
 			_flottant(blocs, base.x, 0.0, (base.z + rayon) * 0.5, 4.4, 4.4, "ile")
 		var dernier := Vector3.ZERO
 		for i in marches:

@@ -6,6 +6,7 @@ var temps := 0.0
 var limite := 2400.0
 var ordre: Array[String] = ["biome1", "biome2", "biome3", "biome4"]
 var mort_forcee_faite := false
+var _trace := 0.0
 var fabrications := 0
 var _salle_vue := -1
 var _niveau_vu: Node
@@ -74,6 +75,14 @@ func _physics_process(delta: float) -> void:
 	var joueur := Flux.joueur()
 	if joueur.etat == "mort":
 		return
+	if mort_forcee_faite and Flux.run.resurrections >= 1 and Flux.options.has("dev-infini") and not joueur.infini:
+		Flux.dev["infini"] = true
+		joueur.infini = true
+	_trace -= delta
+	if _trace <= 0.0 and Flux.options.has("trace"):
+		_trace = 10.0
+		var but: Variant = robot.chemin[robot.indice] if not robot.arrive() else null
+		print("TRACE t=", int(temps), " pos=", joueur.global_position.snapped(Vector3.ONE * 0.1), " etat=", joueur.etat, " sol=", joueur.is_on_floor(), " but=", but, " i=", robot.indice, "/", robot.chemin.size(), " cible=", robot.cible, " inter=", robot.interactif)
 	match Flux.lieu:
 		"hub":
 			_dans_hub(robot)
@@ -162,6 +171,7 @@ func _dans_biome(robot: Robot, joueur: Joueur, delta: float) -> void:
 			joueur.infini = false
 			joueur.invulnerable = 0.0
 			joueur.subir(999, joueur.global_position + Vector3(1, 0, 0))
+			Flux.dev["infini"] = Flux.options.has("dev-infini")
 			return
 		for g in get_tree().get_nodes_in_group("gisements"):
 			var gisement := g as Gisement
@@ -201,7 +211,7 @@ func _terminer(succes: bool, raison: String) -> void:
 	var robot := _robot()
 	var c: Dictionary = Flux.compteur_evenements
 	var resume := {
-		"succes": succes, "raison": raison, "temps_jeu_s": int(temps), "lieu": Flux.lieu,
+		"succes": succes, "raison": raison, "graine": Flux.alea.seed, "temps_jeu_s": int(temps), "lieu": Flux.lieu,
 		"boss_vaincus": Flux.run.boss_vaincus.keys(), "biomes": Flux.run.biomes_visites.keys(),
 		"morts": Flux.run.morts, "resurrections": Flux.run.resurrections, "cicatrices": Flux.run.cicatrices,
 		"fabrications": fabrications, "materiaux": Flux.run.materiaux, "equipement": Flux.run.equipement,

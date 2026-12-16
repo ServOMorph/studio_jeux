@@ -8,6 +8,10 @@ var cible: Node3D
 var interactif: Node3D
 var ignorer_ennemis := false
 var assistances := 0
+var _ignores: Array = []
+var _menace_suivie: Node3D
+var _temps_menace := 0.0
+var _recaler := false
 var _bloque := 0.0
 var _sur_point := 0.0
 var _avant_saut := false
@@ -19,6 +23,8 @@ var _minuteur_interaction := 0.0
 func suivre(points: Array) -> void:
 	chemin = points.duplicate()
 	indice = 0
+	_recaler = true
+	_ignores = _ignores.filter(func(e: Variant) -> bool: return is_instance_valid(e))
 	cible = null
 	interactif = null
 	_sur_point = 0.0
@@ -49,7 +55,7 @@ func _menace(joueur: Joueur) -> Node3D:
 	var meilleur: Node3D = null
 	var distance_min := 8.5
 	for e in joueur.get_tree().get_nodes_in_group("cibles"):
-		if not is_instance_valid(e) or e is Gisement or not e is Node3D:
+		if not is_instance_valid(e) or e is Gisement or not e is Node3D or e in _ignores:
 			continue
 		if not (e as Node3D).is_inside_tree():
 			continue
@@ -80,6 +86,15 @@ func lire(joueur: Joueur, delta: float) -> Dictionary:
 		ennemi = cible
 	elif not ignorer_ennemis:
 		ennemi = _menace(joueur)
+		if ennemi != _menace_suivie:
+			_menace_suivie = ennemi
+			_temps_menace = 0.0
+		elif ennemi != null:
+			_temps_menace += delta
+			if _temps_menace > 12.0:
+				_ignores.append(ennemi)
+				ennemi = null
+				_menace_suivie = null
 	if cible != null and (not is_instance_valid(cible) or not cible.is_inside_tree()):
 		cible = null
 	if ennemi != null:
@@ -111,7 +126,22 @@ func lire(joueur: Joueur, delta: float) -> Dictionary:
 				_minuteur_interaction = 1.0
 			objectif = position
 	elif not arrive():
+		if _recaler:
+			_recaler = false
+			var proche := INF
+			for k in chemin.size() - 1:
+				var d := (chemin[k] as Vector3).distance_to(position)
+				if d < proche:
+					proche = d
+					indice = k
 		objectif = chemin[indice]
+		if joueur.is_on_floor() and objectif.y - position.y > 1.7:
+			for k in range(indice + 1, chemin.size()):
+				if absf((chemin[k] as Vector3).y - position.y) < 1.1:
+					indice = k
+					objectif = chemin[k]
+					_sur_point = 0.0
+					break
 		var plat := Vector2(objectif.x - position.x, objectif.z - position.z).length()
 		if plat < 0.9 and absf(objectif.y - position.y) < 1.1:
 			indice += 1

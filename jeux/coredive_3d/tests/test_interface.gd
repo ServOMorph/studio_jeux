@@ -116,7 +116,28 @@ func _lancer() -> void:
 	verifier(flux.meta.maitrisee("epee_fer"), "maitrise epee_fer")
 	ui.fermer()
 
+	ui.ouvrir("options")
+	await images(2)
+	var etiquette := Label.new()
+	ui.menus.call("_changer_volume", 0.65, "volume_musique", etiquette)
+	etiquette.free()
+	verifier(is_equal_approx(float(flux.reglages["volume_musique"]), 0.65), "reglage volume musique")
+	ui.retour()
+	await images(2)
+	verifier(ui.menu_courant == "", "retour options sans precedent ferme")
+
 	flux.lieu = "hub"
+	ui.ouvrir("pause")
+	await images(2)
+	ui.menus.call("_confirmer", "Question ?", "Oui", func() -> void: pass)
+	await images(2)
+	verifier(ui.menus.confirmation_ouverte(), "confirmation ouverte")
+	ui._input(touche(KEY_ESCAPE))
+	await images(2)
+	verifier(not ui.menus.confirmation_ouverte() and ui.menu_courant == "pause", "Echap annule la confirmation")
+	ui.fermer()
+	await images(2)
+
 	ui._input(touche(KEY_ESCAPE))
 	await images(2)
 	verifier(ui.menu_courant == "pause", "Echap ouvre pause")

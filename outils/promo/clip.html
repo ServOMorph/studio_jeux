@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Clip C-Studio</title>
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  #scene { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #05060a;
+           font-family: Impact, "Haettenschweiler", "Arial Narrow Bold", sans-serif; }
+  .couche { position: absolute; inset: 0; }
+  .fond { background-size: cover; background-position: center; filter: blur(26px) brightness(.45) saturate(1.5); transform: scale(1.25); }
+  .plein { background-size: cover; background-position: center; }
+  .carte { position: absolute; left: 50%; top: 50%; width: 1240px; height: 698px; margin: -349px 0 0 -620px;
+           background-size: cover; background-position: center; border: 10px solid #f5b72a;
+           box-shadow: 0 0 0 4px #000, 0 30px 90px rgba(0,0,0,.9), 0 0 80px rgba(245,183,42,.45); }
+  .rvb { mix-blend-mode: screen; }
+  .mot { position: absolute; left: 0; right: 0; text-align: center; color: #fff; text-transform: uppercase;
+         line-height: .88; letter-spacing: -2px; white-space: pre-line;
+         -webkit-text-stroke: 10px #000; paint-order: stroke fill;
+         text-shadow: 0 12px 0 #000, 0 0 60px rgba(0,0,0,.9); }
+  .mot.or { color: #ffc531; }
+  .mot.rouge { color: #ff2b3a; }
+  .mot.cyan { color: #38e8ff; }
+  .bande { position: absolute; left: -10%; width: 120%; background: #ffc531; color: #000; text-align: center;
+           text-transform: uppercase; font-size: 74px; padding: 14px 0 8px; letter-spacing: 1px;
+           box-shadow: 0 8px 0 #000; }
+  .bande.noir { background: #000; color: #ffc531; box-shadow: 0 8px 0 #ffc531; }
+  #flash { background: #fff; opacity: 0; mix-blend-mode: screen; }
+  #teinte { opacity: 0; mix-blend-mode: multiply; }
+  #lignes { background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 2px, transparent 2px 5px); opacity: .55; }
+  #vignette { background: radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.78) 100%); }
+  #grain { opacity: .1; mix-blend-mode: overlay; background-size: 256px 256px; }
+  #vitesse { opacity: 0; mix-blend-mode: screen;
+             background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,.0) 0deg 5deg, rgba(255,255,255,.5) 5.4deg 6deg);
+             -webkit-mask-image: radial-gradient(circle, transparent 32%, #000 78%); }
+  .eclair { position: absolute; background: #fff; box-shadow: 0 0 40px 12px #ffc531; }
+  .decoupe { position: absolute; background-size: contain; background-repeat: no-repeat; background-position: center bottom;
+             filter: drop-shadow(0 0 0 #000) drop-shadow(0 20px 40px rgba(0,0,0,.9)); }
+  .cadre { position: absolute; inset: 34px; border: 6px solid rgba(255,197,49,.85); pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="scene">
+  <div id="monde" class="couche"></div>
+  <div id="teinte" class="couche"></div>
+  <div id="vitesse" class="couche"></div>
+  <div id="textes" class="couche"></div>
+  <div id="lignes" class="couche"></div>
+  <div id="grain" class="couche"></div>
+  <div id="vignette" class="couche"></div>
+  <div id="flash" class="couche"></div>
+</div>
+<script src="plans.js"></script>
+<script>
+const IPS = 30;
+const monde = document.getElementById('monde');
+const textes = document.getElementById('textes');
+const flash = document.getElementById('flash');
+const teinte = document.getElementById('teinte');
+const vitesse = document.getElementById('vitesse');
+const grain = document.getElementById('grain');
+
+function hasard(n) { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+const borne = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const sortie = t => 1 - Math.pow(1 - borne(t), 3);
+const rebond = t => { t = borne(t); const c = 2.6; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+
+(function fabriquerGrain() {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d'); const d = g.createImageData(256, 256);
+  for (let i = 0; i < d.data.length; i += 4) { const v = hasard(i) * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  g.putImageData(d, 0, 0); grain.style.backgroundImage = `url(${c.toDataURL()})`;
+})();
+
+function image(src, classe, style) {
+  const e = document.createElement('div'); e.className = classe;
+  e.style.backgroundImage = `url(assets/${src})`; Object.assign(e.style, style || {}); return e;
+}
+
+function poserImage(plan, p, n, local) {
+  const zoom = (plan.zoom || [1.08, 1.22]);
+  const z = zoom[0] + (zoom[1] - zoom[0]) * p;
+  const coup = 1 + 0.16 * Math.pow(1 - borne(p * plan.images / 5), 3);
+  const secousse = (plan.secousse || 0) * Math.pow(1 - borne(p * plan.images / 8), 2);
+  const dx = (hasard(n) - .5) * secousse, dy = (hasard(n + 9) - .5) * secousse;
+  const rot = (plan.rot || 0) * (1 - p * .5);
+  const ecart = local < 5 ? (plan.rvb === undefined ? 14 : plan.rvb) * Math.pow(1 - local / 5, 1.5) * 2.2 : 0;
+  const t = `translate(${dx}px,${dy}px) scale(${z * coup}) rotate(${rot}deg)`;
+  if (plan.mode === 'carte') {
+    monde.append(image(plan.src, 'couche fond'));
+    const pan = (plan.pan || 0) * (p - .5);
+    const c = image(plan.src, 'carte', { transform: `translate(${dx + pan}px,${dy}px) scale(${0.82 * coup + 0.06 * p}) rotate(${(plan.rot || -4)}deg)` });
+    monde.append(c);
+  } else {
+    const pos = `${plan.x === undefined ? 50 : plan.x + (plan.pan || 0) * p}% 50%`;
+    monde.append(image(plan.src, 'couche plein', { transform: t, backgroundPosition: pos }));
+    if (ecart > 1) {
+      monde.append(image(plan.src, 'couche plein rvb', { transform: `translate(${dx + ecart}px,${dy}px) scale(${z * coup}) rotate(${rot}deg)`, backgroundPosition: pos, filter: 'sepia(1) saturate(9) hue-rotate(-50deg) brightness(.8)', opacity: .45 }));
+      monde.append(image(plan.src, 'couche plein rvb', { transform: `translate(${dx - ecart}px,${dy}px) scale(${z * coup}) rotate(${rot}deg)`, backgroundPosition: pos, filter: 'sepia(1) saturate(9) hue-rotate(140deg) brightness(.8)', opacity: .5 }));
+    }
+  }
+}
+
+function poserMot(m, local, n) {
+  const debut = (m.a || 0), duree = m.d === undefined ? 999 : m.d;
+  if (local < debut || local >= debut + duree) return;
+  const k = local - debut;
+  const e = document.createElement('div'); e.className = 'mot ' + (m.c || '');
+  const a = rebond(k / 5);
+  const taille = m.t || 230;
+  const tremble = (m.tremble === undefined ? 6 : m.tremble) * Math.pow(1 - borne(k / 10), 2);
+  e.textContent = m.x;
+  e.style.fontSize = taille + 'px';
+  e.style.top = (m.y === undefined ? 760 : m.y) + 'px';
+  e.style.transform = `translate(${(hasard(n) - .5) * tremble * 4}px,${(hasard(n + 3) - .5) * tremble * 4}px) scale(${2.6 - 1.6 * a}) rotate(${m.r || -4}deg) skewX(${m.s || -6}deg)`;
+  e.style.opacity = borne(k / 1.5);
+  if (k < 3) e.style.textShadow = '14px 0 0 #ff2b3a, -14px 0 0 #38e8ff, 0 12px 0 #000';
+  textes.append(e);
+}
+
+function poserBande(b, local) {
+  const debut = b.a || 0; if (local < debut) return;
+  const k = local - debut;
+  const e = document.createElement('div'); e.className = 'bande ' + (b.c || '');
+  e.textContent = b.x; e.style.top = (b.y || 1500) + 'px';
+  if (b.t) e.style.fontSize = b.t + 'px';
+  const g = sortie(k / 6);
+  e.style.transform = `translateX(${(1 - g) * (b.sens || 1) * 1300}px) rotate(${b.r === undefined ? -4 : b.r}deg)`;
+  textes.append(e);
+}
+
+function poserDecoupe(d, local, n) {
+  const debut = d.a || 0; if (local < debut) return;
+  const k = local - debut; const g = rebond(k / 7);
+  const e = image(d.src, 'decoupe', { left: (d.x || 90) + 'px', top: (d.y || 420) + 'px', width: (d.l || 900) + 'px', height: (d.h || 1100) + 'px' });
+  const de = d.de || 'bas';
+  const dx = de === 'gauche' ? -(1 - g) * 1200 : de === 'droite' ? (1 - g) * 1200 : 0;
+  const dy = de === 'bas' ? (1 - g) * 1500 : de === 'haut' ? -(1 - g) * 1500 : 0;
+  const flotte = Math.sin((n + (d.x || 0)) / 7) * 8;
+  e.style.transform = `translate(${dx}px,${dy + flotte}px) rotate(${(d.r || 0) + (1 - g) * 12}deg) scale(${d.e || 1})`;
+  if (k < 3) e.style.filter = 'brightness(4) drop-shadow(0 0 60px #fff)';
+  textes.append(e);
+}
+
+function poserEclairs(n, force) {
+  for (let i = 0; i < force; i++) {
+    const e = document.createElement('div'); e.className = 'eclair';
+    const x = hasard(n * 3 + i) * 1080, h = 300 + hasard(n + i * 7) * 1300;
+    Object.assign(e.style, { left: x + 'px', top: hasard(n + i) * 500 + 'px', width: 6 + hasard(i + n) * 10 + 'px', height: h + 'px', transform: `rotate(${(hasard(n + i * 5) - .5) * 50}deg)`, opacity: .9 });
+    textes.append(e);
+  }
+}
+
+window.DUREE = PLANS.reduce((s, p) => s + p.images, 0) / IPS;
+window.rendre = function (n) {
+  monde.textContent = ''; textes.textContent = '';
+  let debut = 0, plan = PLANS[PLANS.length - 1], index = PLANS.length - 1;
+  for (let i = 0; i < PLANS.length; i++) { if (n < debut + PLANS[i].images) { plan = PLANS[i]; index = i; break; } debut += PLANS[i].images; }
+  const local = Math.min(n - debut, plan.images - 1), p = local / plan.images;
+  monde.style.background = plan.fondUni || '#05060a';
+  if (plan.src) poserImage(plan, p, n, local);
+  if (plan.cadre) { const c = document.createElement('div'); c.className = 'cadre'; textes.append(c); }
+  (plan.decoupes || []).forEach(d => poserDecoupe(d, local, n));
+  (plan.mots || []).forEach(m => poserMot(m, local, n + index));
+  (plan.bandes || []).forEach(b => poserBande(b, local));
+  if (plan.eclairs && local < 4) poserEclairs(n, plan.eclairs);
+  const f = plan.flash === undefined ? .85 : plan.flash;
+  flash.style.opacity = local < 3 ? f * Math.pow(1 - local / 3, 2) : 0;
+  flash.style.background = plan.flashCouleur || '#fff';
+  teinte.style.opacity = plan.teinte ? 1 : 0; teinte.style.background = plan.teinte || 'transparent';
+  vitesse.style.opacity = plan.vitesse ? plan.vitesse * (0.6 + 0.4 * hasard(n)) : 0;
+  vitesse.style.transform = `rotate(${n * 7}deg) scale(1.6)`;
+  grain.style.backgroundPosition = `${hasard(n) * 256}px ${hasard(n + 1) * 256}px`;
+  document.getElementById('scene').style.transform = plan.inverse && local < 2 ? 'scale(1.04)' : '';
+  document.getElementById('scene').style.filter = plan.inverse && local < 2 ? 'invert(1)' : (plan.filtre || 'contrast(1.14) saturate(1.25)');
+};
+window.PRET = false;
+(async () => {
+  const noms = new Set();
+  PLANS.forEach(p => { if (p.src) noms.add(p.src); (p.decoupes || []).forEach(d => noms.add(d.src)); });
+  const reserve = document.createElement('div');
+  reserve.style.cssText = 'position:absolute;left:-9999px;top:0;width:10px;height:10px;overflow:hidden';
+  document.body.append(reserve);
+  window.MANQUANTES = [];
+  await Promise.all([...noms].map(nom => new Promise(fini => {
+    const i = new Image();
+    i.onload = () => { reserve.append(i); fini(); };
+    i.onerror = () => { window.MANQUANTES.push(nom); fini(); };
+    setTimeout(fini, 8000);
+    i.src = 'assets/' + nom;
+  })));
+  window.rendre(0); window.PRET = true;
+})();
+</script>
+</body>
+</html>

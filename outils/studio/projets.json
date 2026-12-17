@@ -35,17 +35,8 @@
         "--path",
         "game"
       ],
-      "tester": [
-        "D:/tmp/godot45/Godot_v4.5-stable_win64_console.exe",
-        "--headless",
-        "--path",
-        "game",
-        "-s",
-        "res://addons/gut/gut_cmdln.gd",
-        "-gdir=res://tests",
-        "-gexit"
-      ],
-      "note": "Lancement direct par Godot : run_game.py recopie game_art dans game avant de lancer.",
+      "tester": [],
+      "note": "Lancement direct par Godot : run_game.py recopie game_art dans game avant de lancer. Bouton Tester désactivé : la suite GUT écrit dans la sauvegarde du jeu (user://meta_state.json). Tests réussis sur une copie le 2026-12-17 (49/49).",
       "image": "ruines.png",
       "etat": {
         "signals": "_contexte/signals.md",
@@ -136,14 +127,8 @@
         "python",
         "main.py"
       ],
-      "tester": [
-        "python",
-        "-m",
-        "pytest",
-        "tests",
-        "-q"
-      ],
-      "note": "",
+      "tester": [],
+      "note": "Bouton Tester désactivé : les tests réécrivent src/data/saves (sauvegarde et checkpoints suivis par git). Tests réussis sur une copie le 2026-12-17 (91 réussis, 2 ignorés).",
       "image": "ruines.png",
       "etat": {
         "signals": "_contexte/signals.md",

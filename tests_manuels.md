@@ -135,3 +135,9 @@ Vérifié à ce jour : fausse manette seulement.
 - Attendu : environ 90 secondes après l'ouverture, une fenêtre PowerShell lance la session « Studio Jeux » en Fable, qui exécute `/start`.
 - Contrôle : une ligne « relance de la session » datée dans `_contexte/demarrage.log`.
 - Pour désactiver : supprimer le raccourci « C-Studio - relance du studio » du dossier Démarrage (`shell:startup`).
+
+## Réservation de la carte graphique au lancement d'un jeu (2026-12-17)
+- Dans C-Studio, onglet Jeux, cliquer sur « Lancer » de « Jeu pour Nino (3D, CoreDive) ».
+- Attendu : un panneau « Carte graphique » s'affiche avec le nom du programme qui l'occupe, une barre et le temps d'attente ; le jeu démarre seul quand la carte est libre, puis le panneau se ferme.
+- « Annuler » ferme le panneau sans lancer ; « Lancer sans attendre » démarre le jeu tout de suite.
+- À la fermeture du jeu, la carte est rendue (l'entraînement de VertIA reprend).

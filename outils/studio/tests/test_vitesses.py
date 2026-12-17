@@ -1,4 +1,5 @@
 import json
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -145,3 +146,74 @@ def test_commande_vitesse(tmp_path, capsys):
     assert chat_session.main(["vitesse", "codeur"], donnees) == 0
     assert capsys.readouterr().out.strip() == "stop"
     assert Path(donnees / "vitesses.json").is_file()
+
+
+def quotas_repere(jauge=28, remise="17/12 21:00", perime=False):
+    return {
+        "services": [{"nom": "claude", "niveau": "OK", "mesures": {
+            "5h": {"pourcent": jauge, "remise_a_zero": remise}}}],
+        "releve": None,
+        "ageSecondes": 60,
+        "perime": perime,
+    }
+
+
+def test_rythme_repere_cinq_cas():
+    assert vitesses.rythme_repere(None, 50) == "ralenti"
+    assert vitesses.rythme_repere(50, None) == "ralenti"
+    assert vitesses.rythme_repere(60, 50) == "stop"
+    assert vitesses.rythme_repere(50, 50) == "ralenti"
+    assert vitesses.rythme_repere(52, 50) == "ralenti"
+    assert vitesses.rythme_repere(48, 50) == "ralenti"
+    assert vitesses.rythme_repere(45, 50) == "normal"
+    assert vitesses.rythme_repere(40, 50) == "normal"
+    assert vitesses.rythme_repere(39, 50) == "boost"
+
+
+def test_repere_5h_trois_formats_et_illisible():
+    paris = timezone(timedelta(hours=1))
+    assert vitesses.repere_5h("Dec 17, 9pm (Europe/Paris)",
+                              datetime(2026, 12, 17, 17, 30, tzinfo=paris)) == 30
+    assert vitesses.repere_5h("17/12 21:15", datetime(2026, 12, 17, 17, 30)) == 25
+    assert vitesses.repere_5h("2026-12-17T21:00:00+01:00",
+                              datetime(2026, 12, 17, 17, 30, tzinfo=paris)) == 30
+    assert vitesses.repere_5h("bientôt", datetime(2026, 12, 17, 17, 30)) is None
+    assert vitesses.repere_5h(None, datetime(2026, 12, 17, 17, 30)) is None
+    assert vitesses.repere_5h("31/02 21:15", datetime(2026, 12, 17, 17, 30)) is None
+
+
+def test_consigne_repere_heritee_et_route(client, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(vitesses, "lire_quotas", lambda *a, **k: quotas_repere(28))
+    monkeypatch.setattr(vitesses, "_maintenant", lambda: datetime(2026, 12, 17, 17, 30))
+    assert client.post("/api/vitesses/general", json={"consigne": "repere"}).status_code == 200
+    assert client.post("/api/vitesses/groupes/appli/consigne", json={"consigne": "repere"}).status_code == 200
+    assert client.post("/api/vitesses/agents/codeur", json={"consigne": "repere"}).status_code == 200
+
+    vue = client.get("/api/vitesses").get_json()
+    assert vue["general"] == "repere"
+    assert vue["repere5h"] == {"jauge": 28, "repere": 30.0, "ecart": -2.0, "rythme": "ralenti", "frais": True}
+    agents = par_alias(vue)
+    assert (agents["codeur"]["consigne"], agents["codeur"]["origine"]) == ("ralenti", "agent")
+    assert agents["codeur"]["propre"] == "repere"
+    assert (agents["testeur"]["consigne"], agents["testeur"]["origine"]) == ("ralenti", "groupe")
+    assert (agents["orchestrateur"]["consigne"], agents["orchestrateur"]["origine"]) == ("ralenti", "general")
+
+    donnees = tmp_path / "donnees"
+    assert chat_session.main(["vitesse", "codeur"], donnees) == 0
+    assert capsys.readouterr().out.strip() == "ralenti"
+
+    assert client.post("/api/vitesses/general", json={"consigne": "stop"}).status_code == 200
+    agents = par_alias(client.get("/api/vitesses").get_json())
+    assert all(a["consigne"] == "stop" and a["origine"] == "general" for a in agents.values())
+
+
+def test_repere5h_perime_ou_absent(client, monkeypatch):
+    monkeypatch.setattr(vitesses, "lire_quotas", lambda *a, **k: quotas_repere(10, perime=True))
+    monkeypatch.setattr(vitesses, "_maintenant", lambda: datetime(2026, 12, 17, 17, 30))
+    info = client.get("/api/vitesses").get_json()["repere5h"]
+    assert info["jauge"] == 10 and info["repere"] == 30.0 and info["rythme"] == "ralenti"
+    assert info["frais"] is False
+
+    monkeypatch.setattr(vitesses, "lire_quotas", lambda *a, **k: {"services": [], "perime": False})
+    info = client.get("/api/vitesses").get_json()["repere5h"]
+    assert info == {"jauge": None, "repere": None, "ecart": None, "rythme": "ralenti", "frais": True}

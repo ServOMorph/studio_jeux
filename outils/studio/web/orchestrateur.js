@@ -10,13 +10,15 @@ const VITESSES = [
   ['stop', 'Stop'],
   ['ralenti', 'Ralenti'],
   ['normal', 'Normal'],
-  ['boost', 'Boost']
+  ['boost', 'Boost'],
+  ['repere', 'Repère 5 h']
 ];
 const RYTHMES = [
   ['stop', 'Stop', "Finir l'étape en cours et attendre."],
   ['ralenti', 'Ralentir', 'Un seul codeur, pas de contrôle réel coûteux.'],
   ['normal', 'Accélérer', 'Rythme normal, consigne par défaut.'],
-  ['boost', 'Booster', 'Parallélisme maximal permis.']
+  ['boost', 'Booster', 'Parallélisme maximal permis.'],
+  ['repere', 'Suivre le repère 5 h', 'Suit la barre blanche du quota 5 h.']
 ];
 const SERVICES_QUOTAS = [['claude', 'Claude'], ['opencode', 'opencode'], ['codex', 'Codex']];
 const MESURES_QUOTAS = [['5h', '5 h'], ['semaine', 'Semaine'], ['fable', 'Fable'], ['mois', 'Mois']];
@@ -103,9 +105,28 @@ function boutonsVitesses(propre, cible, cle, avecHerite) {
   return `<span class="orc-vitesses-boutons">${boutons}${herite}</span>`;
 }
 
+function texteRepere5h(r) {
+  const jauge = typeof r?.jauge === 'number' && Number.isFinite(r.jauge) ? r.jauge : null;
+  const repere = typeof r?.repere === 'number' && Number.isFinite(r.repere) ? r.repere : null;
+  if (jauge === null || repere === null) return 'Repère 5 h indisponible';
+  const phrase = r.rythme === 'stop' ? 'au-dessus du repère : attendre'
+    : r.rythme === 'ralenti' ? 'au rythme' : 'on peut accélérer';
+  return `Jauge ${Math.round(jauge)} %, repère ${Math.round(repere)} % : ${phrase}`;
+}
+
+function barreRepere5h(r) {
+  const jauge = typeof r?.jauge === 'number' && Number.isFinite(r.jauge) ? Math.max(0, Math.min(100, r.jauge)) : 0;
+  const repere = typeof r?.repere === 'number' && Number.isFinite(r.repere) ? Math.max(0, Math.min(100, r.repere)) : 0;
+  const texte = texteRepere5h(r) + (r?.frais === false ? ' (relevé périmé)' : '');
+  return `<div class="orc-repere"><span class="orc-repere-barre" role="img" aria-label="${echapper(texte)}">`
+    + `<span class="orc-repere-jauge" style="width:${jauge}%"></span>`
+    + `<span class="orc-repere-trait" style="left:${repere}%"></span></span>`
+    + `<span class="orc-repere-texte">${echapper(texte)}</span></div>`;
+}
+
 function ligneGeneralVitesses(v) {
   return `<div class="orc-vit-ligne orc-vit-general"><strong>Tout le studio</strong>`
-    + boutonsVitesses(v.general, 'general', '', false) + '</div>';
+    + boutonsVitesses(v.general, 'general', '', false) + barreRepere5h(v.repere5h) + '</div>';
 }
 
 function ligneAgentVitesse(a, groupes) {
@@ -286,10 +307,12 @@ async function chargerQuotas() {
   const [quotas, rythme] = await Promise.all([lireNiveau('/api/quotas'), lireNiveau('/api/rythme')]);
   if (demande !== orchestrateur.demandeQuotas) return;
   const consigne = rythme && !rythme.erreur && trouveRythme(rythme.consigne) ? rythme.consigne : null;
+  const generale = orchestrateur.vitesses && trouveRythme(orchestrateur.vitesses.general)
+    ? orchestrateur.vitesses.general : consigne;
   const change = JSON.stringify(quotas) !== JSON.stringify(orchestrateur.quotas)
-    || (consigne !== null && consigne !== orchestrateur.consigne);
+    || (generale !== null && generale !== orchestrateur.consigne);
   orchestrateur.quotas = quotas;
-  if (consigne !== null) orchestrateur.consigne = consigne;
+  if (generale !== null) orchestrateur.consigne = generale;
   if (change && vue.page === 'orchestrateur') redessinerOrchestrateur();
 }
 

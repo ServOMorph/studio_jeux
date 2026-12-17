@@ -1,19 +1,35 @@
 """Vitesse reglable par agent et par groupe, dans donnees/vitesses.json."""
 import json
+import math
 import re
 import unicodedata
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from flask import Blueprint, Flask, abort, jsonify, request
 
 from orchestrateur import noms_agents
-from quotas import RYTHMES, ecrire_rythme, lire_rythme
+from quotas import RYTHMES, ecrire_rythme, lire_quotas, lire_rythme
 from stockage import ecrire_json
 
+try:
+    from zoneinfo import ZoneInfo
+except ImportError:
+    ZoneInfo = None
+
 DONNEES = Path(__file__).resolve().parent / "donnees"
+REPERE = "repere"
 HERITE = "herite"
-CONSIGNES = RYTHMES + (HERITE,)
+GENERALES = RYTHMES + (REPERE,)
+CONSIGNES = GENERALES + (HERITE,)
 NOM_MAX = 60
+MARGE_REPERE = 2
+ECART_ACCELERER = 10
+DUREE_FENETRE = timedelta(hours=5)
+MOIS_ANGLAIS = {
+    "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+    "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
+}
 GROUPES_DEFAUT = (
     ("appli", "Appli", ["codeur", "testeur", "design", "documentation"]),
     ("jeux", "Jeux", ["nuit_cendree", "ia_life"]),
@@ -25,6 +41,166 @@ GROUPES_DEFAUT = (
 RACINE = Path(__file__).resolve().parents[2]
 AUTRES_AGENTS = {"recherche": "RECHERCHE", "opencode": "opencode", "codex": "codex",
                  "nuit_cendree": "NUIT CENDREE", "ia_life": "IA_LIFE"}
+
+
+def _est_nombre(valeur) -> bool:
+    return isinstance(valeur, (int, float)) and not isinstance(valeur, bool) and math.isfinite(valeur)
+
+
+def rythme_repere(jauge, repere, marge: float = MARGE_REPERE) -> str:
+    if not _est_nombre(jauge) or not _est_nombre(repere) or not _est_nombre(marge):
+        return "ralenti"
+    if jauge > repere + marge:
+        return "stop"
+    if jauge >= repere - marge:
+        return "ralenti"
+    if jauge >= repere - ECART_ACCELERER:
+        return "normal"
+    return "boost"
+
+
+def _maintenant() -> datetime:
+    return datetime.now().astimezone()
+
+
+def _instant(maintenant) -> datetime | None:
+    if maintenant is None:
+        return _maintenant()
+    if isinstance(maintenant, datetime):
+        return maintenant
+    if _est_nombre(maintenant):
+        return datetime.fromtimestamp(float(maintenant)).astimezone()
+    return None
+
+
+def _offset_paris(date_naive: datetime) -> timezone:
+    mars = datetime(date_naive.year, 3, 31)
+    mars -= timedelta(days=(mars.weekday() + 1) % 7)
+    octobre = datetime(date_naive.year, 10, 31)
+    octobre -= timedelta(days=(octobre.weekday() + 1) % 7)
+    ete = mars.replace(hour=1) <= date_naive < octobre.replace(hour=1)
+    return timezone(timedelta(hours=2 if ete else 1))
+
+
+def _localiser(date_naive: datetime, nom_zone: str | None, maintenant: datetime) -> datetime | None:
+    if nom_zone:
+        if ZoneInfo is not None:
+            try:
+                return date_naive.replace(tzinfo=ZoneInfo(nom_zone))
+            except (KeyError, ValueError, OSError):
+                pass
+        if nom_zone == "Europe/Paris":
+            return date_naive.replace(tzinfo=_offset_paris(date_naive))
+        return None
+    if maintenant.tzinfo is not None:
+        return date_naive.replace(tzinfo=maintenant.tzinfo)
+    return date_naive
+
+
+def _heure_anglaise(morceau: str, maintenant: datetime) -> datetime | None:
+    motif = re.compile(
+        r"^(?P<mois>[A-Za-z]{3,9})\s+(?P<jour>\d{1,2}),?\s+"
+        r"(?P<heure>\d{1,2})(?::(?P<minute>\d{2}))?\s*(?P<ampm>am|pm)?\s*"
+        r"(?:\((?P<zone>[^()]+)\))?$",
+        re.IGNORECASE,
+    )
+    trouve = motif.match(morceau)
+    if not trouve:
+        return None
+    mois = MOIS_ANGLAIS.get(trouve.group("mois")[:3].lower())
+    if mois is None:
+        return None
+    heure = int(trouve.group("heure"))
+    minute = int(trouve.group("minute") or 0)
+    ampm = (trouve.group("ampm") or "").lower()
+    if ampm:
+        if not 1 <= heure <= 12:
+            return None
+        heure = heure % 12 + (12 if ampm == "pm" else 0)
+    elif not 0 <= heure <= 23:
+        return None
+    if not 0 <= minute <= 59:
+        return None
+    try:
+        naive = datetime(maintenant.year, mois, int(trouve.group("jour")), heure, minute)
+    except ValueError:
+        return None
+    zone = trouve.group("zone")
+    return _localiser(naive, zone.strip() if zone else None, maintenant)
+
+
+def _heure_courte(morceau: str, maintenant: datetime) -> datetime | None:
+    trouve = re.match(r"^(?P<jour>\d{1,2})/(?P<mois>\d{1,2})\s+(?P<heure>\d{1,2})[:h](?P<minute>\d{2})$", morceau)
+    if not trouve:
+        return None
+    try:
+        naive = datetime(maintenant.year, int(trouve.group("mois")), int(trouve.group("jour")),
+                         int(trouve.group("heure")), int(trouve.group("minute")))
+    except ValueError:
+        return None
+    return _localiser(naive, None, maintenant)
+
+
+def _lire_remise(texte: str, maintenant: datetime) -> datetime | None:
+    iso = texte[:-1] + "+00:00" if texte.endswith(("Z", "z")) else texte
+    try:
+        return datetime.fromisoformat(iso)
+    except ValueError:
+        pass
+    return _heure_anglaise(texte, maintenant) or _heure_courte(texte, maintenant)
+
+
+def repere_5h(remise_a_zero, maintenant=None) -> float | None:
+    if not isinstance(remise_a_zero, str) or not remise_a_zero.strip():
+        return None
+    instant = _instant(maintenant)
+    if instant is None:
+        return None
+    fin = _lire_remise(remise_a_zero.strip(), instant)
+    if fin is None:
+        return None
+    if fin.tzinfo is None and instant.tzinfo is not None:
+        fin = fin.replace(tzinfo=instant.tzinfo)
+    elif fin.tzinfo is not None and instant.tzinfo is None:
+        instant = instant.replace(tzinfo=fin.tzinfo)
+    debut = fin - DUREE_FENETRE
+    if instant <= debut:
+        return 0.0
+    if instant >= fin:
+        return 100.0
+    secondes = (instant - debut).total_seconds()
+    return round(secondes / DUREE_FENETRE.total_seconds() * 100, 2)
+
+
+def _service_quotas(quotas, nom: str) -> dict | None:
+    if not isinstance(quotas, dict):
+        return None
+    services = quotas.get("services")
+    if isinstance(services, list):
+        for service in services:
+            if isinstance(service, dict) and service.get("nom") == nom:
+                return service
+        return None
+    if isinstance(services, dict):
+        service = services.get(nom)
+        return service if isinstance(service, dict) else None
+    return None
+
+
+def infos_repere5h(quotas=None, maintenant=None) -> dict:
+    if quotas is None:
+        quotas = lire_quotas()
+    service = _service_quotas(quotas, "claude")
+    mesures = service.get("mesures") if isinstance(service, dict) else None
+    mesure = mesures.get("5h") if isinstance(mesures, dict) else None
+    mesure = mesure if isinstance(mesure, dict) else {}
+    jauge = mesure.get("pourcent")
+    jauge = jauge if _est_nombre(jauge) else None
+    repere = repere_5h(mesure.get("remise_a_zero"), maintenant)
+    frais = isinstance(quotas, dict) and not bool(quotas.get("perime"))
+    ecart = round(jauge - repere, 2) if jauge is not None and repere is not None else None
+    rythme = rythme_repere(jauge if frais else None, repere)
+    return {"jauge": jauge, "repere": repere, "ecart": ecart, "rythme": rythme, "frais": frais}
 
 
 def reglables(donnees: Path | str = DONNEES) -> dict[str, str]:
@@ -46,7 +222,7 @@ def _groupes_defaut() -> list[dict]:
 def _consigne(valeur, avec_herite: bool = True) -> str:
     if isinstance(valeur, str) and valeur == "hérite":
         valeur = HERITE
-    admises = CONSIGNES if avec_herite else RYTHMES
+    admises = CONSIGNES if avec_herite else GENERALES
     if not isinstance(valeur, str) or valeur not in admises:
         raise ValueError("Consigne de vitesse inconnue.")
     return valeur
@@ -62,7 +238,7 @@ def _normaliser(valeur, donnees: Path) -> dict:
     general = lire_rythme(donnees)
     if not isinstance(valeur, dict):
         return {"general": general, "groupes": _groupes_defaut(), "agents": {}}
-    if isinstance(valeur.get("general"), str) and valeur["general"] in RYTHMES:
+    if isinstance(valeur.get("general"), str) and valeur["general"] in GENERALES:
         general = valeur["general"]
     groupes = []
     if isinstance(valeur.get("groupes"), list):
@@ -85,7 +261,7 @@ def _normaliser(valeur, donnees: Path) -> dict:
     agents = {}
     if isinstance(valeur.get("agents"), dict):
         for alias, consigne in valeur["agents"].items():
-            if isinstance(alias, str) and isinstance(consigne, str) and consigne in RYTHMES:
+            if isinstance(alias, str) and isinstance(consigne, str) and consigne in GENERALES:
                 agents[alias] = consigne
     return {"general": general, "groupes": groupes, "agents": agents}
 
@@ -103,22 +279,30 @@ def ecrire_donnees(donnees: Path | str, valeur: dict) -> None:
     dossier = Path(donnees)
     _consigne(valeur.get("general"), avec_herite=False)
     ecrire_json(chemin_vitesses(dossier), valeur)
-    ecrire_rythme(dossier, valeur["general"])
+    if valeur["general"] in RYTHMES:
+        ecrire_rythme(dossier, valeur["general"])
 
 
-def consigne_effective(configuration: dict, alias: str, connus: dict) -> tuple[str, str]:
+def consigne_effective(configuration: dict, alias: str, connus: dict, contexte_repere=None) -> tuple[str, str]:
     general = configuration["general"]
     if general == "stop":
         return "stop", "general"
     if alias not in connus:
-        return general, "general"
-    propre = configuration["agents"].get(alias)
-    if propre in RYTHMES:
-        return propre, "agent"
-    for groupe in configuration["groupes"]:
-        if alias in groupe["agents"] and groupe["consigne"] in RYTHMES:
-            return groupe["consigne"], "groupe"
-    return general, "general"
+        retenue, origine = general, "general"
+    else:
+        propre = configuration["agents"].get(alias)
+        if propre in GENERALES:
+            retenue, origine = propre, "agent"
+        else:
+            retenue, origine = general, "general"
+            for groupe in configuration["groupes"]:
+                if alias in groupe["agents"] and groupe["consigne"] in GENERALES:
+                    retenue, origine = groupe["consigne"], "groupe"
+                    break
+    if retenue == REPERE:
+        infos = contexte_repere if isinstance(contexte_repere, dict) else infos_repere5h()
+        return infos["rythme"], origine
+    return retenue, origine
 
 
 def lire_vitesse(donnees: Path | str, alias: str) -> str:
@@ -129,18 +313,19 @@ def _connus(agents: list[str], connus: dict) -> list[str]:
     return [alias for alias in agents if alias in connus]
 
 
-def vue(donnees: Path | str = DONNEES) -> dict:
+def vue(donnees: Path | str = DONNEES, quotas=None, maintenant=None) -> dict:
     configuration = lire_donnees(donnees)
     connus = reglables(donnees)
+    infos = infos_repere5h(quotas, maintenant)
     groupes = [{"id": g["id"], "nom": g["nom"], "agents": _connus(g["agents"], connus), "consigne": g["consigne"]}
                for g in configuration["groupes"]]
     fiches = []
     for alias, nom in connus.items():
-        consigne, origine = consigne_effective(configuration, alias, connus)
+        consigne, origine = consigne_effective(configuration, alias, connus, infos)
         groupe = next((g["id"] for g in configuration["groupes"] if alias in g["agents"]), None)
         fiches.append({"alias": alias, "nom": nom, "consigne": consigne, "origine": origine,
                        "propre": configuration["agents"].get(alias, HERITE), "groupe": groupe})
-    return {"general": configuration["general"], "groupes": groupes, "agents": fiches}
+    return {"general": configuration["general"], "groupes": groupes, "agents": fiches, "repere5h": infos}
 
 
 def regler_general(donnees: Path | str, valeur: str) -> None:

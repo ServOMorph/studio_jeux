@@ -281,7 +281,13 @@ html.ecran,html.ecran body{height:100%;overflow:hidden}
 .paper .orc-v-ralenti[aria-pressed=true]{background:#c46a00;color:#fff}
 .paper .orc-v-normal[aria-pressed=true]{background:#e8d9b5;color:#011a37;outline:2px solid #60431c}
 .paper .orc-v-boost[aria-pressed=true]{background:#2f6b32;color:#fff}
+.paper .orc-v-repere[aria-pressed=true]{background:#fff;color:#011a37;outline:2px solid #60431c}
 .paper .orc-v-herite[aria-pressed=true]{background:#8c7a5b;color:#fff}
+.orc-repere{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1 1 100%;margin:3px 0 0;font-size:max(13px,var(--mini));line-height:1.25}
+.orc-repere-barre{position:relative;flex:1 1 160px;min-width:110px;max-width:360px;height:8px;background:#d8c7a0;border:1px solid #60431c;border-radius:5px}
+.orc-repere-jauge{position:absolute;left:0;top:0;bottom:0;background:#2f6b32;border-radius:4px 0 0 4px}
+.orc-repere-trait{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff;box-shadow:0 0 0 1px #60431c;transform:translateX(-1px)}
+.orc-repere-texte{flex:1 1 200px;min-width:0}
 .orc-vit-creer{font-size:max(14px,var(--mini));padding:6px 14px}
 /* Manette : cadre de selection, bandeau, aide. */
 #manette-cadre{position:fixed;z-index:30;pointer-events:none;border:4px solid #ffc531;border-radius:10px;box-shadow:0 0 0 2px #011a37,0 0 14px 4px #ffb000aa}

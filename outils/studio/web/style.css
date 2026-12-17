@@ -463,3 +463,6 @@ html.manette:not(.ecran) body{padding-bottom:24px}
 .ecran .paper.planning{display:flex;flex-direction:column}
 .ecran .paper.planning>*{flex:none}
 .ecran .paper.planning .planning-contenu{min-height:0;overflow:hidden}
+
+.ecran .side button.sans-icone{min-height:46px}
+.app .side button[data-page=planning] .repli{font-size:13px;letter-spacing:-.4px}

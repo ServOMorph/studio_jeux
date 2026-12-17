@@ -1,86 +1,95 @@
 {
-  "note": "Registre des agents permanents du studio. Lu par run_agents.py (relance) et par l'application C-Studio (affichage). Un agent 'actif: false' n'est pas relancé.",
-  "agents": [
-    {
-      "id": "pilote",
-      "nom": "PILOTE Studio Jeux",
-      "role": "Intègre les tranches de l'application C-Studio, lance les tests, commite, redémarre l'appli après accord au bandeau.",
-      "dossier": "D:\\ServOMorph\\studio_jeux",
-      "modele": "sonnet",
-      "consigne": "Lis D:\\ServOMorph\\studio_jeux\\_docs\\brief_pilote_roadmap.md et applique-le : tu es le pilote de la roadmap de l application C-Studio. Commence par les lectures demandees, puis annonce-toi a la session Studio Jeux par SendMessage.",
-      "actif": true
-    },
-    {
-      "id": "maintenance",
-      "nom": "MAINTENANCE Studio Jeux",
-      "role": "Maintenance permanente de tout le projet : controles, reliquats, documents perimes, securite, analyse de refacto. Ses validations passent par Studio Jeux.",
-      "dossier": "D:\\ServOMorph\\studio_jeux",
-      "modele": "sonnet",
-      "consigne": "Lis D:\\ServOMorph\\studio_jeux\\_docs\\brief_maintenance.md et applique-le : tu es l agent de maintenance permanent du projet. Commence par les lectures demandees, puis annonce-toi a la session Studio Jeux par SendMessage.",
-      "actif": true
-    },
-    {
-      "id": "recherche",
-      "nom": "RECHERCHE Studio Jeux",
-      "role": "Recherche web et GitHub avant de coder, assets gratuits tous les trois jours, file R&D, chat R&D de l'appli.",
-      "dossier": "D:\\ServOMorph\\studio_jeux",
-      "modele": "sonnet",
-      "consigne": "/start recherche",
-      "actif": true
-    },
-    {
-      "id": "design",
-      "nom": "DESIGN Studio Jeux",
-      "role": "Direction artistique, titrages et polices (portail VertIA), file de l'onglet Titrage, avis sur les assets.",
-      "dossier": "D:\\ServOMorph\\studio_jeux",
-      "modele": "sonnet",
-      "consigne": "/start design",
-      "actif": true
-    },
-    {
-      "id": "codeur",
-      "nom": "CODEUR Studio Jeux",
-      "role": "Code les tranches que les agents delegues ne peuvent pas faire.",
-      "dossier": "D:\\ServOMorph\\studio_jeux",
-      "modele": "sonnet",
-      "consigne": "/start codeur",
-      "actif": false
-    },
-    {
-      "id": "testeur",
-      "nom": "TESTEUR Studio Jeux",
-      "role": "Controle les tranches integrees et rend un bilan.",
-      "dossier": "D:\\ServOMorph\\studio_jeux",
-      "modele": "sonnet",
-      "consigne": "/start testeur",
-      "actif": false
-    },
-    {
-      "id": "documentation",
-      "nom": "DOCUMENTATION Studio Jeux",
-      "role": "Tient la base de connaissances DOCUMENTATION/.",
-      "dossier": "D:\\ServOMorph\\studio_jeux",
-      "modele": "sonnet",
-      "consigne": "/start documentation",
-      "actif": false
-    },
-    {
-      "id": "nuit_cendree",
-      "nom": "NUIT CENDREE cap 23",
-      "role": "Developpe Nuit Cendree pour la presentation du 23 decembre.",
-      "dossier": "D:\\ServOMorph\\Jeux_Claude",
-      "modele": "sonnet",
-      "consigne": "Lis D:\\ServOMorph\\studio_jeux\\_docs\\cap_2026-12-23_projets.md et applique-le pour ce projet : commence par /start, reordonne ta roadmap pour le 23 decembre, puis annonce-toi a la session Studio Jeux par SendMessage.",
-      "actif": true
-    },
-    {
-      "id": "ia_life",
-      "nom": "IA_LIFE cap 23",
-      "role": "Developpe IA_Life pour la presentation du 23 decembre.",
-      "dossier": "D:\\ServOMorph\\IA_Life",
-      "modele": "sonnet",
-      "consigne": "Lis D:\\ServOMorph\\studio_jeux\\_docs\\cap_2026-12-23_projets.md et applique-le pour ce projet : commence par /start, reordonne ta roadmap pour le 23 decembre, puis annonce-toi a la session Studio Jeux par SendMessage.",
-      "actif": true
-    }
-  ]
+ "note": "Registre des agents permanents du studio. Lu par run_agents.py (relance) et par l'application C-Studio (affichage). Un agent 'actif: false' n'est pas relancé.",
+ "agents": [
+  {
+   "id": "fable",
+   "nom": "Studio Jeux",
+   "role": "Session principale en Fable (mission Com SV) : tient la roadmap, écrit les briefs, délègue à opencode et Codex, contrôle et intègre les rendus, commite.",
+   "dossier": "D:\\ServOMorph\\studio_jeux",
+   "modele": "claude-fable-5-2",
+   "consigne": "/start puis lis D:\\ServOMorph\\studio_jeux\\_contexte\\reprise_equipe.md et D:\\ServOMorph\\studio_jeux\\_contexte\\reprises\\derniere.md, et reprends la tache En cours de roadmap_dynamique.md.",
+   "actif": true
+  },
+  {
+   "id": "pilote",
+   "nom": "PILOTE Studio Jeux",
+   "role": "Intègre les tranches de l'application C-Studio, lance les tests, commite, redémarre l'appli après accord au bandeau.",
+   "dossier": "D:\\ServOMorph\\studio_jeux",
+   "modele": "sonnet",
+   "consigne": "Lis D:\\ServOMorph\\studio_jeux\\_docs\\brief_pilote_roadmap.md et applique-le : tu es le pilote de la roadmap de l application C-Studio. Commence par les lectures demandees, puis annonce-toi a la session Studio Jeux par SendMessage.",
+   "actif": true
+  },
+  {
+   "id": "maintenance",
+   "nom": "MAINTENANCE Studio Jeux",
+   "role": "Maintenance permanente de tout le projet : controles, reliquats, documents perimes, securite, analyse de refacto. Ses validations passent par Studio Jeux.",
+   "dossier": "D:\\ServOMorph\\studio_jeux",
+   "modele": "sonnet",
+   "consigne": "Lis D:\\ServOMorph\\studio_jeux\\_docs\\brief_maintenance.md et applique-le : tu es l agent de maintenance permanent du projet. Commence par les lectures demandees, puis annonce-toi a la session Studio Jeux par SendMessage.",
+   "actif": true
+  },
+  {
+   "id": "recherche",
+   "nom": "RECHERCHE Studio Jeux",
+   "role": "Recherche web et GitHub avant de coder, assets gratuits tous les trois jours, file R&D, chat R&D de l'appli.",
+   "dossier": "D:\\ServOMorph\\studio_jeux",
+   "modele": "sonnet",
+   "consigne": "/start recherche",
+   "actif": true
+  },
+  {
+   "id": "design",
+   "nom": "DESIGN Studio Jeux",
+   "role": "Direction artistique, titrages et polices (portail VertIA), file de l'onglet Titrage, avis sur les assets.",
+   "dossier": "D:\\ServOMorph\\studio_jeux",
+   "modele": "sonnet",
+   "consigne": "/start design",
+   "actif": true
+  },
+  {
+   "id": "codeur",
+   "nom": "CODEUR Studio Jeux",
+   "role": "Code les tranches que les agents delegues ne peuvent pas faire.",
+   "dossier": "D:\\ServOMorph\\studio_jeux",
+   "modele": "sonnet",
+   "consigne": "/start codeur",
+   "actif": false
+  },
+  {
+   "id": "testeur",
+   "nom": "TESTEUR Studio Jeux",
+   "role": "Controle les tranches integrees et rend un bilan.",
+   "dossier": "D:\\ServOMorph\\studio_jeux",
+   "modele": "sonnet",
+   "consigne": "/start testeur",
+   "actif": false
+  },
+  {
+   "id": "documentation",
+   "nom": "DOCUMENTATION Studio Jeux",
+   "role": "Tient la base de connaissances DOCUMENTATION/.",
+   "dossier": "D:\\ServOMorph\\studio_jeux",
+   "modele": "sonnet",
+   "consigne": "/start documentation",
+   "actif": false
+  },
+  {
+   "id": "nuit_cendree",
+   "nom": "NUIT CENDREE cap 23",
+   "role": "Developpe Nuit Cendree pour la presentation du 23 decembre.",
+   "dossier": "D:\\ServOMorph\\Jeux_Claude",
+   "modele": "sonnet",
+   "consigne": "Lis D:\\ServOMorph\\studio_jeux\\_docs\\cap_2026-12-23_projets.md et applique-le pour ce projet : commence par /start, reordonne ta roadmap pour le 23 decembre, puis annonce-toi a la session Studio Jeux par SendMessage.",
+   "actif": true
+  },
+  {
+   "id": "ia_life",
+   "nom": "IA_LIFE cap 23",
+   "role": "Developpe IA_Life pour la presentation du 23 decembre.",
+   "dossier": "D:\\ServOMorph\\IA_Life",
+   "modele": "sonnet",
+   "consigne": "Lis D:\\ServOMorph\\studio_jeux\\_docs\\cap_2026-12-23_projets.md et applique-le pour ce projet : commence par /start, reordonne ta roadmap pour le 23 decembre, puis annonce-toi a la session Studio Jeux par SendMessage.",
+   "actif": true
+  }
+ ]
 }

@@ -16,6 +16,7 @@ const pad = (() => {
   let messageFin = 0;
   let dernierePage = '';
   let inconnueSignalee = '';
+  let prochainePage = 0;
 
   const creer = (id, classe) => {
     const n = document.createElement('div');
@@ -114,6 +115,7 @@ const pad = (() => {
   }
 
   function deplacer(sens) {
+    if (!aide.hidden) return;
     if (edition) { modifier(sens === 'haut' || sens === 'droite' ? 1 : -1); return; }
     if (!selection) return;
     const suivant = voisin(selection.noeud, sens);
@@ -204,6 +206,8 @@ const pad = (() => {
   }
 
   function agir(role) {
+    // L'aide ouverte capte tout, sauf Select et B qui la ferment.
+    if (!aide.hidden && role !== 'select' && role !== 'face_droite') return;
     if (role === 'face_bas') valider();
     else if (role === 'face_droite') retour();
     else if (edition) return;
@@ -388,16 +392,23 @@ const pad = (() => {
     repetitionEtat = pas.memoire;
     if (pas.agir) deplacer(sens);
     nouveaux.forEach(agir);
-    if (etat.dy && selection) {
-      const cible = cadreDefilant(selection.noeud) || document.querySelector('#content > .paper') || document.querySelector('#content');
-      cible?.scrollBy(0, etat.dy * PAS_DEFILEMENT);
+    if (etat.dy && selection && aide.hidden) {
+      const cible = cadreDefilant(selection.noeud);
+      if (cible) cible.scrollBy(0, etat.dy * PAS_DEFILEMENT);
+      else if (instant > prochainePage) {
+        // Sans defilement, le stick droit tourne les pages du cadre.
+        const cadrePagine = selection.noeud.closest('[data-pagination]') || document.querySelector('#content [data-pagination]');
+        if (cadrePagine?.querySelector(':scope > .pager')) pages.tourner(cadrePagine, Math.sign(etat.dy));
+        prochainePage = instant + 500;
+      }
     }
     dessinerBandeau();
     placerCadre();
   }
 
   addEventListener('mousemove', e => { if (e.movementX || e.movementY) activer(false); });
-  addEventListener('mousedown', e => { if (e.isTrusted) activer(false); });
+  // Apres le clic seulement : retirer le bandeau a l'appui deplacerait la cible.
+  addEventListener('mouseup', e => { if (e.isTrusted) setTimeout(() => activer(false)); });
   addEventListener('keydown', e => {
     if (apprentissage && (e.code === 'Space' || e.code === 'Escape')) {
       e.preventDefault();

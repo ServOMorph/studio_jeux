@@ -96,7 +96,7 @@ function pageAssets() {
     + `<label>Filtre <input id="assets-filtre" value="${echapper(e.filtre)}"></label><label><input type="checkbox" id="assets-tout" ${e.tout ? 'checked' : ''}> Tout le projet</label>${destinations}`
     + '<button class="link" data-asset="actualiser">Actualiser</button></div>'
     + (e.message ? `<p class="notice" role="status">${echapper(e.message)}</p>` : '')
-    + preparation + panneauPlanche() + `<div id="assets-liste">${lignesAssets()}</div></article>`;
+    + preparation + panneauPlanche() + `<section data-pli-bloc="Liste des assets"><strong>Liste des assets</strong><div id="assets-liste">${lignesAssets()}</div></section></article>`;
 }
 
 function afficherAssets() {
@@ -236,7 +236,7 @@ async function agirAsset(bouton) {
     etatAssets.apercu = etatAssets.donnees.elements.find(a => a.id === bouton.dataset.id);
     etatAssets.message = '';
     afficherAssets();
-    document.getElementById('planche').scrollIntoView();
+    requestAnimationFrame(() => pages.montrer(document.getElementById('planche')));
     return;
   }
   if (action === 'page') {

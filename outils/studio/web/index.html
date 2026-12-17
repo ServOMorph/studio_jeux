@@ -14,7 +14,7 @@
 <header class="top">
 <div class="brand"><img class="logo-officiel" src="/img/logo-officiel.png" width="390" height="140" alt="C-Studio"></div>
 <h1 id="titre-page">Jeux</h1>
-<span id="version" class="version"></span>
+<div id="ecrans" class="ecrans" role="group" aria-label="Écran d'affichage"></div>
 </header>
 <div class="layout">
 <aside class="side" aria-label="Navigation principale">
@@ -29,6 +29,7 @@
 <button data-page="manette" class="sans-icone" title="Manette" aria-label="Manette"><span class="repli" aria-hidden="true">Manette</span></button>
 </aside>
 <main id="content" class="content"></main>
+<span id="version" class="version"></span>
 <aside id="chat" class="panneau-chat" aria-label="Chat avec Claude">
 <button id="chat-replier" class="replier" aria-expanded="true">Chat</button>
 <div id="chat-corps">
@@ -41,6 +42,7 @@
 <div id="chat-captures" class="vignettes"></div>
 <div id="chat-boutons" class="chat-boutons">
 <button id="chat-envoyer" class="action">Envoyer</button>
+<button id="chat-urgent" class="action" type="button" title="Remise immédiate à la session">Urgent</button>
 <button id="chat-session" class="action" type="button" disabled>Demander à la session</button>
 <button id="chat-capture" class="action" type="button">Capture</button>
 </div>
@@ -52,6 +54,8 @@
 </div>
 </div>
 <script src="/web/markdown.js"></script>
+<script src="/web/plier.js"></script>
+<script src="/web/pages.js"></script>
 <script src="/web/app.js"></script>
 <script src="/web/documents.js"></script>
 <script src="/web/studio.js"></script>
@@ -61,6 +65,7 @@
   <script src="/web/atelier3d.js"></script>
   <script src="/web/atelier.js"></script>
 <script src="/web/chat.js"></script>
+<script src="/web/ecrans.js"></script>
 <script src="/web/manette_logique.js"></script>
 <script src="/web/manette.js"></script>
   <script src="/web/monde.js"></script>

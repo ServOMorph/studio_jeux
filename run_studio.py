@@ -11,6 +11,7 @@ ADRESSE = "http://127.0.0.1:4100"
 TITRE = "C-Studio"
 VERROU = "Local\\CStudioLanceur"
 DEJA_PRIS = 183
+DONNEES = SERVEUR.parent / "donnees"
 NAVIGATEURS = [
     Path(os.environ.get("ProgramFiles(x86)", "")) / "Microsoft" / "Edge" / "Application" / "msedge.exe",
     Path(os.environ.get("ProgramFiles", "")) / "Microsoft" / "Edge" / "Application" / "msedge.exe",
@@ -84,9 +85,18 @@ def agrandir_fenetre(deja_la: set[int]) -> bool:
             break
         time.sleep(0.25)
     for fenetre in nouvelles:
-        user32.SetWindowPos(fenetre, 0, 0, 0, 1280, 800, 0x0004)
-        user32.ShowWindow(fenetre, 3)
+        replacer(fenetre)
     return bool(nouvelles)
+
+
+def replacer(fenetre: int) -> None:
+    """Sur le dernier ecran choisi dans l'application ; debranche ou jamais choisi : l'ecran principal."""
+    sys.path.insert(0, str(SERVEUR.parent))
+    import ecrans
+
+    ecran = ecrans.memorise(DONNEES, ecrans.lister())
+    if ecran:
+        ecrans.placer(fenetre, ecran)
 
 
 def main() -> int:

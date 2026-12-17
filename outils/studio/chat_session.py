@@ -30,9 +30,11 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     if sys.argv[1:] == ["attendre"]:
         attendre()
+    elif sys.argv[1:] == ["demandes"]:
+        print(json.dumps(appeler(f"{BASE}/demandes"), ensure_ascii=False))
     elif len(sys.argv) == 3 and sys.argv[1] == "repondre":
         appeler(f"{BASE}/{sys.argv[2]}/reponse", {"texte": sys.stdin.read()})
     elif len(sys.argv) == 3 and sys.argv[1] == "ecrire":
         appeler(f"{BASE}/ecrire", {"ecran": sys.argv[2], "texte": sys.stdin.read()})
     else:
-        sys.exit("usage : chat_session.py attendre | repondre <id> | ecrire <ecran_id>")
+        sys.exit("usage : chat_session.py attendre | demandes | repondre <id> | ecrire <ecran_id>")

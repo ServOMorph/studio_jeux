@@ -277,3 +277,46 @@ html.manette:not(.ecran) body{padding-bottom:24px}
 .ecran .videos-liste{min-height:0;overflow:auto;padding:4px}
 .ecran .videos video{height:100%;min-height:0}
 .videos video:fullscreen{object-fit:contain}
+/* Plier et deplier. */
+.pli{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.pli:not(.pli-suite)::before{content:'▾';display:inline-block;width:1.1em;font-style:normal}
+.pli:not(.pli-suite)[aria-expanded=false]::before{content:'▸'}
+.pli-cache{display:none!important}
+.pli-tout{display:flex;gap:14px;justify-content:flex-end;margin:0}
+.pli-court{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pli-suite{display:block;text-decoration:underline;font-weight:bold;color:#183f5d}
+.relais{font-style:italic;margin:2px 0}
+[data-pli-bloc]>strong .pli{font-weight:bold}
+.videos-clips{min-height:0;display:flex;flex-direction:column}
+/* Equipe : quatre colonnes, tout tient sur la page. */
+.ecran .paper.equipe{max-width:none;font-size:max(15px,var(--mini))}
+.ecran .paper.equipe h1{font-size:30px;margin:0}
+.ecran .paper.equipe .columns{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:start}
+.ecran .paper.equipe .box{padding:8px;overflow-wrap:anywhere}
+.ecran .paper.equipe h2{font-size:19px;margin:0 0 4px}.ecran .paper.equipe h3{font-size:max(16px,var(--mini));margin:6px 0 2px}
+.ecran .paper.equipe p,.ecran .paper.equipe li{line-height:1.25;margin:2px 0}
+.ecran .paper.equipe ul{margin:2px 0;padding-left:16px}
+/* Aucun defilement : les cadres qui debordent sont pagines (pages.js). */
+.ecran .content,.ecran .content>.paper,.ecran .cards,.ecran .card,.ecran .orc-cadre,.ecran .arbre,.ecran .page-doc,.ecran .videos-liste,.ecran .panneau-chat,.ecran .panneau-chat .messages,.ecran .side,.ecran .planche-vue{overflow:hidden}
+.ecran pre{max-height:none;overflow:hidden}
+.ecran .planche-vue{max-height:none}.ecran .planche-vue canvas{max-width:100%;max-height:320px;object-fit:contain}
+.ecran .tableau{overflow:visible}.ecran .tableau td{overflow-wrap:anywhere}
+.ecran .page-doc iframe{min-height:0}
+.page-cache{display:none!important}
+.pager{display:flex;justify-content:center;align-items:center;gap:12px;margin:6px 0 0;grid-column:1/-1;align-self:end;flex:none;font:max(14px,var(--mini)) Arial,sans-serif}
+.pager button{background:#fff0c8;color:#011a37;border:1px solid #60431c;border-radius:14px;padding:3px 12px;font-weight:bold}
+.pager button:disabled{opacity:.45;cursor:default}
+/* Selecteur d'ecran en haut a droite ; la version passe entre le cadre de la page et celui du chat. */
+.ecrans{margin-left:auto;display:flex;align-items:center;gap:6px;font:max(14px,var(--mini)) Arial,sans-serif}
+.ecrans button{min-width:40px;padding:6px 10px;background:none;color:var(--cream);border:2px solid #c99738;border-radius:8px;font-weight:bold}
+.ecrans button[aria-pressed=true]{background:#f8b521;color:#011a37}
+.app .layout>.version{margin:0;align-self:flex-end;flex:none;color:#fff;opacity:1;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font:max(13px,var(--mini))/1 Arial,sans-serif}
+.ecran .layout>.version{width:20px}
+.ecran .layout{gap:0}.ecran .side{margin-right:20px}
+.ecran .panneau-chat{margin-left:0}
+/* Jeux en cours de developpement : filtre et marque sur la carte. */
+.filtre-jeux{margin:0 0 6px;flex:none;text-align:right}
+.filtre-jeux button{background:none;color:var(--cream);border:2px solid #c99738;border-radius:14px;padding:3px 14px;font:bold max(14px,var(--mini)) Arial,sans-serif}
+.filtre-jeux button[aria-pressed=true]{background:#f8b521;color:#011a37}
+.en-dev{position:absolute;right:6px;top:6px;z-index:1;background:#f8b521;color:#011a37;border:2px solid #60431c;border-radius:10px;padding:1px 8px;font:bold max(13px,var(--mini)) Arial,sans-serif}
+.ecran .monde-cote>section>.monde-contenu{overflow:hidden}

@@ -21,6 +21,7 @@ from routes_tranche4 import brancher
 from routes_assets import brancher_assets
 from atelier import brancher_atelier
 from routes_documents import brancher_documents
+from ecrans import brancher_ecrans
 from videos import brancher_videos
 from taches import TacheEnCours, Taches
 
@@ -111,6 +112,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
             "peut_lancer": bool(projet.get("lancer")),
             "peut_tester": bool(projet.get("tester")),
             "retours_jeu": bool(projet.get("retours")),
+            "en_dev": projet.get("en_dev") is True,
             "modes": modes_projet(projet),
             "etat": etat_projet(projet),
         }
@@ -258,6 +260,8 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
         if not isinstance(captures, list) or len(captures) > PAR_MESSAGE or not all(existe(dossier, n) for n in captures):
             abort(400)
         message = saisie("message", obligatoire=not captures)
+        if corps.get("urgent") is True:
+            return jsonify(id=chat.signaler(message, ecran_recu(corps.get("ecran")), captures)), 202
         try:
             return jsonify(id=chat.envoyer(message, ecran_recu(corps.get("ecran")), captures,
                                            corps.get("session") is True)), 202
@@ -280,6 +284,10 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
     @app.get("/api/chat/etat")
     def etat_chat():
         return jsonify(session=chat.session_a_l_ecoute())
+
+    @app.get("/api/chat/demandes")
+    def demandes_chat():
+        return jsonify(chat.demandes_en_attente())
 
     @app.get("/api/chat/mesures")
     def mesures_chat():
@@ -315,6 +323,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
     brancher_captures(app, donnees)
     brancher_manette(app, donnees)
     brancher_videos(app, racine)
+    brancher_ecrans(app, donnees)
     brancher_orchestrateur(app, racine, donnees)
     brancher_monde(app, racine, donnees, chat)
     brancher_assets(app, projets, donnees, Path(racine) / "jeux")

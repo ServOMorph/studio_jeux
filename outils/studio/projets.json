@@ -2,6 +2,7 @@
   "projets": [
     {
       "id": "nuit_cendree",
+      "en_dev": true,
       "nom": "Nuit Cendrée",
       "dossier": "D:/ServOMorph/Jeux_Claude",
       "moteur": "Godot 4.5",
@@ -49,6 +50,7 @@
     },
     {
       "id": "coredive_3d",
+      "en_dev": true,
       "nom": "Jeu pour Nino (3D, CoreDive)",
       "dossier": "D:/ServOMorph/studio_jeux/jeux/coredive_3d",
       "moteur": "Godot 4.5",
@@ -102,6 +104,7 @@
     },
     {
       "id": "ia_life",
+      "en_dev": true,
       "nom": "IA_Life",
       "dossier": "D:/ServOMorph/IA_Life",
       "moteur": "Godot 4.5",

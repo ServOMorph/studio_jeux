@@ -1,5 +1,5 @@
 // Videos promo. La page n'est construite qu'une fois : un nouveau rendu ne doit pas relancer la lecture.
-const videos = { liste: null, choisie: '' };
+const videos = { liste: null, choisie: '', erreur: '' };
 
 function dureeLisible(secondes) {
   if (!secondes) return 'durée inconnue';
@@ -12,7 +12,7 @@ const adresseVideo = v => `/api/videos/${encodeURIComponent(v.nom)}`;
 function pageVideos() {
   return '<article class="paper large" id="videos-page"><h1>Vidéos</h1>'
     + '<p><button class="link" data-video-actualiser>Actualiser</button></p>'
-    + '<div class="videos"><div id="videos-liste" class="videos-liste"></div>'
+    + '<div class="videos"><section data-pli-bloc="Clips" class="videos-clips"><strong>Clips</strong><div id="videos-liste" class="videos-liste"></div></section>'
     + '<div class="videos-lecteur"><video id="video" controls preload="metadata" playsinline hidden></video></div></div></article>';
 }
 
@@ -26,7 +26,7 @@ function dessinerVideos() {
   liste.innerHTML = videos.liste.length
     ? videos.liste.map(v => `<button class="videos-ligne" data-video="${echapper(v.nom)}" aria-pressed="${v.nom === videos.choisie}">`
       + `<strong>${echapper(v.nom)}</strong><span>${echapper(v.date.replace('T', ' '))} · ${dureeLisible(v.duree)}</span></button>`).join('')
-    : '<p>Aucune vidéo</p>';
+    : videos.erreur ? `<p class="notice" role="alert">Liste des vidéos illisible : ${echapper(videos.erreur)}</p>` : '<p>Aucune vidéo</p>';
   lecteurVideo.hidden = !choisie;
   // La date fait partie de l'adresse : un clip regenere sous le meme nom est relu.
   const source = choisie ? `${adresseVideo(choisie)}?t=${encodeURIComponent(choisie.date)}-${choisie.taille}` : '';
@@ -39,8 +39,10 @@ function dessinerVideos() {
 async function chargerVideos() {
   try {
     videos.liste = await lireJson('/api/videos');
+    videos.erreur = '';
   } catch (erreur) {
     videos.liste = [];
+    videos.erreur = erreur.message;
   }
   dessinerVideos();
 }

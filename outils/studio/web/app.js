@@ -57,7 +57,7 @@ function encart(t) {
   else if (t.expiree) etat = 'arrêtés, délai dépassé';
   else if (t.code_retour !== 0) etat = `échec (code ${t.code_retour})`;
   else etat = t.action === 'tester' ? 'terminé sans erreur (code 0)' : 'lancé, puis fermé (résultat non vérifié)';
-  return `<section class="notice result" role="status"><strong>${nom} : ${etat}</strong>${t.tronquee ? '<p class="muted">Fin de la sortie seulement</p>' : ''}${t.sortie ? `<pre>${esc(t.sortie)}</pre>` : ''}</section>`;
+  return `<section class="notice result" role="status" data-pli-bloc="sortie ${nom}"><strong>${nom} : ${etat}</strong>${t.tronquee ? '<p class="muted">Fin de la sortie seulement</p>' : ''}${t.sortie ? `<pre>${esc(t.sortie)}</pre>` : ''}</section>`;
 }
 
 function resultat(id) {
@@ -74,6 +74,7 @@ function carte(p) {
   ].filter(Boolean).map(esc).join(' &#183; ');
   const suivi = resultat(p.id);
   return `<article class="card"><h2>${titre(p.nom)}</h2><div class="visuel">`
+    + (p.en_dev ? '<span class="en-dev">En cours de dev</span>' : '')
     + (p.image
       ? `<div class="art" role="img" aria-label="Capture du jeu" data-image="${esc(p.image)}"></div>`
       : '<div class="art sans-capture">Pas encore de capture</div>')
@@ -106,10 +107,10 @@ function pageEquipe() {
       ? `<p><strong>${esc(libelle(a.activite.etat))}</strong> : ${esc(a.activite.tache || '')} <span class="muted">(depuis ${esc(a.activite.depuis || '')})</span></p>`
       : '<p>Aucune activité déclarée.</p>';
     return `<section class="box"><h2>${esc(a.agent.toUpperCase())}</h2>${markdown(a.role)}<h3>Tâche déclarée</h3>${activite}`
-      + (a.actions.length ? `<h3>Actions ouvertes (${a.actions.length})</h3><ul>${a.actions.map(x => `<li>${marqueurs(x)}</li>`).join('')}</ul>` : '')
+      + (a.actions.length ? `<h3 data-pli-replie>Actions ouvertes (${a.actions.length})</h3><ul>${a.actions.map(x => `<li>${marqueurs(x)}</li>`).join('')}</ul>` : '')
       + '</section>';
   });
-  return `<article class="paper"><h1>Équipe</h1><div class="columns">${blocs.join('')}</div></article>`;
+  return `<article class="paper equipe"><h1>Équipe</h1><div class="columns">${blocs.join('')}</div></article>`;
 }
 
 function fiche(p) {
@@ -122,7 +123,7 @@ function fiche(p) {
   if (onglet === 'documents') return `${entete}${vueDocuments(p.id)}</article>`;
   return entete
     + `<p>${description.map(esc).join(' &#183; ')}</p>${p.note ? `<p class="muted">${esc(p.note)}</p>` : ''}`
-    + `<h2>Modes de jeu</h2><div class="box"><ol>${p.modes.map(m => `<li>${esc(m.nom)} : ${esc(m.valeur)}</li>`).join('')}</ol></div>`
+    + `<section><h2>Modes de jeu</h2><div class="box"><ol>${p.modes.map(m => `<li>${esc(m.nom)} : ${esc(m.valeur)}</li>`).join('')}</ol></div></section>`
     + `<p>${boutons(p, 'action')}</p>${resultat(p.id)}`
     + `<div class="columns">${liste('Actions ouvertes', e.actions, i => liensReferences(p.id, i))}${liste('À faire', e.a_faire)}</div>`
     + (e.tests_manuels.length ? `<h2>Tests manuels</h2>${manuels(e.tests_manuels, p.id)}` : '')
@@ -209,7 +210,11 @@ function afficher() {
   else if (vue.page === 'orchestrateur') contenu.innerHTML = pageOrchestrateur();
   else if (vue.page === 'manette') contenu.innerHTML = typeof pad !== 'undefined' ? pad.pageReglage() : '';
   else if (vue.page === 'assets') { if (!document.getElementById('assets-page')) contenu.innerHTML = pageAssets(); }
-  else contenu.innerHTML = `<div class="cards">${projets.map(carte).join('')}</div>`;
+  else {
+    const filtre = localStorage.getItem('en_dev') === '1';
+    contenu.innerHTML = `<p class="filtre-jeux"><button type="button" data-filtre-dev aria-pressed="${filtre}">En cours de dev</button></p>`
+      + `<div class="cards">${projets.filter(p => !filtre || p.en_dev).map(carte).join('')}</div>`;
+  }
   contenu.querySelectorAll('[data-image]').forEach(n => { n.style.backgroundImage = `url("/img/${encodeURIComponent(n.dataset.image)}")`; });
   if (actif) document.getElementById(actif)?.focus();
   if (position) panneauCentral()?.scrollTo(0, position);
@@ -358,6 +363,12 @@ contenu.addEventListener('change', e => {
 
 contenu.addEventListener('input', e => {
   if (e.target.dataset.reponse) reponses[e.target.dataset.reponse] = e.target.value;
+});
+
+contenu.addEventListener('click', e => {
+  if (!e.target.closest('[data-filtre-dev]')) return;
+  localStorage.setItem('en_dev', localStorage.getItem('en_dev') === '1' ? '' : '1');
+  afficher();
 });
 
 document.addEventListener('click', e => {

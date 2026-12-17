@@ -8,6 +8,7 @@
   const boutonCapture = document.getElementById('chat-capture');
   const infoCapture = document.getElementById('capture-info');
   const boutonSession = document.getElementById('chat-session');
+  const boutonUrgent = document.getElementById('chat-urgent');
   const infoSession = document.getElementById('session-info');
   const PAR_MESSAGE = 4;
   const brouillons = {};
@@ -40,7 +41,7 @@
   function dessinerMessages() {
     const liste = messages.filter(m => ecranDe(m) === ecran.id);
     const erreur = panne ? 'Le chat ne répond pas.' : brouillon(ecran.id).erreur;
-    const etat = JSON.stringify([ecran.id, liste.map(m => [m.role, m.texte, m.etat, m.via, m.captures, m.mesure?.duree]), erreur]);
+    const etat = JSON.stringify([ecran.id, liste.map(m => [m.role, m.texte, m.etat, m.via, m.captures, m.mesure?.duree, m.relais]), erreur]);
     if (etat === affiche) return;
     affiche = etat;
     boite.textContent = '';
@@ -48,7 +49,11 @@
       const bloc = document.createElement('div');
       bloc.className = 'message';
       bloc.innerHTML = `<strong>${m.role === 'user' ? 'Vous' : m.via === 'session' ? 'Claude (session)' : 'Claude'} :</strong>`
-        + markdown(m.texte || (m.etat === 'en_cours' ? 'réponse en cours...' : ''));
+        + (m.relais ? `<p class="relais">${echapper(m.relais)}</p>` : '');
+      const corps = document.createElement('div');
+      corps.innerHTML = markdown(m.texte || (m.etat === 'en_cours' ? 'réponse en cours...' : ''));
+      bloc.append(corps);
+      if (m.role === 'assistant' && m.etat === 'terminee') plier.long(corps, m.texte, m.id);
       if (m.mesure?.duree) {
         const duree = document.createElement('small');
         duree.className = 'duree';
@@ -117,6 +122,7 @@
   function activer() {
     bouton.disabled = envois.has(ecran.id) || enAttente(ecran.id);
     boutonSession.disabled = bouton.disabled || !ecoute;
+    boutonUrgent.disabled = envois.has(ecran.id);
     infoSession.hidden = ecoute;
     boutonSession.title = ecoute ? 'Envoyer à la session Claude Code' : infoSession.textContent;
   }
@@ -241,12 +247,12 @@
     images.reduce((suite, image) => suite.then(() => joindre(image, id)), Promise.resolve());
   });
 
-  async function envoyer(session = false) {
+  async function envoyer(session = false, urgent = false) {
     const cible = ecran;
     const saisie = brouillon(cible.id);
     const message = champ.value.trim();
     const captures = [...saisie.captures];
-    if ((!message && !captures.length) || envois.has(cible.id) || enAttente(cible.id)) return;
+    if ((!message && !captures.length) || envois.has(cible.id) || (!urgent && enAttente(cible.id))) return;
     envois.add(cible.id);
     activer();
     saisie.erreur = '';
@@ -254,7 +260,7 @@
       await lireJson('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message, ecran: cible, captures, session })
+        body: JSON.stringify({ message, ecran: cible, captures, session, urgent })
       });
       saisie.captures.splice(0, captures.length);
       if (ecran.id !== cible.id) saisie.texte = '';
@@ -272,6 +278,7 @@
   });
 
   boutonSession.addEventListener('click', () => envoyer(true));
+  boutonUrgent.addEventListener('click', () => envoyer(false, true));
 
   champ.addEventListener('keydown', e => {
     if (e.key === 'Enter' && !e.shiftKey) {

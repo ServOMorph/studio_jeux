@@ -107,8 +107,12 @@ function ensembleOrchestrateur(e) {
     ? e.tranches.map(t => `<button class="orc-ligne" data-orc="tranche" data-cle="${t.numero}"><strong>${t.numero}</strong>`
       + `<span class="orc-texte">${echapper(t.titre)}</span><span class="orc-statut orc-${t.statut}">${t.libelle}</span></button>`).join('')
     : nonDisponible;
-  return `<h2>Tâche en cours</h2>${tache}${panneauQuotas()}<div class="orc-colonnes"><div class="orc-cadre"><h2>Agents</h2>${agents}`
-    + `<h2>Ce qui vous attend</h2>${attente}</div><div class="orc-cadre" id="orc-tranches"><h2>Tranches</h2>${tranches}</div></div>`;
+  const d = e.demandes;
+  const demandes = d
+    ? `<button class="orc-ligne" data-orc="demandes"><strong>${d.total} demande(s)</strong><span class="orc-texte">${d.urgentes} urgente(s), ${d.rangees} rangée(s)</span></button>`
+    : nonDisponible;
+  return `<section><h2>Tâche en cours</h2>${tache}</section>${panneauQuotas()}<div class="orc-colonnes"><div class="orc-cadre"><h2>Agents</h2>${agents}`
+    + `<h2>Ce qui vous attend</h2>${attente}<h2>Demandes en attente</h2>${demandes}</div><div class="orc-cadre" id="orc-tranches"><h2>Tranches</h2>${tranches}</div></div>`;
 }
 
 function detailOrchestrateur() {
@@ -122,6 +126,9 @@ function detailOrchestrateur() {
     return `<h2>${echapper(d.titre)}</h2><p><span class="orc-statut orc-${d.statut}">${d.libelle}</span></p>`
       + tableauElements(d.resume, 'Brief vide.')
       + `<p>${commit}</p><p><strong>Contrôle :</strong> ${d.controle ? enLigne(d.controle) : 'pas de bilan'}</p>${liensSource(d.documents)}`;
+  }
+  if (orchestrateur.ouvert.type === 'demandes') {
+    return `<h2>Demandes en attente</h2>${tableauElements(d.map(x => `${x.date.slice(5, 16).replace('T', ' ')} (${x.priorite}${x.rangee ? ', rangée' : ''}, ${x.repondue ? 'répondu' : 'en attente'}) ${x.texte}`), 'Aucune.')}`;
   }
   if (orchestrateur.ouvert.type === 'attente') {
     const p = d.points;
@@ -140,6 +147,7 @@ function nomOuvert() {
   const o = orchestrateur.ouvert;
   if (o.type === 'tranche') return `Tranche ${o.cle}`;
   if (o.type === 'attente') return 'Ce qui vous attend';
+  if (o.type === 'demandes') return 'Demandes en attente';
   return orchestrateur.ensemble?.agents.find(a => a.alias === o.cle)?.nom || o.cle;
 }
 
@@ -245,8 +253,8 @@ contenu.addEventListener('click', async e => {
   if (orc === 'source') {
     const source = await lireNiveau(`/api/orchestrateur/documents/${encodeURIComponent(cle)}`);
     if (demande === orchestrateur.demande) orchestrateur.source = source;
-  } else if (orc === 'tranche' || orc === 'agent' || orc === 'attente') {
-    const chemin = { tranche: `tranches/${cle}`, agent: `agents/${cle}`, attente: 'attente' }[orc];
+  } else if (orc === 'tranche' || orc === 'agent' || orc === 'attente' || orc === 'demandes') {
+    const chemin = { tranche: `tranches/${cle}`, agent: `agents/${cle}`, attente: 'attente', demandes: 'demandes' }[orc];
     const detail = await lireNiveau(`/api/orchestrateur/${chemin}`);
     if (demande === orchestrateur.demande) orchestrateur.detail = detail;
   } else return;

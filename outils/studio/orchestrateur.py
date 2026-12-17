@@ -13,6 +13,7 @@ from pathlib import Path
 
 from flask import Blueprint, Flask, abort, jsonify
 
+from demandes import Demandes
 from equipe import LIGNE_ZONE, activites
 from etat import elements, lire
 from stockage import ecrire_json
@@ -269,7 +270,15 @@ def vue_ensemble(racine: Path, donnees: Path) -> dict:
         "agents": agents(racine, donnees),
         "attente": None if points is None else {cle: len(valeur) for cle, valeur in points.items()},
         "tranches": tranches(racine, donnees),
+        "demandes": compte_demandes(donnees),
     }
+
+
+def compte_demandes(donnees: Path) -> dict:
+    en_attente = Demandes(donnees).en_attente()
+    rangees = sum(1 for d in en_attente if d.get("rangee"))
+    return {"urgentes": sum(1 for d in en_attente if d.get("priorite") == "urgent"), "rangees": rangees,
+            "total": len(en_attente)}
 
 
 def detail_tranche(racine: Path, donnees: Path, numero: int) -> dict | None:
@@ -351,6 +360,13 @@ def brancher_orchestrateur(app: Flask, racine: Path, donnees: Path) -> None:
     @routes.get("/attente")
     def points():
         return jsonify(detail_attente(racine))
+
+    @routes.get("/demandes")
+    def demandes():
+        # La file des urgences garde les repondues ; les autres n'y sont que tant qu'elles attendent.
+        champs = ("id", "date", "texte", "resume", "priorite", "rangee", "ecran", "repondue")
+        return jsonify([{c: d.get(c) for c in champs} for d in Demandes(donnees).toutes()
+                        if d.get("priorite") == "urgent" or not d.get("repondue")])
 
     @routes.get("/tranches/<int:numero>")
     def tranche(numero):

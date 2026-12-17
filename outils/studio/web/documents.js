@@ -87,7 +87,7 @@ function ancreDe(texte) {
 
 function allerA(page, ancre) {
   const cible = ancre && [...page.querySelectorAll('h2,h3,h4,h5,h6')].find(t => ancreDe(t.textContent) === ancreDe(ancre));
-  if (cible) cible.scrollIntoView();
+  if (cible) { cible.scrollIntoView(); requestAnimationFrame(() => pages.montrer(cible)); }
   else page.scrollIntoView({ block: 'nearest' });
 }
 

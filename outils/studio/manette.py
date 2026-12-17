@@ -35,7 +35,7 @@ def controle_valide(controle) -> dict | None:
 def profils(donnees: Path) -> dict:
     try:
         valeur = json.loads((Path(donnees) / "manette.json").read_text(encoding="utf-8-sig"))
-    except (OSError, ValueError):
+    except (OSError, ValueError, RecursionError):
         return {}
     if not isinstance(valeur, dict):
         return {}
@@ -56,11 +56,18 @@ def brancher_manette(app: Flask, donnees: Path) -> None:
 
     @routes.post("/api/manette")
     def enregistrer():
-        corps = request.get_json(silent=True)
+        try:
+            corps = request.get_json(silent=True)
+        except RecursionError:
+            abort(400)
         if not isinstance(corps, dict):
             abort(400)
         identifiant, table = corps.get("id"), corps.get("controles")
         if not isinstance(identifiant, str) or not identifiant.strip() or len(identifiant) > IDENTIFIANT_MAX:
+            abort(400)
+        try:
+            identifiant.encode("utf-8")
+        except UnicodeEncodeError:
             abort(400)
         connus = profils(donnees)
         if table is None:

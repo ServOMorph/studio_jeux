@@ -12,6 +12,7 @@ from contexte import assembler, bloc_projet
 from equipe import lire_equipe
 from etat import etat_projet, version
 from manette import brancher_manette
+from monde import brancher_monde
 from orchestrateur import brancher_orchestrateur, detail_tranche, vue_ensemble
 from retours import STATUTS, FichierIllisible, Retours, RetourInconnu
 from phases import modes_projet
@@ -301,6 +302,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
     brancher_manette(app, donnees)
     brancher_videos(app, racine)
     brancher_orchestrateur(app, racine, donnees)
+    brancher_monde(app, racine, donnees, chat)
     brancher_assets(app, projets, donnees, Path(racine) / "jeux")
     brancher_documents(app, projets, racine)
     return app

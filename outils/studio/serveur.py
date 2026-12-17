@@ -18,6 +18,7 @@ from monde import brancher_monde
 from nouveautes import brancher_nouveautes
 from orchestrateur import brancher_orchestrateur, detail_tranche, vue_ensemble
 from permanents import brancher_permanents
+from vram import brancher_vram
 from retours import STATUTS, FichierIllisible, Retours, RetourInconnu
 from phases import modes_projet
 from quotas import brancher_quotas
@@ -125,6 +126,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
             **{c: projet.get(c, "") for c in ("id", "nom", "dossier", "moteur", "note")},
             "image": image_presente(projet.get("image", "")),
             "peut_lancer": bool(projet.get("lancer")),
+            "reserve_vram": bool(projet.get("vram") and projet.get("lancer")),
             "peut_tester": bool(projet.get("tester")),
             "retours_jeu": bool(projet.get("retours")),
             "en_dev": projet.get("en_dev") is True,
@@ -365,6 +367,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
     brancher_ecrans(app, donnees)
     brancher_orchestrateur(app, racine, donnees)
     brancher_permanents(app, donnees, racine)
+    brancher_vram(app, projets, taches)
     brancher_monde(app, racine, donnees, chat)
     brancher_nouveautes(app, donnees)
     brancher_assets(app, projets, donnees, Path(racine) / "jeux")

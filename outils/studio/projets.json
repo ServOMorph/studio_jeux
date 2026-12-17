@@ -54,6 +54,7 @@
       "nom": "Jeu pour Nino (3D, CoreDive)",
       "dossier": "D:/ServOMorph/studio_jeux/jeux/coredive_3d",
       "moteur": "Godot 4.5",
+      "vram": {"gb": 4, "minutes": 30},
       "lancer": [
         "python",
         "../../run_coredive.py"

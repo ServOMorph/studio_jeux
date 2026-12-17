@@ -1,0 +1,13 @@
+.vram-voile{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:#000c1cd9;backdrop-filter:blur(3px)}
+.vram-carte{width:min(720px,86vw);padding:34px 42px;border:3px solid #f8b521;border-radius:18px;background:linear-gradient(160deg,#07345e,#011a37);box-shadow:0 0 0 6px #011a37,0 0 60px #f8b52155;color:#fadba4;text-align:center}
+.vram-sur{margin:0;font:bold 15px Arial,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:#f8b521}
+.vram-titre{margin:8px 0 18px;font-size:38px}
+.vram-message{min-height:1.4em;margin:0 0 20px;font:20px Arial,sans-serif}
+.vram-barre{height:26px;border:2px solid #f8b521;border-radius:14px;background:#00132b;overflow:hidden}
+.vram-barre span{display:block;height:100%;width:0;background:linear-gradient(90deg,#efaa24,#ffdc7f);transition:width .6s ease}
+.vram-indefinie span{width:35%;animation:vram-defile 1.6s ease-in-out infinite alternate}
+@keyframes vram-defile{from{margin-left:0}to{margin-left:65%}}
+.vram-temps{min-height:1.4em;margin:14px 0 24px;font:17px Arial,sans-serif;color:#e6bc76}
+.vram-boutons{display:flex;gap:18px;justify-content:center}
+.vram-boutons button{font-size:20px;padding:10px 22px}
+@media (prefers-reduced-motion:reduce){.vram-indefinie span{animation:none;width:100%;opacity:.5}}

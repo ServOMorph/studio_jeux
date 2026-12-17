@@ -22,6 +22,9 @@ NOMS = {"studio_jeux": "Studio Jeux", "orchestrateur": "PILOTE", "claude_rapide"
 # Autres orthographes acceptees dans donnees/activite.json.
 SYNONYMES = {"pilote": "orchestrateur", "studio": "studio_jeux", "studio jeux": "studio_jeux",
              "claude rapide": "claude_rapide", "chat": "claude_rapide"}
+ROLE_VIBEOBS = ("Projet voisin, « l'épicier » de la mission Com SV : teste les outils créés par le studio, "
+                "les verse au kit et propose des correctifs que Studio Jeux relit avant de les appliquer. "
+                "Lit ce projet sans y écrire.")
 ETATS = {"en cours": "travaille", "en attente": "attend", "termine": "attend"}
 ZONE_PARENTE = re.compile(r"^-\s*Zone parente\s*:\s*([\w-]+)", re.MULTILINE)
 TITRE_BOITE = re.compile(r"^##[ \t]+bo[iî]te d['’]entr[ée]e[ \t]*$", re.IGNORECASE)
@@ -110,6 +113,9 @@ def repertoire(racine: Path, donnees: Path, chat=None) -> list[dict]:
         parente = ZONE_PARENTE.search(texte)
         parent = parente[1].lower() if parente and parente[1].lower() in connues else "studio_jeux"
         agents.append(agent(alias, alias.upper(), parent, "zone", section(texte, "Rôle"), declarees.get(alias)))
+
+    if "vibeobs" not in connues:
+        agents.append(agent("vibeobs", "VibeObs", "studio_jeux", "zone", ROLE_VIBEOBS, declarees.get("vibeobs")))
 
     chat_activite, ecoute = activite_chat(chat)
     modele = modele_configure() if chat else ""

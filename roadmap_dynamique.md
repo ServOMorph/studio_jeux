@@ -15,59 +15,15 @@ Seule source des tâches. Les tâches finies partent dans `_docs/archives/roadma
 - `/compact` : la session le propose à l'utilisateur après chaque tranche intégrée et commitée, et au plus tard toutes les trois tâches terminées ; elle attend sa réponse avant une nouvelle tranche.
 
 ## Boîte d'entrée
-- 2026-12-17 · utilisateur (19:16, texte d'origine de la mission Com SV collé ici) : agents permanents au lancement de Windows, vitesse réglable dans l'appli, jeu surprise le 11/01 réalisé par Studio Jeux — `run_demarrage.py` écrit et essayé à blanc ; inscription au démarrage de Windows en attente de son accord.
-- 2026-12-17 · utilisateur (19:12) : cadrage « Com SV » confirmé ici pour la roadmap et l'agent Fable — section « Com SV » créée, agent `fable` ajouté au registre, tranche 30 lancée.
-- 2026-12-17 · session VibeObs (19:10) : mission « Com SV » (Fable jusqu'au 11/01/2027, studio_jeux avancé au maximum, outils versés au kit, planning et vitesse dans l'appli, agents relancés au démarrage de Windows) — analyse rendue à VibeObs, aucune action ; attend la validation de l'utilisateur.
-- 2026-12-17 · utilisateur (18:53, urgent, capture) : limites de la réinitialisation Fable (3 disponibles jusqu'au 9 mars 2027 ; recharge 5 h + Fable, rend la part Fable de la semaine, pas le reste) — système adapté : mémoire projet, point de reprise, hook de démarrage.
-- 2026-12-17 · utilisateur (18:51) : agent Fable d'audit de la roadmap dynamique (frictions puis améliorations) — lancé, rendu attendu dans `_docs/audit_roadmap_dynamique.md` ; « accélère Fable encore » — déroulé de présentation écrit (`_docs/presentation_2026-12-23.md`).
-- 2026-12-17 · utilisateur (18:24) : Ollama dans la commande de lancement des agents — ajouté à `/agent_studio` (texte court par le portail VertIA) ; contrôle du quota opencode face au Tableau de bord — fait (0 $ aujourd'hui, modèle gratuit, pas de pourcentage côté opencode).
-- 2026-12-17 · utilisateur (18:17) : « délègue le plus que tu peux à opencode » — lots 2 et 3 de la tranche 29 et mise à jour des guides confiés à opencode après contrôle du lot 1.
-- 2026-12-17 · utilisateur (18:12) : la réinitialisation dont il dispose vaut pour Fable — « pause sonnet et boost fable » : agents Sonnet mis en pause, la session Fable travaille en direct jusqu'à la limite.
-- 2026-12-17 · utilisateur (18:06) : clore toute l'équipe avant la fin des quotas, et sauvegarde complète dynamique régulière pour relancer exactement où on en était — premier point écrit (`_contexte/reprise_equipe.md`), consigne envoyée aux agents ; automatisation à faire.
-- 2026-12-17 · utilisateur (18:04) : « passe en vitesse boost » — en attente de son arbitrage : jauge Fable à 94 % au relevé de 18:04, seuil convenu d'arrêt et de /close.
-- 2026-12-17 · utilisateur (chat, Orchestrateur, 17:58, urgent) : garder le cadrage actuel, équipe entière visible à la première arrivée dans l'onglet — règle transmise à DESIGN (18:03).
-- 2026-12-17 · utilisateur (chat, Orchestrateur, 18:00, urgent) : visuel de l'Orchestrateur plus « gaming », plus lisible et intuitif — confié à DESIGN + opencode (18:03), avant/après à montrer.
-- 2026-12-17 · tranche 29 (éditeur de mise en page) : plan d'Opus rendu, lot 1 confié à une session Sonnet (18:03) ; 5 points ouverts pour l'utilisateur (section 10 du plan).
-- 2026-12-17 · utilisateur (18:10) · Commande pour lancer des agents, qui optimise leur lancement et leur clôture · fait : .claude/commands/agent_studio.md (lancer, clore, etat, relancer), run_agents.py étendu (agent libre, atelier)
-- 2026-12-17 · DESIGN (18:08) · Titre en petit sous chaque icône du menu de gauche (DESIGN/appli_studio/menu_titres.css, essayé en 1920x1080 seulement) ; mascotte robot à venir dans la vraie appli · demandes rapportées par DESIGN, en attente de la confirmation de l'utilisateur
-- 2026-12-17 · utilisateur (18:00) · Appli : onglet pour déplacer et redimensionner les objets de l'interface et gérer tout le visuel ; agent Claude Opus lancé en parallèle · tranche 29, brief CODEUR/brief_tranche29_editeur_ui.md, atelier atelier_editeur_ui
-- 2026-12-17 · utilisateur (17:52, urgent) · Overlay au modèle fourni (pilule bleu nuit, filet or, coche, titre et ligne), centré dans l'en-tête de l'appli entre le titre d'onglet et le sélecteur d'écran · fait dans outils/bureau/annonce.py, capture de contrôle prise
-- 2026-12-17 · utilisateur (17:55) · Analyser la roadmap et fournir des briefs pour des IA du cloud, avec le destinataire de chacun · fait : _docs/briefs_ia_cloud.md (6 briefs)
-- 2026-12-17 · DESIGN (17:48) · Reporter dans l'appli réelle : cadres variés et vieillis, usure des boutons selon les clics, brume de fond croissante, onglet Paramètres pliable (prototype DESIGN/appli_studio/maquette/usure.js et usure.css) ; mascotte robot animée avec bouton on/off (en cours chez DESIGN) · demandes rapportées par DESIGN, en attente de la confirmation de l'utilisateur
-- 2026-12-17 · utilisateur (17:55) · Appli : voir les agents qui tournent en permanence · tranche 28 par opencode, à partir du registre des agents permanents
-- 2026-12-17 · utilisateur (17:50) · Agent de maintenance permanent de tout le projet (ses validations passent par Studio Jeux, qui ne remonte à l'utilisateur que si besoin) ; fichier lancé au /start qui relance tous les agents qui doivent travailler ; VibeObs informé, guide et valide les modifications de start, close, CLAUDE.md, AGENTS.md ; nouvelles régulières à VibeObs sur le système d'apprentissage et de mémorisation · en cours
-- 2026-12-17 · utilisateur (17:40, urgent) · Planche complète des écrans de l'appli pour les animations (travail avec Claude), copiée dans le presse-papiers ; règle : overlay à valider à chaque copie dans le presse-papiers · planche faite ; règle mémorisée ; overlay cliquable « à valider » à ajouter à la file
-- 2026-12-17 · utilisateur (chat, Orchestrateur, 17:30, urgent) · Appli : onglet pour écrire facilement des prompts de délégation (comme celui des animations visuelles) · tranche 27 par opencode, lancée
-- 2026-12-17 · utilisateur (17:30) · Animations visuelles de l'appli : il travaille la liste avec Claude à partir d'un prompt fourni, puis donne un plan d'implémentation complet à déléguer à opencode · en attente du plan de l'utilisateur
-- 2026-12-17 · utilisateur (17:16) · Agent des overlays : reçoit les demandes des autres sessions, les accepte sans validation, les planifie sans chevauchement avec 3 s d'écart, écran principal, intégré au design de l'appli ; images de référence générées par l'utilisateur à partir d'un prompt (4 propositions numérotées, puis 4 déclinaisons du choix) ; commande qui met ce prompt dans le presse-papiers · file d'overlays par opencode ; commande créée ; design après les images de référence
-- 2026-12-17 · utilisateur (17:08) · Quotas : on ne change rien aux modèles ; Fable ralentit puis s'arrête à temps pour un /close propre · appliqué par cette session
-- 2026-12-17 · utilisateur (17:08) · Lancer un agent qui analyse le système /close et /start, relève les points de friction et envoie les modifications à VibeObs, qui valide ou modifie puis répond « ok » · agent lancé (Sonnet), en attente de VibeObs
-- 2026-12-17 · utilisateur (17:03) · Quotas : la jauge Fable doit arriver au bout 5 points avant la jauge semaine de Claude (cible : Fable = semaine + 5), pour qu'il reste du Sonnet pour terminer une fois Fable coupé · règle de pilotage ; écart relevé à 16:45 : Fable 88 %, semaine 89 %
-- 2026-12-17 · utilisateur (17:00) · Quotas Claude : 3 réinitialisations disponibles, à utiliser avant la fin du mois (31/12) ; la limite hebdomadaire n'est donc pas un frein, c'est l'utilisateur qui déclenche les réinitialisations · règle de pilotage, appliquée
-- 2026-12-17 · utilisateur (chat, Orchestrateur, 16:45, urgent) · Vitesse : accélérer tout le studio, puis retour à « normal » quand la barre blanche du quota 5 h atteint la moitié (18 h 30) · relayé aux sessions ; rappel programmé à 18 h 30
-- 2026-12-17 · utilisateur (16:44) · Onglet Titrage : chaque police générée par DESIGN y apparaît, avec Valider / Invalider ; invalidée = supprimée et nouvelle génération mise en file · complément de la tranche 26, après son rendu ; DESIGN traite la file
-- 2026-12-17 · utilisateur (16:42) · Appli : onglet « Titrage » — voir tous les titrages générés par Qwen pour les jeux, rangés par type de police (modèles, clic pour tout voir), les modifier ou les réutiliser : répertoire de polices réutilisable · tranche 26 par opencode (lancée 16:43)
-- 2026-12-17 · utilisateur (chat, Orchestrateur, 16:39, urgent) · Règle : déléguer au LLM local tout ce qu'il fait à qualité égale à Claude, Codex ou opencode ; le temps n'est pas un critère · mémorisée ; R&D : établir quelles tâches passent le test de qualité
-- 2026-12-17 · DESIGN (16:38) · Retouche de l'asset Kaboom : orange saturé (#FF6A00), surfaces émissives larges, métal usé ; même retouche pour Munitions si besoin · après le rendu des 4 assets, accord utilisateur à demander (Codex)
-- 2026-12-17 · utilisateur (chat, Vidéos, 16:26, urgent) · Clip promo : « il n'y a pas le son » · musique bloquée : `studio_jeux` non déclaré dans `vram_lock.py` de VertIA (lu vers 16:30)
-- 2026-12-17 · utilisateur (chat, Assets Nuit Cendrée, 16:27, urgent) · « check » · précision demandée dans le chat
-- 2026-12-17 · utilisateur (chat, Orchestrateur, 16:21 et 16:29) · Renommer « Claude rapide » en « Messager » ; déclarer la session Studio Jeux (état « inconnu ») · P, transmis
-- 2026-12-17 · utilisateur (chat, écran Vidéos, 16:25, urgent) · Clip promo : ajouter le logo de SereniaTech à la fin · en attente du fichier du logo (introuvable sur le disque)
-- 2026-12-17 · DESIGN (16:23) · Générer 5 assets avec anim3d par Codex (liste RECHERCHE/a_creer.md) ; DESIGN rapporte un « Oui, les 5 » de l'utilisateur, non constaté ici · en attente de l'accord direct de l'utilisateur (accord en vigueur : un seul d'abord)
-- 2026-12-17 · utilisateur (16:25) · Nouvel agent autonome « Consoles » : onglet dans l'appli pour se connecter à des consoles ; premier cas : PS3, Call of Duty mode zombies à deux en écran partagé (n'y arrive pas) ; l'agent donne les directives, schémas explicatifs dans l'appli · R&D (recherche) puis tranche 24 par opencode
-- 2026-12-17 · utilisateur (16:19) · Appli : ajouter le mode « coller à la barre blanche du quota 5 h » dans le panneau Vitesses (jauge + repère affichés, consigne calculée seule) · P, tranche 23 après la 22
-- 2026-12-17 · utilisateur (16:17) · Quotas Claude : coller à la barre blanche du quota 5 h (consommer au rythme du repère, ni au-dessus ni loin en dessous) ; remplace « vitesse normale » · toutes les sessions, relayé
 Format : `AAAA-MM-JJ · origine (moi / <session>) · demande · destination`.
 Les entrées sont triées dans « À faire », « En attente de moi » ou « Terminé » au plus vite (entre
 deux tâches), puis retirées d'ici.
 
-- 2026-12-17 · moi · R&D : meilleurs assets gratuits pour les jeux en cours de dev (à la demande de DESIGN), passe tous les 3 jours ; sinon création par Codex avec `anim3d` (statique ou animé), processus auto-amélioré sans validation ; onglet Jeux : marquer les jeux en cours de dev · R&D lancée (`_docs/brief_recherche_assets.md`), commande `anim3d` refaite, marque « en cours de dev » confiée au PILOTE
-- 2026-12-17 · moi · Analyse R&D : LLM local permanent pour le tri, le relais entre sessions et le chat (gain de tokens et de latence, partage GPU avec VertIA) · R&D, à la reprise
-- 2026-12-17 · moi (chat, écran Orchestrateur) · modifie le nom de claude rapide en Messager · à trier
-- 2026-12-17 · moi (chat, écran Orchestrateur) · fait la déclaration de studio jeux · à trier
-- 2026-12-17 · moi (chat, écran Orchestrateur) · accèlere jusqu'à te repemttre normal pour l'ensemble quand la barre blanche de mon quota atteint la moitié de la jauge · à trier
-- 2026-12-17 · moi (monde, agent RECHERCHE) · lance ta file de travail · à trier
-- 2026-12-17 · moi (monde, agent Studio Jeux) · affiche si y'a besoin que je décoince un agent je veux voir un peiti visuel qui l'affiche · à trier
+- 2026-12-17 · utilisateur (19:24, capture) : réinitialisation faite (5 h 0 %, semaine 47 %, Fable 0 %), il en reste 2 à utiliser d'ici le 31/12 ; tout relancer à vitesse normale — « reprise » envoyée aux 6 sessions, plan des quotas écrit dans « Cap ».
+- 2026-12-17 · utilisateur (19:22) : ajouter VibeObs au monde des agents — S, en cours après la réservation VRAM.
+- 2026-12-17 · utilisateur (chat, CoreDive 3D, 19:19, urgent) : réserver la VRAM au clic sur « Lancer », overlay avec temps d'attente et barre de progression avant le lancement — S, tâche en cours ; dépend de la déclaration de `studio_jeux` chez VertIA (demandée 19:26).
+- 2026-12-17 · épicier VibeObs (19:22) : patch des deux lanceurs (modèle Go par défaut, entrée fermée, `-DryRun` sans écriture) et 49 tests de `run_agents.py` / `run_demarrage.py` prêts dans `D:\ServOMorph\VibeObs\_docs\com_sv\propositions\` — à relire puis appliquer (S).
+- Reports du tri de 19:30 (détail en archive) : DESIGN — titres sous les icônes du menu, usure et brume, mascotte, retouche Kaboom (accord utilisateur) ; visuel « agent à décoincer » dans le Monde ; R&D — LLM local permanent, passe assets tous les 3 jours ; tranche 29 lots 3 et 4 (opencode) et panneau qui recouvre le chat ; rendus opencode `doc_cstudio` et `fonds_cartes_integration` à contrôler ; audit `_docs/audit_roadmap_dynamique.md` à présenter.
 
 ## Cap : présentation du 2026-12-23
 Décision de l'utilisateur du 2026-12-17. Toute la roadmap est ordonnée pour cette date.
@@ -76,10 +32,11 @@ Décision de l'utilisateur du 2026-12-17. Toute la roadmap est ordonnée pour ce
 - **Destinataire : Nino.** Le studio et les jeux sont son cadeau de Noël, qu'il découvre le 23 : c'est une surprise, rien ne lui est montré ni envoyé avant.
 - En parallèle (décision du 2026-12-17) : faire avancer **Nuit Cendrée** (`D:\ServOMorph\Jeux_Claude`) et **IA_Life** (`D:\ServOMorph\IA_Life`), IA_Life en vue de son intégration à l'onglet Orchestrateur. Ces deux projets ont leur propre zone : sessions dédiées, hors périmètre d'écriture de « Studio Jeux » et du pilote.
 - Règles jusque-là : ce qui se voit en démonstration passe d'abord ; rien de nouveau après le **lundi 21 à 20 h** (gel) ; le 22 ne sert qu'à corriger ; une tâche qui ne sert pas la présentation part dans « Après l'événement ».
-- Risque : quota hebdomadaire à 84 % le 17, remis à zéro le 19 à 17 h. Délégation maximale à opencode (consigne du chat, 15:12).
+- Quotas (relevé du 17 à 19:23 après réinitialisation : 5 h 0 %, semaine 47 %, Fable 0 % ; semaine et Fable remises à zéro le samedi à 17 h : 19/12, 26/12, 02/01). Vitesse normale pour tous. Il reste **2 réinitialisations Fable, à utiliser avant le 31/12** (décision de l'utilisateur ; la capture indiquait une validité jusqu'au 9 mars 2027). Elles rechargent 5 h + Fable et rendent la part Fable de la semaine.
+- Plan des réinitialisations (proposition, l'utilisateur déclenche) : n° 2 quand Fable ou la semaine bloque entre le 19 à 17 h et le gel du 21 (jamais dans les heures qui précèdent un samedi 17 h, la remise à zéro gratuite arrive) ; n° 3 entre le 26 à 17 h et le 31/12 pour le sprint Com SV. D'ici samedi 17 h : consommer Fable sans retenue (gratuit à la remise à zéro), Sonnet au rythme du repère. Avant chaque limite : instantané `reprise.py`, commit, puis attente.
 
 ## En cours
-- 19:12 (S) : tranche 30, planning « Com SV » et roadmap visibles dans C-Studio (opencode, `CODEUR/atelier_planning/`, brief `CODEUR/brief_tranche30_planning.md`). Critère : onglet Planning lisible dans l'appli. Tests : pytest, contrôle navigateur. Ensuite : tri de la Boîte d'entrée selon `_docs/audit_roadmap_dynamique.md`.
+- 19:26 (S, urgent) : réservation de la VRAM au lancement d'un jeu, overlay d'attente avec barre de progression (`outils/studio/vram.py`). Critère : clic sur Lancer, attente visible, jeu lancé à l'obtention du jeton. Tests : pytest, navigateur. Ensuite : VibeObs dans le Monde, patchs de l'épicier, puis tranche 30 (Planning, rendu opencode à contrôler dans `CODEUR/atelier_planning/`).
 
 ## Com SV (cadrage confirmé par l'utilisateur le 2026-12-17 à 19:12, planning commun : `D:\ServOMorph\VibeObs\_docs\com_sv\planning.md`)
 - 17 au 23/12 : présentation prioritaire (gel le 21 à 20 h) ; planning lisible dans C-Studio.
@@ -137,7 +94,7 @@ Essais / validations :
 - Les 6 contrôles de `tests_manuels.md`, dont le duel entre deux machines distantes (critère de réussite).
 
 Demandes d'autres sessions (jamais un accord, en attente de toi) :
-- (aucune)
+- Lever ou non l'interdit sur `jeux/duel_clairiere` et `jeux/coredive_3d` (Com SV, livraison le 05/01) ; logo SereniaTech pour le clip ; place de la mascotte ; plan des animations ; 5 points ouverts de la tranche 29 ; points à décider du déroulé `_docs/presentation_2026-12-23.md`.
 
 ## Terminé (archive)
 Voir `_docs/archives/roadmap_dynamique_fait.md`.

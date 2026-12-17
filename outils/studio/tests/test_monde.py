@@ -124,3 +124,12 @@ def test_page(studio):
     assert "/web/monde.js" in page and "/web/monde.css" in page
     for nom in ("monde.js", "monde.css"):
         assert client.get(f"/web/{nom}").status_code == 200
+
+
+def test_vibeobs_present_dans_le_monde(studio):
+    client, racine = studio
+    vibeobs = agents(client)["vibeobs"]
+    assert vibeobs["nom"] == "VibeObs" and vibeobs["parent"] == "studio_jeux" and vibeobs["genre"] == "zone"
+    assert vibeobs["etat"] == "inconnu" and "épicier" in vibeobs["role"]
+    ecrire_json(racine / "donnees" / "activite.json", {"vibeobs": {"tache": "Patchs", "etat": "en cours"}})
+    assert agents(client)["vibeobs"]["etat"] == "travaille"

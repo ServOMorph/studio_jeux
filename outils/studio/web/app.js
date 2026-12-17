@@ -332,6 +332,13 @@ async function reprendreTaches() {
 }
 
 async function executer(projet, action) {
+  if (action === 'lancer' && !executer.direct && window.reserverVram && projets.find(p => p.id === projet)?.reserve_vram) {
+    window.reserverVram(projet, {
+      lance: tache => { placer({ projet, action, etat: 'en_cours', sortie: '', id: tache }); afficher(); suivre(projet, action, tache); },
+      direct: () => { executer.direct = true; executer(projet, action).finally(() => { executer.direct = false; }); }
+    });
+    return;
+  }
   placer({ projet, action, etat: 'en_cours', sortie: '' });
   afficher();
   try {

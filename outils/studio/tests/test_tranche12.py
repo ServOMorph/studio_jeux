@@ -152,3 +152,12 @@ def test_contexte_du_chat(studio):
     assert client.post("/api/chat", json={"message": "a", "ecran": ecran, "session": True}).status_code == 202
     assert client.post("/api/chat/ecrire", json={"ecran": "orchestrateur/tranche-2", "texte": "ok"}).status_code == 201
     assert client.get("/api/chat").get_json()[-1]["ecran"] == ecran
+
+
+def test_agents_des_zones(tmp_path):
+    (tmp_path / '.claude').mkdir()
+    (tmp_path / '.claude' / 'zones.md').write_text(
+        '| Alias | Dossier |\n|---|---|\n| studio_jeux | . |\n| recherche | RECHERCHE |\n', encoding='utf-8')
+    noms = orc.noms_agents(tmp_path, tmp_path)
+    assert noms['recherche'] == 'RECHERCHE'
+    assert list(noms) == list(orc.AGENTS) + ['recherche']

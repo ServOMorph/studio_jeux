@@ -13,7 +13,7 @@ from pathlib import Path
 
 from flask import Blueprint, Flask, abort, jsonify
 
-from equipe import activites
+from equipe import LIGNE_ZONE, activites
 from etat import elements, lire
 from stockage import ecrire_json
 
@@ -238,10 +238,20 @@ def tache_courante(racine: Path, donnees: Path) -> dict | None:
     return {"texte": roadmap[0].replace("**", ""), "depuis": ""} if roadmap else None
 
 
+def noms_agents(racine: Path, donnees: Path) -> dict[str, str]:
+    """Agents connus, puis ceux des zones du projet et de l'activite declaree."""
+    noms = dict(AGENTS)
+    zones = [LIGNE_ZONE.match(x) for x in lire(Path(racine) / ".claude" / "zones.md").splitlines()]
+    for alias in [z[1].lower() for z in zones if z] + list(activites(donnees)):
+        if alias not in ("alias", "studio_jeux") and re.fullmatch(r"[a-z][\w-]{0,39}", alias):
+            noms.setdefault(alias, alias.upper())
+    return noms
+
+
 def agents(racine: Path, donnees: Path) -> list[dict]:
     declarees = activites(donnees)
     resultat = []
-    for alias, nom in AGENTS.items():
+    for alias, nom in noms_agents(racine, donnees).items():
         activite = declarees.get(alias)
         activite = activite if isinstance(activite, dict) else {}
         if alias == "orchestrateur" and not activite:
@@ -284,7 +294,7 @@ def detail_attente(racine: Path) -> dict:
 
 
 def detail_agent(racine: Path, donnees: Path, alias: str) -> dict | None:
-    if alias not in AGENTS:
+    if alias not in noms_agents(racine, donnees):
         return None
     fiche = next(a for a in agents(racine, donnees) if a["alias"] == alias)
     lignes = journal(lire(racine / "_contexte" / "journal_session.md"))

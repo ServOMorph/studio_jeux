@@ -58,6 +58,17 @@ class Chat:
         threading.Thread(target=self._repondre, args=(identifiant, message), daemon=True).start()
         return identifiant
 
+    def nouvelle(self) -> None:
+        with self.verrou:
+            if any(m.get("etat") == "en_cours" for m in self.historique["messages"]):
+                raise ReponseEnCours()
+            if self.historique["messages"] and self.fichier.exists():
+                archives = self.fichier.parent / "chat_archives"
+                archives.mkdir(parents=True, exist_ok=True)
+                os.replace(self.fichier, archives / f"chat_{datetime.now():%Y%m%d_%H%M%S_%f}.json")
+            self.historique = {"session_id": None, "messages": []}
+            ecrire_json(self.fichier, self.historique)
+
     def _repondre(self, identifiant: str, message: str) -> None:
         session = self.historique.get("session_id")
         try:

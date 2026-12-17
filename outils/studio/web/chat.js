@@ -8,11 +8,11 @@
   function dessiner(messages, erreur) {
     boite.textContent = '';
     for (const m of messages) {
-      const p = document.createElement('p');
-      const auteur = document.createElement('strong');
-      auteur.textContent = m.role === 'user' ? 'Vous : ' : 'Claude : ';
-      p.append(auteur, m.etat === 'en_cours' ? 'réponse en cours...' : m.texte);
-      boite.append(p);
+      const bloc = document.createElement('div');
+      bloc.className = 'message';
+      bloc.innerHTML = `<strong>${m.role === 'user' ? 'Vous' : 'Claude'} :</strong>`
+        + markdown(m.etat === 'en_cours' ? 'réponse en cours...' : m.texte);
+      boite.append(bloc);
     }
     if (erreur) {
       const p = document.createElement('p');
@@ -53,6 +53,15 @@
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       champ.form.requestSubmit();
+    }
+  });
+
+  document.getElementById('chat-nouvelle').addEventListener('click', async () => {
+    try {
+      await lireJson('/api/chat/nouvelle', { method: 'POST' });
+      actualiser();
+    } catch (erreur) {
+      actualiser(erreur.message);
     }
   });
 

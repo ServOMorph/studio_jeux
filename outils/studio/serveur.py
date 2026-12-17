@@ -8,7 +8,7 @@ from flask import Flask, abort, jsonify, request, send_from_directory
 from chat import Chat, ReponseEnCours
 from equipe import lire_equipe
 from etat import etat_projet
-from retours import FichierIllisible, Retours
+from retours import STATUTS, FichierIllisible, Retours, RetourInconnu
 from taches import TacheEnCours, Taches
 
 ICI = Path(__file__).resolve().parent
@@ -59,6 +59,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
             **{c: projet.get(c, "") for c in ("id", "nom", "dossier", "moteur", "note", "image")},
             "peut_lancer": bool(projet.get("lancer")),
             "peut_tester": bool(projet.get("tester")),
+            "retours_jeu": bool(projet.get("retours")),
             "etat": etat_projet(projet),
         }
 
@@ -91,10 +92,15 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
         try:
             tache = taches.demarrer(identifiant, action, commande, projet["dossier"])
         except TacheEnCours:
-            return jsonify(erreur="Des tests sont déjà en cours pour ce projet."), 409
+            message = "Des tests sont déjà en cours" if action == "tester" else "Le jeu est déjà en cours d'exécution"
+            return jsonify(erreur=f"{message} pour ce projet."), 409
         except OSError as erreur:
             return jsonify(erreur=f"Démarrage impossible : {erreur}"), 500
         return jsonify(tache=tache), 202
+
+    @app.get("/api/taches")
+    def taches_recentes():
+        return jsonify(taches.recentes())
 
     @app.get("/api/taches/<identifiant>")
     def tache(identifiant):
@@ -121,6 +127,38 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
             return jsonify(erreur="Le fichier des retours est illisible : rien n'a été écrit."), 409
         except OSError as erreur:
             return jsonify(erreur=f"Enregistrement impossible : {erreur}"), 500
+
+    def modifier_retour(identifiant, operation):
+        projet = trouver(identifiant)
+        try:
+            operation(projet)
+        except RetourInconnu:
+            abort(404)
+        except FichierIllisible:
+            return jsonify(erreur="Le fichier des retours est illisible : rien n'a été écrit."), 409
+        except OSError as erreur:
+            return jsonify(erreur=f"Enregistrement impossible : {erreur}"), 500
+        return jsonify(ok=True)
+
+    @app.post("/api/projets/<identifiant>/retours/<retour>/statut")
+    def statut_retour(identifiant, retour):
+        statut = saisie("statut")
+        if statut not in STATUTS:
+            abort(400)
+        return modifier_retour(identifiant, lambda projet: retours.changer_statut(projet, retour, statut))
+
+    @app.post("/api/projets/<identifiant>/retours/<retour>/reponses")
+    def repondre_retour(identifiant, retour):
+        texte = saisie("texte")
+        return modifier_retour(identifiant, lambda projet: retours.repondre(projet, retour, texte))
+
+    @app.post("/api/chat/nouvelle")
+    def nouvelle_conversation():
+        try:
+            chat.nouvelle()
+        except ReponseEnCours:
+            return jsonify(erreur="Une réponse est en cours."), 409
+        return jsonify(ok=True)
 
     @app.get("/api/chat")
     def historique_chat():

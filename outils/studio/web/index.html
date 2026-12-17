@@ -10,7 +10,7 @@
 <body>
 <div class="app">
 <header class="top">
-<div class="brand"><span class="moon">&#9790;</span> STUDIO JEUX</div>
+<div class="brand"><img class="moon" src="/img/logo.png" alt=""> STUDIO JEUX</div>
 <nav class="tabs" aria-label="Navigation principale">
 <button class="tab" data-page="jeux">Jeux</button>
 <button class="tab" data-page="tests">Tests</button>
@@ -19,15 +19,16 @@
 </header>
 <div class="layout">
 <aside class="side" aria-label="Raccourcis">
-<button data-page="jeux" aria-label="Jeux">&#127918;</button>
-<button data-page="tests" aria-label="Tests">&#9879;</button>
-<button data-page="equipe" aria-label="Équipe">&#9823;</button>
+<button data-page="jeux" aria-label="Jeux"><img src="/img/manette.png" alt=""></button>
+<button data-page="tests" aria-label="Tests"><img src="/img/fiole.png" alt=""></button>
+<button data-page="equipe" aria-label="Équipe"><img src="/img/equipe.png" alt=""></button>
 </aside>
 <main id="content" class="content"></main>
 <aside id="chat" class="panneau-chat" aria-label="Chat avec Claude">
 <button id="chat-replier" class="replier" aria-expanded="true">Chat</button>
 <div id="chat-corps">
 <p class="muted">Chaque message consomme l'abonnement Claude.</p>
+<button id="chat-nouvelle" class="link" type="button">Nouvelle conversation</button>
 <div id="messages" class="messages" aria-live="polite"></div>
 <form id="chat-form">
 <label for="chat-input">Votre message</label>
@@ -38,6 +39,7 @@
 </aside>
 </div>
 </div>
+<script src="/web/markdown.js"></script>
 <script src="/web/app.js"></script>
 <script src="/web/chat.js"></script>
 </body>

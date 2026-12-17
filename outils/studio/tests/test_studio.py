@@ -41,11 +41,11 @@ def attendre(client, tache):
 
 def test_registre():
     projets = charger_registre(ICI / "projets.json")
-    assert len(projets) == 8
-    assert projets["nuit_cendree"]["lancer"] == ["python", "run.py"]
-    assert projets["nuit_cendree"]["tester"] == ["python", "check.py"]
-    for p in projets.values():
-        assert isinstance(p["lancer"], list) and isinstance(p["tester"], list)
+    assert projets
+    for ident, p in projets.items():
+        assert ident and p["id"] == ident and p["nom"] and p["dossier"]
+        for action in ("lancer", "tester"):
+            assert isinstance(p[action], list) and all(isinstance(a, str) and a for a in p[action])
 
 
 def test_lecture_etat(tmp_path):

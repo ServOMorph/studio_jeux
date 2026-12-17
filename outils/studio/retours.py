@@ -17,6 +17,10 @@ class FichierIllisible(Exception):
     pass
 
 
+class RetourInconnu(Exception):
+    pass
+
+
 class Retours:
     def __init__(self, donnees: Path):
         self.donnees = Path(donnees)
@@ -57,6 +61,7 @@ class Retours:
                 "texte": contenu,
                 "date": str(note.get("created_at", "")),
                 "statut": STATUTS[statut],
+                "statut_code": statut,
                 "reponses": [{"role": str(m.get("role", "")), "date": str(m.get("created_at", "")),
                               "texte": str(m.get("content", ""))} for m in messages[1:] if isinstance(m, dict)],
             })
@@ -81,6 +86,30 @@ class Retours:
             })
             ecrire_json(chemin, notes)
             return identifiant
+
+    def changer_statut(self, projet: dict, identifiant: str, statut: str) -> None:
+        self._modifier(projet, identifiant, lambda note: note.update(status=statut))
+
+    def repondre(self, projet: dict, identifiant: str, texte: str) -> None:
+        def ajouter_message(note: dict) -> None:
+            if not isinstance(note.get("messages"), list) or not note["messages"]:
+                note["messages"] = [{"role": "user", "created_at": note.get("created_at", ""),
+                                     "content": str(note.get("content", "")).strip()}]
+            note["messages"].append({"role": "user", "created_at": datetime.now().isoformat(timespec="seconds"),
+                                     "content": texte.strip()})
+        self._modifier(projet, identifiant, ajouter_message)
+
+    def _modifier(self, projet: dict, identifiant: str, changement) -> None:
+        with self.verrou:
+            chemin = self.chemin(projet)
+            notes = self._charger(chemin)
+            for index, note in enumerate(notes):
+                if isinstance(note, dict) and str(note.get("id") or f"ancien_{index}") == identifiant:
+                    self._sauvegarder(projet, chemin)
+                    changement(note)
+                    ecrire_json(chemin, notes)
+                    return
+            raise RetourInconnu(identifiant)
 
     def _sauvegarder(self, projet: dict, chemin: Path) -> None:
         if not projet.get("retours") or chemin in self.sauvegardes:

@@ -6,8 +6,16 @@ let equipe = null;
 let projets = [];
 let vue = { page: 'jeux', id: null };
 
-function esc(valeur) {
-  return String(valeur).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const esc = echapper;
+const STATUTS = { new: 'nouveau', in_analysis: 'en analyse', waiting_validation: 'à valider', resolved: 'résolu', blocked: 'bloqué' };
+const reponses = {};
+
+function titre(nom) {
+  return esc(nom).replace(/_/g, '_<wbr>');
+}
+
+function enCours(id, action) {
+  return taches[id]?.[action]?.etat === 'en_cours';
 }
 
 function date(iso) {
@@ -16,28 +24,35 @@ function date(iso) {
 
 function liste(titre, elements) {
   if (!elements.length) return '';
-  return `<section class="box"><h2>${titre} (${elements.length})</h2><ul>${elements.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>`;
+  return `<section class="box"><h2>${titre} (${elements.length})</h2><ul>${elements.map(x => `<li>${enLigne(x)}</li>`).join('')}</ul></section>`;
 }
 
 function manuels(sections) {
-  return sections.map(s => `<h3>${esc(s.titre)}</h3><pre>${esc(s.texte)}</pre>`).join('');
+  return sections.map(s => `<h3>${esc(s.titre)}</h3><div class="texte">${markdown(s.texte)}</div>`).join('');
+}
+
+function boutonTester(p) {
+  return `<button class="action" data-action="tester" data-id="${esc(p.id)}" ${p.peut_tester && !enCours(p.id, 'tester') ? '' : 'disabled'}>&#9879; Tester</button>`;
 }
 
 function boutons(p, classe) {
-  const enTest = taches[p.id]?.action === 'tester' && taches[p.id].etat === 'en_cours';
-  return `<button class="${classe}" data-action="lancer" data-id="${esc(p.id)}" ${p.peut_lancer ? '' : 'disabled'}>&#9654; Lancer</button>`
-    + `<button class="action" data-action="tester" data-id="${esc(p.id)}" ${p.peut_tester && !enTest ? '' : 'disabled'}>&#9879; Tester</button>`;
+  return `<button class="${classe}" data-action="lancer" data-id="${esc(p.id)}" ${p.peut_lancer && !enCours(p.id, 'lancer') ? '' : 'disabled'}>&#9654; Lancer</button>`
+    + boutonTester(p);
+}
+
+function encart(t) {
+  const nom = t.action === 'tester' ? 'Tests' : 'Lancement';
+  if (t.erreur) return `<section class="notice result" role="status"><strong>${nom}</strong><br>${esc(t.erreur)}</section>`;
+  let etat;
+  if (t.etat === 'en_cours') etat = t.action === 'tester' ? 'en cours' : "en cours d'exécution";
+  else if (t.expiree) etat = 'arrêtés, délai dépassé';
+  else if (t.code_retour !== 0) etat = `échec (code ${t.code_retour})`;
+  else etat = t.action === 'tester' ? 'terminé sans erreur (code 0)' : 'lancé, puis fermé (résultat non vérifié)';
+  return `<section class="notice result" role="status"><strong>${nom} : ${etat}</strong>${t.tronquee ? '<p class="muted">Fin de la sortie seulement</p>' : ''}${t.sortie ? `<pre>${esc(t.sortie)}</pre>` : ''}</section>`;
 }
 
 function resultat(id) {
-  const t = taches[id];
-  if (!t) return '';
-  let titre = t.action === 'tester' ? 'Tests' : 'Lancement';
-  if (t.erreur) return `<section class="notice result" role="status"><strong>${titre}</strong><br>${esc(t.erreur)}</section>`;
-  if (t.etat === 'en_cours') titre += ' : en cours';
-  else if (t.expiree) titre += ' : arrêtés, délai dépassé';
-  else titre += t.code_retour === 0 ? ' : terminé sans erreur (code 0)' : ` : échec (code ${t.code_retour})`;
-  return `<section class="notice result" role="status"><strong>${titre}</strong>${t.tronquee ? '<p class="muted">Fin de la sortie seulement</p>' : ''}<pre>${esc(t.sortie || '')}</pre></section>`;
+  return ['lancer', 'tester'].map(a => taches[id]?.[a]).filter(Boolean).map(encart).join('');
 }
 
 function carte(p) {
@@ -48,7 +63,7 @@ function carte(p) {
     e.tests_manuels.length ? `Tests manuels : ${e.tests_manuels.length}` : '',
     e.dossier_present ? '' : 'Dossier introuvable'
   ].filter(Boolean).map(x => `<p>${esc(x)}</p>`).join('');
-  return `<article class="card"><h2>${esc(p.nom)}</h2><div class="art" role="img" aria-label="Illustration d'ambiance" data-image="${esc(p.image)}"></div>`
+  return `<article class="card"><h2>${titre(p.nom)}</h2><div class="art" role="img" aria-label="Illustration d'ambiance" data-image="${esc(p.image)}"></div>`
     + `<div>${boutons(p, 'launch')}</div>${resultat(p.id)}${infos}<button class="link" data-detail="${esc(p.id)}">Voir la fiche &#8594;</button></article>`;
 }
 
@@ -56,10 +71,13 @@ function ongletRetours(p) {
   const b = brouillons[p.id] || {};
   const r = retours[p.id] || {};
   const elements = (r.liste || []).slice().reverse().map(n => `<article class="box retour"><strong>${esc(n.titre)}</strong>`
-    + `<p class="muted">${esc(n.date.replace('T', ' '))} &#183; ${esc(n.statut)}</p><p>${esc(n.texte)}</p>`
-    + n.reponses.map(m => `<p><strong>${m.role === 'assistant' ? 'Réponse' : 'Vous'} :</strong> ${esc(m.texte)}</p>`).join('')
-    + '</article>').join('');
-  return `<form id="retour-form" data-id="${esc(p.id)}"><label for="retour-titre">Titre</label><input id="retour-titre" maxlength="64" value="${esc(b.titre || '')}">`
+    + `<p class="muted">${esc(n.date.replace('T', ' '))}</p>${markdown(n.texte)}`
+    + n.reponses.map(m => `<div class="reponse"><strong>${m.role === 'assistant' ? 'Réponse' : 'Vous'} :</strong>${markdown(m.texte)}</div>`).join('')
+    + `<label>Statut <select id="statut-${esc(n.id)}" data-statut="${esc(n.id)}" data-projet="${esc(p.id)}">${Object.entries(STATUTS).map(([cle, nom]) => `<option value="${cle}" ${cle === n.statut_code ? 'selected' : ''}>${nom}</option>`).join('')}</select></label>`
+    + `<textarea id="reponse-${esc(n.id)}" data-reponse="${esc(n.id)}" maxlength="8000" aria-label="Votre réponse">${esc(reponses[n.id] || '')}</textarea>`
+    + `<button class="action" data-repondre="${esc(n.id)}" data-projet="${esc(p.id)}">Répondre</button></article>`).join('');
+  const destination = p.retours_jeu ? 'Transmis au fichier de retours du jeu.' : 'Conservé dans le studio, non transmis à une session.';
+  return `<p class="notice">${destination}</p><form id="retour-form" data-id="${esc(p.id)}"><label for="retour-titre">Titre</label><input id="retour-titre" maxlength="64" value="${esc(b.titre || '')}">`
     + `<label for="retour-texte">Votre retour</label><textarea id="retour-texte" required maxlength="8000">${esc(b.texte || '')}</textarea>`
     + `<button class="action" ${r.envoi ? 'disabled' : ''}>Enregistrer le retour</button></form>`
     + (r.message ? `<p class="notice" role="status">${esc(r.message)}</p>` : '')
@@ -73,8 +91,8 @@ function pageEquipe() {
     const activite = a.activite
       ? `<p><strong>${esc(a.activite.etat || '')}</strong> : ${esc(a.activite.tache || '')} <span class="muted">(depuis ${esc(a.activite.depuis || '')})</span></p>`
       : '<p>Aucune activité déclarée.</p>';
-    return `<section class="box"><h2>${esc(a.agent.toUpperCase())}</h2><p>${esc(a.role)}</p><h3>Tâche déclarée</h3>${activite}`
-      + (a.actions.length ? `<h3>Actions ouvertes (${a.actions.length})</h3><ul>${a.actions.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '')
+    return `<section class="box"><h2>${esc(a.agent.toUpperCase())}</h2>${markdown(a.role)}<h3>Tâche déclarée</h3>${activite}`
+      + (a.actions.length ? `<h3>Actions ouvertes (${a.actions.length})</h3><ul>${a.actions.map(x => `<li>${enLigne(x)}</li>`).join('')}</ul>` : '')
       + '</section>';
   });
   return `<article class="paper"><h1>Équipe</h1><div class="columns">${blocs.join('')}</div></article>`;
@@ -84,7 +102,7 @@ function fiche(p) {
   const e = p.etat;
   const description = [p.moteur, p.dossier, e.dernier_commit ? `dernier commit le ${date(e.dernier_commit)}` : ''].filter(Boolean);
   const onglet = vue.onglet === 'retours' ? 'retours' : 'apercu';
-  const entete = `<article class="paper"><button class="back" data-page="jeux">&#8592; Retour aux jeux</button><h1>${esc(p.nom)}</h1>`
+  const entete = `<article class="paper"><button class="back" data-page="jeux">&#8592; Retour aux jeux</button><h1>${titre(p.nom)}</h1>`
     + `<div class="onglets" role="tablist">${[['apercu', 'Aperçu'], ['retours', 'Retours']].map(([cle, nom]) => `<button class="action" role="tab" aria-selected="${cle === onglet}" data-onglet="${cle}">${nom}</button>`).join('')}</div>`;
   if (onglet === 'retours') return `${entete}${ongletRetours(p)}</article>`;
   return entete
@@ -98,7 +116,7 @@ function fiche(p) {
 
 function tests() {
   const blocs = projets.filter(p => p.etat.tests_manuels.length || p.peut_tester).map(p =>
-    `<h2>${esc(p.nom)}</h2><p><button class="action" data-action="tester" data-id="${esc(p.id)}" ${p.peut_tester && taches[p.id]?.etat !== 'en_cours' ? '' : 'disabled'}>&#9879; Tester</button>`
+    `<h2>${titre(p.nom)}</h2><p>${boutonTester(p)}`
     + `<button class="link" data-detail="${esc(p.id)}">Voir la fiche &#8594;</button></p>${resultat(p.id)}${manuels(p.etat.tests_manuels)}`);
   return `<article class="paper"><h1>Tests</h1>${blocs.join('')}</article>`;
 }
@@ -179,53 +197,95 @@ contenu.addEventListener('submit', e => {
 
 async function charger() {
   try {
-    const reponse = await fetch('/api/projets');
-    if (!reponse.ok) throw new Error(reponse.status);
-    projets = await reponse.json();
+    projets = await lireJson('/api/projets');
     afficher();
   } catch (erreur) {
     contenu.innerHTML = '<p class="paper">Le serveur du studio ne répond pas.</p>';
   }
 }
 
-async function suivre(projet, tache) {
+function placer(etat) {
+  (taches[etat.projet] ||= {})[etat.action] = etat;
+}
+
+async function suivre(projet, action, tache) {
   try {
-    const reponse = await fetch(`/api/taches/${tache}`);
-    if (!reponse.ok) throw new Error(reponse.status);
-    const etat = await reponse.json();
-    if (taches[projet]?.id !== tache) return;
-    const change = JSON.stringify(etat) !== JSON.stringify(taches[projet]);
-    taches[projet] = etat;
+    const etat = await lireJson(`/api/taches/${tache}`);
+    const connu = taches[projet]?.[action];
+    if (connu?.id !== tache) return;
+    const change = JSON.stringify(etat) !== JSON.stringify(connu);
+    placer(etat);
     if (etat.etat === 'en_cours') {
       if (change) afficher();
-      setTimeout(() => suivre(projet, tache), 1000);
+      setTimeout(() => suivre(projet, action, tache), 1000);
     } else {
       await charger();
     }
   } catch (erreur) {
-    taches[projet] = { action: taches[projet].action, erreur: 'Suivi de la tâche perdu.' };
+    placer({ projet, action, erreur: 'Suivi de la tâche perdu.' });
     afficher();
+  }
+}
+
+async function reprendreTaches() {
+  try {
+    for (const etat of await lireJson('/api/taches')) {
+      placer(etat);
+      if (etat.etat === 'en_cours') suivre(etat.projet, etat.action, etat.id);
+    }
+    afficher();
+  } catch (erreur) {
+    console.error(erreur);
   }
 }
 
 async function executer(projet, action) {
-  taches[projet] = { action, etat: 'en_cours', sortie: '' };
+  placer({ projet, action, etat: 'en_cours', sortie: '' });
   afficher();
   try {
-    const reponse = await fetch(`/api/projets/${encodeURIComponent(projet)}/${action}`, { method: 'POST' });
-    const corps = await reponse.json();
-    if (!reponse.ok) throw new Error(corps.erreur);
-    taches[projet].id = corps.tache;
-    suivre(projet, corps.tache);
+    const corps = await lireJson(`/api/projets/${encodeURIComponent(projet)}/${action}`, { method: 'POST' });
+    taches[projet][action].id = corps.tache;
+    suivre(projet, action, corps.tache);
   } catch (erreur) {
-    taches[projet] = { action, erreur: erreur.message };
+    placer({ projet, action, erreur: erreur.message });
     afficher();
   }
 }
 
+async function modifierRetour(projet, retour, operation, corps) {
+  const r = retours[projet] ||= {};
+  r.message = '';
+  try {
+    await lireJson(`/api/projets/${encodeURIComponent(projet)}/retours/${encodeURIComponent(retour)}/${operation}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(corps)
+    });
+    if (operation === 'reponses') delete reponses[retour];
+    await chargerRetours(projet);
+  } catch (erreur) {
+    r.erreur = erreur.message;
+    afficher();
+  }
+}
+
+contenu.addEventListener('change', e => {
+  const liste = e.target.closest('[data-statut]');
+  if (liste) modifierRetour(liste.dataset.projet, liste.dataset.statut, 'statut', { statut: liste.value });
+});
+
+contenu.addEventListener('input', e => {
+  if (e.target.dataset.reponse) reponses[e.target.dataset.reponse] = e.target.value;
+});
+
 document.addEventListener('click', e => {
-  const cible = e.target.closest('[data-page],[data-detail],[data-action],[data-onglet]');
+  const cible = e.target.closest('[data-page],[data-detail],[data-action],[data-onglet],[data-repondre]');
   if (!cible || cible.disabled) return;
+  if (cible.dataset.repondre) {
+    const texte = (reponses[cible.dataset.repondre] || '').trim();
+    if (texte) modifierRetour(cible.dataset.projet, cible.dataset.repondre, 'reponses', { texte });
+    return;
+  }
   if (cible.dataset.action) { executer(cible.dataset.id, cible.dataset.action); return; }
   if (cible.dataset.onglet) {
     vue.onglet = cible.dataset.onglet;
@@ -239,4 +299,4 @@ document.addEventListener('click', e => {
   window.scrollTo(0, 0);
 });
 
-charger();
+charger().then(reprendreTaches);

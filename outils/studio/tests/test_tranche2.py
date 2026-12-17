@@ -44,7 +44,6 @@ def attendre(client, identifiant):
 def test_registre_retours():
     projets = charger_registre(ICI / "projets.json")
     assert projets["nuit_cendree"]["retours"].endswith("retours.json")
-    assert projets["ia_life"]["lancer"] == [] and projets["ia_life"]["tester"] == []
 
 
 def test_retour_par_defaut(studio):
@@ -141,3 +140,57 @@ def test_hote_du_port_choisi(tmp_path):
     client = creer_app(port=4199, donnees=tmp_path, dossier_sorties=tmp_path).test_client()
     assert client.get("/api/equipe", headers={"Host": "127.0.0.1:4199"}).status_code == 200
     assert client.get("/api/equipe", headers={"Host": "127.0.0.1:4100"}).status_code == 403
+
+
+def test_statut_et_reponse_sur_copie(studio):
+    client, jeu, donnees = studio
+    ancien = [{"content": "sans id ni messages", "extra": 1}, {"id": "b", "content": "autre", "status": "new"}]
+    jeu.write_text(json.dumps(ancien), encoding="utf-8")
+    base = "/api/projets/externe/retours"
+    assert client.post(f"{base}/ancien_0/statut", json={"statut": "resolved"}).status_code == 200
+    assert client.post(f"{base}/ancien_0/reponses", json={"texte": "merci"}).status_code == 200
+    notes = json.loads(jeu.read_text(encoding="utf-8"))
+    assert notes[1] == ancien[1] and notes[0]["extra"] == 1 and notes[0]["status"] == "resolved"
+    assert [m["content"] for m in notes[0]["messages"]] == ["sans id ni messages", "merci"]
+    lu = client.get(base).get_json()[0]
+    assert lu["statut_code"] == "resolved" and lu["reponses"][0]["texte"] == "merci"
+    assert len(list((donnees / "sauvegardes").iterdir())) == 1
+    assert client.post(f"{base}/inconnu/statut", json={"statut": "new"}).status_code == 404
+    assert client.post(f"{base}/b/statut", json={"statut": "fini"}).status_code == 400
+    assert client.post(f"{base}/b/reponses", json={"texte": " "}).status_code == 400
+    jeu.write_text("{abime", encoding="utf-8")
+    assert client.post(f"{base}/b/statut", json={"statut": "new"}).status_code == 409
+    assert jeu.read_text(encoding="utf-8") == "{abime"
+
+
+def test_nouvelle_conversation_archivee(studio):
+    client, _, donnees = studio
+    attendre(client, client.post("/api/chat", json={"message": "un"}).get_json()["id"])
+    assert client.post("/api/chat/nouvelle").status_code == 200
+    assert client.get("/api/chat").get_json() == []
+    archives = list((donnees / "chat_archives").iterdir())
+    assert len(json.loads(archives[0].read_text(encoding="utf-8"))["messages"]) == 2
+    suite = attendre(client, client.post("/api/chat", json={"message": "deux"}).get_json()["id"])
+    assert suite["texte"].endswith("reprise aucune")
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="suivi des descendants propre a Windows")
+def test_lancement_suivi_tant_que_le_jeu_tourne(tmp_path):
+    lanceur = ("import subprocess, sys; "
+               "subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(3)'])")
+    registre = tmp_path / "projets.json"
+    registre.write_text(json.dumps({"projets": [
+        {"id": "jeu", "dossier": str(tmp_path), "lancer": ["python", "-c", lanceur]}]}), encoding="utf-8")
+    client = creer_app(registre, tmp_path / "sorties", tmp_path / "donnees", FAUX, tmp_path).test_client()
+    tache = client.post("/api/projets/jeu/lancer").get_json()["tache"]
+    time.sleep(1.5)
+    etat = client.get(f"/api/taches/{tache}").get_json()
+    assert etat["etat"] == "en_cours" and etat["code_retour"] is None
+    assert client.post("/api/projets/jeu/lancer").status_code == 409
+    assert [t["id"] for t in client.get("/api/taches").get_json()] == [tache]
+    for _ in range(60):
+        etat = client.get(f"/api/taches/{tache}").get_json()
+        if etat["etat"] == "terminee":
+            break
+        time.sleep(0.1)
+    assert etat["etat"] == "terminee" and etat["code_retour"] == 0

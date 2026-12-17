@@ -7,6 +7,8 @@ import time
 import uuid
 from pathlib import Path
 
+from groupe import Groupe
+
 FIN_SORTIE = 8000
 DELAI_TESTS = 900
 
@@ -21,13 +23,12 @@ class Taches:
         self.dossier.mkdir(parents=True, exist_ok=True)
         self.taches: dict[str, dict] = {}
         self.verrou = threading.Lock()
+        self.dernieres: dict[tuple[str, str], str] = {}
 
     def demarrer(self, projet_id: str, action: str, commande: list[str], cwd: str) -> str:
         with self.verrou:
-            if action == "tester" and any(
-                t["projet"] == projet_id and t["action"] == action and t["processus"].poll() is None
-                for t in self.taches.values()
-            ):
+            precedente = self.taches.get(self.dernieres.get((projet_id, action)))
+            if precedente and self._active(precedente):
                 raise TacheEnCours()
             identifiant = uuid.uuid4().hex
             fichier = self.dossier / f"{identifiant}.log"
@@ -39,9 +40,22 @@ class Taches:
                 )
             self.taches[identifiant] = {
                 "projet": projet_id, "action": action, "processus": processus,
+                "groupe": Groupe(processus) if action == "lancer" else None,
                 "fichier": fichier, "debut": time.monotonic(), "expiree": False,
             }
+            self.dernieres[(projet_id, action)] = identifiant
             return identifiant
+
+    @staticmethod
+    def _active(tache: dict) -> bool:
+        if tache["groupe"]:
+            return tache["groupe"].actif()
+        return tache["processus"].poll() is None
+
+    def recentes(self) -> list[dict]:
+        with self.verrou:
+            identifiants = list(self.dernieres.values())
+        return [self.etat(i) for i in identifiants]
 
     def etat(self, identifiant: str) -> dict | None:
         tache = self.taches.get(identifiant)
@@ -53,6 +67,9 @@ class Taches:
             self._arreter(processus)
             tache["expiree"] = True
             code = processus.poll()
+        active = self._active(tache)
+        if not active:
+            code = processus.poll()
         with tache["fichier"].open("rb") as f:
             f.seek(0, os.SEEK_END)
             taille = f.tell()
@@ -60,8 +77,8 @@ class Taches:
             sortie = f.read().decode("utf-8", errors="replace")
         return {
             "id": identifiant, "projet": tache["projet"], "action": tache["action"],
-            "etat": "en_cours" if code is None else "terminee",
-            "code_retour": code, "sortie": sortie,
+            "etat": "en_cours" if active else "terminee",
+            "code_retour": None if active else code, "sortie": sortie,
             "tronquee": taille > FIN_SORTIE, "expiree": tache["expiree"],
         }
 

@@ -28,6 +28,7 @@
       const attente = messages.some(m => m.etat === 'en_cours');
       bouton.disabled = attente;
       dessiner(messages, erreur);
+      window.dispatchEvent(new CustomEvent('chat:messages', { detail: messages }));
       if (attente) setTimeout(actualiser, 1500);
     } catch (e) {
       bouton.disabled = false;

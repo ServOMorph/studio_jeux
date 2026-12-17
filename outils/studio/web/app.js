@@ -107,7 +107,7 @@ function fiche(p) {
   if (onglet === 'retours') return `${entete}${ongletRetours(p)}</article>`;
   return entete
     + `<p>${description.map(esc).join(' &#183; ')}</p>${p.note ? `<p class="muted">${esc(p.note)}</p>` : ''}`
-    + '<h2>Modes de jeu</h2><div class="box">Solo : à définir &#183; Écran scindé : à définir &#183; À distance (ZeroTier) : à définir &#183; Plus de joueurs : à définir</div>'
+    + `<h2>Modes de jeu</h2><div class="box"><ol>${p.modes.map(m => `<li>${esc(m.nom)} : ${esc(m.valeur)}</li>`).join('')}</ol></div>`
     + `<p>${boutons(p, 'action')}</p>${resultat(p.id)}`
     + `<div class="columns">${liste('Actions ouvertes', e.actions)}${liste('À faire', e.a_faire)}</div>`
     + (e.tests_manuels.length ? `<h2>Tests manuels</h2>${manuels(e.tests_manuels)}` : '')
@@ -128,6 +128,7 @@ function afficher() {
   if (vue.page === 'fiche') contenu.innerHTML = fiche(projets.find(p => p.id === vue.id));
   else if (vue.page === 'tests') contenu.innerHTML = tests();
   else if (vue.page === 'equipe') contenu.innerHTML = pageEquipe();
+  else if (vue.page === 'studio') contenu.innerHTML = pageStudio();
   else contenu.innerHTML = `<div class="cards">${projets.map(carte).join('')}</div>`;
   contenu.querySelectorAll('[data-image]').forEach(n => { n.style.backgroundImage = `url("/img/${encodeURIComponent(n.dataset.image)}")`; });
   if (actif) document.getElementById(actif)?.focus();
@@ -296,6 +297,7 @@ document.addEventListener('click', e => {
   vue = cible.dataset.detail ? { page: 'fiche', id: cible.dataset.detail } : { page: cible.dataset.page, id: null };
   afficher();
   if (vue.page === 'equipe') chargerEquipe();
+  if (vue.page === 'studio') chargerStudio();
   window.scrollTo(0, 0);
 });
 

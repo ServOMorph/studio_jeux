@@ -9,6 +9,8 @@ from chat import Chat, ReponseEnCours
 from equipe import lire_equipe
 from etat import etat_projet
 from retours import STATUTS, FichierIllisible, Retours, RetourInconnu
+from phases import modes_projet
+from routes_tranche4 import brancher
 from taches import TacheEnCours, Taches
 
 ICI = Path(__file__).resolve().parent
@@ -60,6 +62,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
             "peut_lancer": bool(projet.get("lancer")),
             "peut_tester": bool(projet.get("tester")),
             "retours_jeu": bool(projet.get("retours")),
+            "modes": modes_projet(projet),
             "etat": etat_projet(projet),
         }
 
@@ -182,6 +185,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
     def equipe():
         return jsonify(lire_equipe(racine, donnees))
 
+    brancher(app, projets)
     return app
 
 

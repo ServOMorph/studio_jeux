@@ -1,0 +1,23 @@
+{
+  "statut": "Proposition du chef de projet, à valider par l'utilisateur.",
+  "modes": [
+    {"id": "solo", "nom": "Solo (IA pour les autres joueurs si besoin)"},
+    {"id": "ecran_scinde", "nom": "Deux joueurs en écran scindé"},
+    {"id": "distance", "nom": "Deux joueurs à distance (ZeroTier)"},
+    {"id": "plus", "nom": "Plus de joueurs si besoin"}
+  ],
+  "phases": ["Cadrage des modes", "Prototype solo", "Production", "Écran scindé", "Distance", "Finition", "Publication"],
+  "metiers": [
+    {"nom": "Chef de projet", "agent": "Fable"},
+    {"nom": "Design", "agent": "zone design"},
+    {"nom": "Code", "agent": "zone codeur"},
+    {"nom": "Tests", "agent": "zone testeur"},
+    {"nom": "Documentation", "agent": "zone documentation"},
+    {"nom": "Game design", "agent": null},
+    {"nom": "Art 2D", "agent": null},
+    {"nom": "Art 3D", "agent": null},
+    {"nom": "Son et musique", "agent": null},
+    {"nom": "Équilibrage", "agent": null},
+    {"nom": "Publication", "agent": null}
+  ]
+}

@@ -336,6 +336,25 @@ html.manette:not(.ecran) body{padding-bottom:24px}
 .pager{display:flex;justify-content:center;align-items:center;gap:12px;margin:6px 0 0;grid-column:1/-1;align-self:end;flex:none;font:max(14px,var(--mini)) Arial,sans-serif}
 .pager button{background:#fff0c8;color:#011a37;border:1px solid #60431c;border-radius:14px;padding:3px 12px;font-weight:bold}
 .pager button:disabled{opacity:.45;cursor:default}
+/* Agent R&D : file persistante et chat direct. */
+.rd-outils{margin:6px 0}
+.rd-file,.rd-messages{background:#fff4d8;border:1px solid #bd8f47;border-radius:7px;padding:10px;margin:6px 0 10px}
+.rd-messages .message{margin:0 0 10px}
+.rd-messages .message:last-child{margin-bottom:0}
+.rd-liste{margin:0;padding-left:22px}
+.rd-entree{margin:0 0 10px}
+.rd-entree:last-child{margin-bottom:0}
+.rd-texte{white-space:pre-wrap;overflow-wrap:anywhere}
+.rd label{display:block;margin:6px 0 4px}
+.rd textarea{min-height:90px}
+.app .rd p,.app .rd li,.app .rd label{font-size:max(16px,var(--mini))}
+.app .rd textarea{font-size:max(16px,var(--mini))}
+.app .rd .pastille{font-size:max(12px,var(--mini))}
+/* Agent R&D : cadre du chat et de la file a l'ecran, sans defilement. */
+.ecran .paper.rd{display:flex;flex-direction:column}
+.ecran .paper.rd>*{flex:none}
+.ecran .paper.rd>section{display:flex;flex-direction:column;min-height:0}
+.ecran .paper.rd .rd-file,.ecran .paper.rd .rd-messages{min-height:0;overflow:hidden}
 /* Selecteur d'ecran en haut a droite ; la version passe entre le cadre de la page et celui du chat. */
 .ecrans{margin-left:auto;display:flex;align-items:center;gap:6px;font:max(14px,var(--mini)) Arial,sans-serif}
 .ecrans button{min-width:40px;padding:6px 10px;background:none;color:var(--cream);border:2px solid #c99738;border-radius:8px;font-weight:bold}

@@ -17,6 +17,7 @@ from orchestrateur import brancher_orchestrateur, detail_tranche, vue_ensemble
 from retours import STATUTS, FichierIllisible, Retours, RetourInconnu
 from phases import modes_projet
 from quotas import brancher_quotas
+from rd import ChatRecherche, brancher_rd
 from routes_tranche4 import brancher
 from routes_assets import brancher_assets
 from atelier import brancher_atelier
@@ -42,7 +43,8 @@ PORT = 4100
 TEXTE_MAX = 8000
 ECRAN_ID = re.compile(r"[a-z]{1,20}(/[A-Za-z0-9_.-]{1,64})?")
 PAGES = {"jeux": "Jeux", "tests": "Tests", "equipe": "Équipe", "studio": "Studio", "assets": "Assets",
-         "design": "Design", "orchestrateur": "Orchestrateur", "manette": "Manette", "videos": "Vidéos"}
+         "design": "Design", "orchestrateur": "Orchestrateur", "manette": "Manette", "videos": "Vidéos",
+         "rd": "R&D"}
 
 
 def charger_registre(chemin: Path) -> dict[str, dict]:
@@ -63,6 +65,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
     taches = Taches(dossier_sorties)
     retours = Retours(donnees)
     chat = Chat(donnees, racine, commande_chat, contexte=lambda ecran: contexte_ecran(ecran))
+    recherche = ChatRecherche(donnees)
     hotes = {"127.0.0.1", "localhost", f"127.0.0.1:{port}", f"localhost:{port}"}
     app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
 
@@ -250,17 +253,26 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
 
     @app.get("/api/chat")
     def historique_chat():
-        return jsonify(chat.lire())
+        agent = request.args.get("agent")
+        if agent is not None and agent != "recherche":
+            abort(400)
+        return jsonify(recherche.lire() if agent == "recherche" else chat.lire())
 
     @app.post("/api/chat")
     def envoyer_chat():
         corps = request.get_json(silent=True)
         corps = corps if isinstance(corps, dict) else {}
+        agent = corps.get("agent")
+        if agent is not None and agent != "recherche":
+            abort(400)
         captures = corps.get("captures", [])
         dossier = dossier_captures(donnees)
         if not isinstance(captures, list) or len(captures) > PAR_MESSAGE or not all(existe(dossier, n) for n in captures):
             abort(400)
         message = saisie("message", obligatoire=not captures)
+        if agent == "recherche":
+            identifiant, statut = recherche.envoyer(message, captures)
+            return jsonify(id=identifiant, statut=statut), 202
         if corps.get("urgent") is True:
             return jsonify(id=chat.signaler(message, ecran_recu(corps.get("ecran")), captures)), 202
         try:
@@ -284,6 +296,11 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
 
     @app.get("/api/chat/etat")
     def etat_chat():
+        agent = request.args.get("agent")
+        if agent is not None and agent != "recherche":
+            abort(400)
+        if agent == "recherche":
+            return jsonify(session=recherche.a_l_ecoute())
         return jsonify(session=chat.session_a_l_ecoute())
 
     @app.get("/api/chat/demandes")
@@ -296,6 +313,11 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
 
     @app.get("/api/chat/attente")
     def attente_chat():
+        agent = request.args.get("agent")
+        if agent is not None and agent != "recherche":
+            abort(400)
+        if agent == "recherche":
+            return jsonify(recherche.attente())
         return jsonify(chat.attente())
 
     @app.post("/api/chat/<identifiant>/reponse")
@@ -304,13 +326,13 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
         texte = corps.get("texte") if isinstance(corps, dict) else None
         if not isinstance(texte, str) or not texte.strip():
             abort(400)
-        if not chat.repondre_session(identifiant, texte.strip()):
+        if not (chat.repondre_session(identifiant, texte.strip()) or recherche.repondre(identifiant, texte.strip())):
             abort(404)
         return jsonify(ok=True)
 
     @app.get("/api/chat/<identifiant>")
     def reponse_chat(identifiant):
-        reponse = chat.reponse(identifiant)
+        reponse = chat.reponse(identifiant) or recherche.reponse(identifiant)
         if reponse is None:
             abort(404)
         return jsonify(reponse)
@@ -322,6 +344,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
     brancher(app, projets)
     brancher_quotas(app, donnees, quotas_url, quotas_chemin)
     brancher_vitesses(app, donnees)
+    brancher_rd(app, chat.rd)
     brancher_captures(app, donnees)
     brancher_manette(app, donnees)
     brancher_videos(app, racine)

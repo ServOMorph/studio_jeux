@@ -1,11 +1,13 @@
 import json
 import sys
 import time
+import urllib.parse
 import urllib.request
 
 from vitesses import DONNEES, lire_vitesse
 
-BASE = "http://127.0.0.1:4100/api/chat"
+RACINE = "http://127.0.0.1:4100/api"
+BASE = f"{RACINE}/chat"
 
 
 def appeler(url: str, corps: dict | None = None):
@@ -15,10 +17,11 @@ def appeler(url: str, corps: dict | None = None):
         return json.load(reponse)
 
 
-def attendre() -> None:
+def attendre(agent: str | None = None) -> None:
+    url = f"{BASE}/attente" + (f"?agent={urllib.parse.quote(agent, safe='')}" if agent else "")
     while True:
         try:
-            messages = appeler(f"{BASE}/attente")
+            messages = appeler(url)
         except OSError:
             messages = []
         if messages:
@@ -31,19 +34,35 @@ def main(arguments: list[str], donnees=DONNEES) -> int:
     if len(arguments) == 2 and arguments[0] == "vitesse":
         print(lire_vitesse(donnees, arguments[1].strip().lower()))
         return 0
-    sys.exit("usage : chat_session.py attendre | demandes | repondre <id> | ecrire <ecran_id> | vitesse <agent>")
+    sys.exit("usage : chat_session.py attendre | demandes | repondre <id> | ecrire <ecran_id> | vitesse <agent>"
+             " | rd liste | rd etat <id> <etat> | attendre --agent recherche")
+
+
+def rd_liste() -> None:
+    print(json.dumps(appeler(f"{RACINE}/rd"), ensure_ascii=False))
+
+
+def rd_etat(identifiant: str, etat: str) -> None:
+    appeler(f"{RACINE}/rd/{urllib.parse.quote(identifiant, safe='')}/etat", {"etat": etat})
 
 
 if __name__ == "__main__":
     sys.stdin.reconfigure(encoding="utf-8")
     sys.stdout.reconfigure(encoding="utf-8")
-    if sys.argv[1:] == ["attendre"]:
+    arguments = sys.argv[1:]
+    if arguments == ["attendre"]:
         attendre()
-    elif sys.argv[1:] == ["demandes"]:
+    elif arguments == ["attendre", "--agent", "recherche"]:
+        attendre("recherche")
+    elif arguments == ["demandes"]:
         print(json.dumps(appeler(f"{BASE}/demandes"), ensure_ascii=False))
     elif len(sys.argv) == 3 and sys.argv[1] == "repondre":
         appeler(f"{BASE}/{sys.argv[2]}/reponse", {"texte": sys.stdin.read()})
     elif len(sys.argv) == 3 and sys.argv[1] == "ecrire":
         appeler(f"{BASE}/ecrire", {"ecran": sys.argv[2], "texte": sys.stdin.read()})
+    elif arguments == ["rd", "liste"]:
+        rd_liste()
+    elif len(sys.argv) == 5 and sys.argv[1] == "rd" and sys.argv[2] == "etat":
+        rd_etat(sys.argv[3], sys.argv[4])
     else:
         sys.exit(main(sys.argv[1:]))

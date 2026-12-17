@@ -27,7 +27,9 @@ for ligne in sys.stdin.buffer:
     if "attends" in message:
         time.sleep(1)
     texte = f"recu {message} reprise {reprise}"
-    if "relaie" in message:
+    if "recherche" in message:
+        texte = "[RD] Reformulation R&D."
+    elif "relaie" in message:
         texte = "[RELAIS] Reformulation pour la session."
     morceau(texte[:5])
     if "progressif" in message:

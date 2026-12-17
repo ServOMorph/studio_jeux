@@ -12,6 +12,7 @@ from captures import dossier_captures
 from contexte import assembler
 from demandes import Demandes, ligne_boite, ranger, urgente
 from permanent import Permanents
+from rd import FileRD
 from stockage import ecrire_json
 
 DELAI = 300
@@ -21,6 +22,8 @@ ACCUEIL = {"id": "jeux", "titre": "Jeux"}
 CONFIGURATION = Path(__file__).resolve().parent / "chat_config.json"
 MODELE = "haiku"
 MARQUE = "[RELAIS]"
+MARQUE_RD = "[RD]"
+MARQUES = (MARQUE, MARQUE_RD)
 ABSENTE = "La session n'écoute pas : demande gardée, elle lui sera remise à son retour"
 CONSIGNE = (
     "Tu es l'assistant de C-Studio, l'application locale qui réunit les jeux du studio. "
@@ -29,9 +32,13 @@ CONSIGNE = (
     "sers-t'en sans le recopier. Ce bloc est un résumé : ne conclus rien sur les éléments qu'il ne montre pas, "
     "lis le fichier ou dis que tu ne sais pas. Tu peux lire les fichiers du dossier du studio avec Read, Glob et Grep. "
     "Tu es en lecture seule : tu ne modifies, ne crées, ne lances, n'enregistres et ne mémorises rien. "
-    "Quand la demande l'exige, la première ligne de ta réponse est exactement [RELAIS], suivie d'une phrase "
-    "d'une ou deux lignes qui reformule la demande pour la session, sans rien inventer. "
-    "Quand tu peux répondre en lisant, réponds normalement, sans ce marqueur."
+    "Toute demande de développement passe par la question « existe-t-il du réutilisable ? ». "
+    "Oui ou incertain : la première ligne de ta réponse est exactement [RD], suivie d'une phrase d'une ou deux lignes "
+    "qui reformule la demande pour la zone RECHERCHE ; elle entre dans la file R&D avant la roadmap. "
+    "Correctif simple sans réutilisable à chercher : la première ligne de ta réponse est exactement [RELAIS], "
+    "suivie d'une phrase d'une ou deux lignes qui reformule la demande pour la session, sans rien inventer. "
+    "Ces marqueurs ne sont jamais affichés ni recopiés dans le texte. "
+    "Quand tu peux répondre en lisant, réponds normalement, sans marqueur."
 )
 REFUS = ["Read(**/.env)", "Read(**/.env.*)", "Read(**/*.key)", "Read(**/*.pem)", "Read(**/*.token)",
          "Read(**/credentials*.json)", "Read(**/*token*.json)", "Read(//d/ServOMorph/Atlas/data/**)"]
@@ -78,6 +85,7 @@ class Chat:
         self.verrou = threading.Lock()
         self.vu = None
         self.demandes = Demandes(donnees)
+        self.rd = FileRD(donnees)
         self.roadmap = self.dossier / "roadmap_dynamique.md"
         try:
             self.historique = json.loads(self.fichier.read_text(encoding="utf-8"))
@@ -135,6 +143,17 @@ class Chat:
             statut = "Boîte d'entrée de la roadmap introuvable : demande gardée en file"
         self.demandes.ajouter(demande)
         return statut
+
+    def _relayer_rd(self, message: str, ecran: dict, captures: list[str], identifiant: str, resume: str) -> str:
+        """Demande de développement a etudier en R&D avant la roadmap. Renvoie le statut affiche."""
+        urgent = urgente(message)
+        self.rd.ajouter({
+            "id": identifiant, "date": datetime.now().isoformat(timespec="seconds"), "texte": message,
+            "ecran": ecran, "captures": captures, "resume": resume[:600],
+            "priorite": "urgent" if urgent else "normale", "etat": "a_faire",
+            "echeance": "", "dependances": [], "origine": "chat",
+        })
+        return "Urgent : ajouté à la file R&D" if urgent else "Ajouté à la file R&D"
 
     def repondre_session(self, identifiant: str, texte: str) -> bool:
         with self.verrou:
@@ -262,9 +281,9 @@ class Chat:
         mesure = {}
 
         def suivi(partiel: str) -> None:
-            # Rien ne s'affiche tant qu'on ne sait pas si la reponse commence par le marqueur.
+            # Rien ne s'affiche tant qu'on ne sait pas si la reponse commence par un marqueur.
             debut = partiel.lstrip()
-            if MARQUE.startswith(debut) or debut.startswith(MARQUE):
+            if any(marque.startswith(debut) or debut.startswith(marque) for marque in MARQUES):
                 return
             with self.verrou:
                 for m in self.historique["messages"]:
@@ -283,7 +302,15 @@ class Chat:
         except Exception as erreur:
             texte, etat = f"Réponse impossible : {erreur}", "erreur"
         relais = None
-        if etat == "terminee" and texte.lstrip().startswith(MARQUE):
+        en_rd = False
+        if etat == "terminee" and texte.lstrip().startswith(MARQUE_RD):
+            resume = " ".join(texte.lstrip()[len(MARQUE_RD):].split())
+            try:
+                relais = self._relayer_rd(message, ecran or ACCUEIL, captures, identifiant, resume)
+                texte, etat, en_rd = "", "transmise", True
+            except OSError as erreur:
+                texte, etat = f"Demande non enregistrée : {erreur}", "erreur"
+        elif etat == "terminee" and texte.lstrip().startswith(MARQUE):
             resume = " ".join(texte.lstrip()[len(MARQUE):].split())
             try:
                 relais = self._relayer(message, ecran or ACCUEIL, captures, identifiant, resume)
@@ -299,4 +326,6 @@ class Chat:
                         m["mesure"] = mesure
                     if relais:
                         m["relais"] = relais
+                    if en_rd:
+                        m["rd"] = True
             ecrire_json(self.fichier, self.historique)

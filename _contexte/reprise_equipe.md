@@ -1,6 +1,16 @@
-# Point de reprise de l'équipe — 2026-12-17 18:28
+# Point de reprise de l'équipe — 2026-12-17 19:05
 
 Sauvegarde dynamique : réécrite par la session « Studio Jeux » à chaque étape importante ; chaque agent tient la sienne dans son propre journal (ligne « REPRISE »). Pour repartir : `/start`, lire ce fichier, puis `python run_agents.py --liste` et `python run_agents.py --sauf <présents>`.
+
+## État à 19:05 (avant /compact demandé par l'utilisateur) — lire ceci en premier
+- Commits du jour par Studio Jeux : 1b5a059, 5d40962 (tranche 27 Prompts), bca5042 (reprise.py, prevol, parcours, déroulé), fad6772 (tranche 29 lots 1 et 2, 331 tests, contrôle navigateur port 4133 sans erreur).
+- **Le serveur de l'appli (port 4100) n'a pas été redémarré** : Prompts et Mise en page apparaissent dans le menu mais leurs routes rendent 404. Le redémarrage par moi a été refusé par le contrôle automatique : il faut l'accord de l'utilisateur à l'écran (ou qu'il relance lui-même `python run_studio.py` après avoir fermé l'appli).
+- opencode (abonnement Go) encore en cours à 19:05 : doc_cstudio (DOCUMENTATION), fonds_cartes_integration (CODEUR/atelier_fonds_cartes, à contrôler sur un port d'essai puis fusionner, base git fad6772). Rendus et traités : reprise_auto, prevol_jeux, tranche29_lot2, parcours_auto. DESIGN prévenu que son opencode monde_gaming est figé (modèle gratuit).
+- Restant tranche 29 : lots 3 (visuel, thème, profils) et 4 (manette) à confier à opencode dans `CODEUR/atelier_editeur_ui/studio` (recopier d'abord l'appli dans l'atelier, qui n'a pas l'onglet Prompts) ; 5 points ouverts section 10 du plan ; panneau d'édition haut de 600 px qui recouvre le haut du chat (gênant, bouton « Changer de côté »).
+- Audit de la roadmap rendu par un agent Fable : `_docs/audit_roadmap_dynamique.md` (13 frictions, 13 améliorations) — à présenter à l'utilisateur, puis nettoyer « En cours », « En attente de moi », trier la Boîte d'entrée (35 min).
+- Codex : les 5 assets produits (Kaboom, Munitions, PointsDoubles, RoncierMures, CoupFatal) dans `D:\ServOMorph\Anim3D\productions\20261217-*` ; aperçus vus ; validation dans le jeu non faite ; DESIGN à prévenir à sa reprise.
+- Tâches de fond de la session : écoute du chat (`chat_session.py attendre`), boucle `reprise.py` (15 min). À relancer après une coupure.
+- Parcours automatique : `TESTEUR/parcours_auto.py` signale à tort des débordements dans Design (listes repliées) et la vidéo brouillon ; à affiner.
 
 ## Règle des quotas (capture de l'utilisateur, 18:53)
 Réinitialisation Fable : 3 disponibles jusqu'au 9 mars 2027 ; recharge la limite de 5 h et le quota Fable, rend à la semaine la part consommée en Fable ; le reste de la semaine (Sonnet, Opus, Haiku) n'est pas rendu. Donc : travail Claude en Fable, sessions Sonnet en pause tant que la semaine est haute (remise à zéro le 19 à 17 h), délégation à opencode (`-Model opencode-go/deepseek-v4.1-flash`, le gratuit a atteint son plafond à 18:23) et à Codex. Sauvegarde automatique : `python outils/bureau/reprise.py boucle --minutes 15` (dernier instantané : `_contexte/reprises/derniere.md`).

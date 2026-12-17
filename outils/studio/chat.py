@@ -51,12 +51,12 @@ def modele_configure(fichier: Path = CONFIGURATION) -> str:
     return modele if isinstance(modele, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.\[\]-]{0,63}", modele) else MODELE
 
 
-# Les reglages de l'utilisateur restent charges ; ces refus de lecture s'y ajoutent.
+# Sans fichiers de reglages (moins de tokens, accord de l'utilisateur du 2026-12-17) : les refus de lecture sont redonnes ici.
 def commande_claude() -> list[str]:
     return [shutil.which("claude") or "claude", "-p", "--input-format", "stream-json",
             "--output-format", "stream-json", "--verbose", "--include-partial-messages",
             "--model", modele_configure(), "--tools", "Read,Glob,Grep", "--strict-mcp-config",
-            "--permission-prompts", "none", "--disable-slash-commands",
+            "--permission-prompts", "none", "--setting-sources", "", "--disable-slash-commands",
             "--system-prompt", CONSIGNE, "--settings", json.dumps({"permissions": {"deny": REFUS}})]
 
 

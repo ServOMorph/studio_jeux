@@ -152,4 +152,4 @@ def test_modele_et_refus(tmp_path):
     commande = commande_claude()
     reglages = json.loads(commande[commande.index("--settings") + 1])
     assert "Read(**/.env)" in reglages["permissions"]["deny"]
-    assert "--setting-sources" not in commande
+    assert commande[commande.index("--setting-sources") + 1] == ""

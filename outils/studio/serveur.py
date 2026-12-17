@@ -11,6 +11,7 @@ from chat import ACCUEIL, Chat, ReponseEnCours, SessionAbsente
 from contexte import assembler, bloc_projet
 from equipe import lire_equipe
 from etat import etat_projet, version
+from manette import brancher_manette
 from orchestrateur import brancher_orchestrateur, detail_tranche, vue_ensemble
 from retours import STATUTS, FichierIllisible, Retours, RetourInconnu
 from phases import modes_projet
@@ -25,7 +26,7 @@ PORT = 4100
 TEXTE_MAX = 8000
 ECRAN_ID = re.compile(r"[a-z]{1,20}(/[A-Za-z0-9_.-]{1,64})?")
 PAGES = {"jeux": "Jeux", "tests": "Tests", "equipe": "Équipe", "studio": "Studio", "assets": "Assets",
-         "design": "Design", "orchestrateur": "Orchestrateur"}
+         "design": "Design", "orchestrateur": "Orchestrateur", "manette": "Manette"}
 
 
 def charger_registre(chemin: Path) -> dict[str, dict]:
@@ -296,6 +297,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
 
     brancher(app, projets)
     brancher_captures(app, donnees)
+    brancher_manette(app, donnees)
     brancher_orchestrateur(app, racine, donnees)
     brancher_assets(app, projets, donnees, Path(racine) / "jeux")
     brancher_documents(app, projets, racine)

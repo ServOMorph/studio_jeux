@@ -7,7 +7,7 @@ let projets = [];
 let vue = { page: 'jeux', id: null };
 
 const esc = echapper;
-const PAGES = { jeux: 'Jeux', tests: 'Tests', equipe: 'Équipe', studio: 'Studio', assets: 'Assets', design: 'Design', orchestrateur: 'Orchestrateur' };
+const PAGES = { jeux: 'Jeux', tests: 'Tests', equipe: 'Équipe', studio: 'Studio', assets: 'Assets', design: 'Design', orchestrateur: 'Orchestrateur', manette: 'Manette' };
 const STATUTS = { new: 'nouveau', in_analysis: 'en analyse', waiting_validation: 'à valider', resolved: 'résolu', blocked: 'bloqué' };
 const reponses = {};
 
@@ -155,7 +155,9 @@ function ajuster() {
   document.documentElement.classList.toggle('ecran', grand);
   application.style.zoom = grand ? echelle : '';
   document.documentElement.style.setProperty('--inverse', grand ? 1 / echelle : 1);
-  application.style.height = grand ? `${Math.floor(innerHeight / echelle) - 24}px` : '';
+  // Manette active : une bande est reservee au bandeau d'aide, sous l'application.
+  const bandeau = document.documentElement.classList.contains('manette') ? 24 : 0;
+  application.style.height = grand ? `${Math.floor((innerHeight - bandeau) / echelle) - 24}px` : '';
 }
 
 addEventListener('resize', ajuster);
@@ -204,6 +206,7 @@ function afficher() {
   else if (vue.page === 'studio') contenu.innerHTML = pageStudio();
   else if (vue.page === 'design') contenu.innerHTML = pageDesign();
   else if (vue.page === 'orchestrateur') contenu.innerHTML = pageOrchestrateur();
+  else if (vue.page === 'manette') contenu.innerHTML = typeof pad !== 'undefined' ? pad.pageReglage() : '';
   else if (vue.page === 'assets') { if (!document.getElementById('assets-page')) contenu.innerHTML = pageAssets(); }
   else contenu.innerHTML = `<div class="cards">${projets.map(carte).join('')}</div>`;
   contenu.querySelectorAll('[data-image]').forEach(n => { n.style.backgroundImage = `url("/img/${encodeURIComponent(n.dataset.image)}")`; });

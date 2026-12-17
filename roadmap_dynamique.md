@@ -19,6 +19,8 @@ Format : `AAAA-MM-JJ · origine (moi / <session>) · demande · destination`.
 Les entrées sont triées dans « À faire », « En attente de moi » ou « Terminé » au plus vite (entre
 deux tâches), puis retirées d'ici.
 
+- 2026-12-17 · utilisateur (20:30, capture du menu) : trop d'onglets au premier niveau (15), les réorganiser en sous-onglets — tranche 31, regroupement à lui faire choisir, puis brief pour opencode.
+- 2026-12-17 · VibeObs (20:20, demande de l'utilisateur chez elle, confirmée ici à 20:25) : VibeObs et ses agents en direct dans le Monde (fichier d'état écrit chez elle), pont « Com SV » nommé — S, en cours.
 - 2026-12-17 · utilisateur (20:02, capture) : déplacer la mascotte dans l'en-tête, à droite du titre d'onglet — fait (`outils/studio/web/mascotte.css`), capture vue sur Jeux et Orchestrateur.
 - 2026-12-17 · utilisateur (19:52) : arrêter les sessions Sonnet, ne garder que Fable — arrêt envoyé aux 6 sessions (pilote, DESIGN, maintenance, R&D, Nuit Cendrée, IA_Life) ; cette session reprend leurs tâches (P devient S) et délègue à opencode et Codex.
 - 2026-12-17 · utilisateur (19:40) : chat avec Claude ouvert par défaut ; (19:38, capture) overlay à placer entièrement entre le titre « Jeux » et le badge « Maquette », titre décalé de 30 % à gauche — la capture montre la maquette de DESIGN : transmis à DESIGN (la vraie appli a déjà le chat ouvert et le titre à gauche).

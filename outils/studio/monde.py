@@ -1,11 +1,12 @@
 """Monde des agents : repertoire de l'architecture agentique et mise en file d'un travail."""
+import json
 import os
 import re
 import tempfile
 import threading
 import time
 import unicodedata
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 from flask import Blueprint, Flask, abort, jsonify, request
@@ -25,6 +26,9 @@ SYNONYMES = {"pilote": "orchestrateur", "studio": "studio_jeux", "studio jeux": 
 ROLE_VIBEOBS = ("Projet voisin, « l'épicier » de la mission Com SV : teste les outils créés par le studio, "
                 "les verse au kit et propose des correctifs que Studio Jeux relit avant de les appliquer. "
                 "Lit ce projet sans y écrire.")
+ETAT_VIBEOBS = Path(r"D:\ServOMorph\VibeObs\_docs\com_sv\agents_monde.json")
+VIBEOBS_PEREMPTION = 600
+VIBEOBS_MAX = 20
 ETATS = {"en cours": "travaille", "en attente": "attend", "termine": "attend"}
 ZONE_PARENTE = re.compile(r"^-\s*Zone parente\s*:\s*([\w-]+)", re.MULTILINE)
 TITRE_BOITE = re.compile(r"^##[ \t]+bo[iî]te d['’]entr[ée]e[ \t]*$", re.IGNORECASE)
@@ -62,6 +66,34 @@ def agent(identifiant: str, nom: str, parent: str | None, genre: str, role: str,
     return {"id": identifiant, "nom": nom, "parent": parent, "genre": genre, "role": role,
             "etat": ETATS.get(sans_accent(declare), "inconnu"), "etat_declare": declare,
             "tache": str(activite.get("tache", "")), "depuis": str(activite.get("depuis", "")), "journal": []}
+
+
+def agents_vibeobs(declaree: dict | None, chemin: Path | None = None, maintenant: datetime | None = None) -> list[dict]:
+    """VibeObs et ses agents, lus dans le fichier d'etat que VibeObs ecrit chez elle (lecture seule)."""
+    racine_vibeobs = agent("vibeobs", "VibeObs", "studio_jeux", "zone", ROLE_VIBEOBS, declaree)
+    racine_vibeobs["pont"] = "Com SV"
+    try:
+        lu = json.loads(Path(chemin or ETAT_VIBEOBS).read_text(encoding="utf-8"))
+        maj = datetime.fromisoformat(str(lu["maj"]))
+        decrits = [x for x in lu["agents"] if isinstance(x, dict) and isinstance(x.get("id"), str)][:VIBEOBS_MAX]
+    except (OSError, ValueError, KeyError, TypeError):
+        return [racine_vibeobs]
+    perime = abs(((maintenant or datetime.now()) - maj.replace(tzinfo=None)).total_seconds()) > VIBEOBS_PEREMPTION
+    ids = {une_ligne(x["id"]).lower()[:40] for x in decrits}
+    trouves = [racine_vibeobs]
+    for x in decrits:
+        ident = une_ligne(x["id"]).lower()[:40]
+        activite = None if perime else {c: une_ligne(str(x.get(c, "")))[:LIGNE_MAX] for c in ("etat", "tache", "depuis")}
+        if ident == "vibeobs":
+            if activite:
+                racine_vibeobs.update({c: v for c, v in agent("", "", None, "", "", activite).items()
+                                       if c in ("etat", "etat_declare", "tache", "depuis")})
+            continue
+        parent = une_ligne(str(x.get("parent") or "vibeobs")).lower()[:40]
+        parent = "vibeobs" if parent == "vibeobs" or parent not in ids else f"vibeobs/{parent}"
+        trouves.append(agent(f"vibeobs/{ident}", une_ligne(str(x.get("nom") or ident))[:40], parent, "sous-agent",
+                             une_ligne(str(x.get("role", "")))[:LIGNE_MAX] or "Agent de VibeObs.", activite))
+    return trouves
 
 
 def zones(racine: Path) -> list[tuple[str, Path]]:
@@ -115,7 +147,7 @@ def repertoire(racine: Path, donnees: Path, chat=None) -> list[dict]:
         agents.append(agent(alias, alias.upper(), parent, "zone", section(texte, "Rôle"), declarees.get(alias)))
 
     if "vibeobs" not in connues:
-        agents.append(agent("vibeobs", "VibeObs", "studio_jeux", "zone", ROLE_VIBEOBS, declarees.get("vibeobs")))
+        agents.extend(agents_vibeobs(declarees.get("vibeobs")))
 
     chat_activite, ecoute = activite_chat(chat)
     modele = modele_configure() if chat else ""

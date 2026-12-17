@@ -513,6 +513,29 @@ const monde = (() => {
       if (parent && parent !== p && !(lienPilote && a.parent === piloteId)) lien(c, parent, p, false, actif, t);
       if (lienPilote) lien(c, pilote, p, true, actif, t);
     }
+    // Pont entre deux projets : son nom est ecrit au milieu du lien.
+    for (const a of agents) {
+      const p = places.get(a.id);
+      const parent = a.pont && a.parent ? places.get(a.parent) : null;
+      if (!p || !parent) continue;
+      const g = pointLien(parent, p, false, 0);
+      const x = (g.x1 + g.x2) / 2, y = g.milieu;
+      c.save();
+      c.font = 'bold 15px Arial, sans-serif';
+      const large = c.measureText(a.pont).width + 22;
+      c.fillStyle = '#011a37';
+      c.strokeStyle = '#f8b521';
+      c.lineWidth = 2;
+      c.beginPath();
+      c.roundRect(x - large / 2, y - 13, large, 26, 13);
+      c.fill();
+      c.stroke();
+      c.fillStyle = '#f8b521';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText(a.pont, x, y + 1);
+      c.restore();
+    }
     for (const a of agents) {
       const p = places.get(a.id);
       if (!p) continue;

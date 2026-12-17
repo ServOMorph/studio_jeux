@@ -133,3 +133,22 @@ def test_vibeobs_present_dans_le_monde(studio):
     assert vibeobs["etat"] == "inconnu" and "épicier" in vibeobs["role"]
     ecrire_json(racine / "donnees" / "activite.json", {"vibeobs": {"tache": "Patchs", "etat": "en cours"}})
     assert agents(client)["vibeobs"]["etat"] == "travaille"
+
+
+def test_agents_de_vibeobs_lus_dans_son_fichier(tmp_path):
+    import json
+    from datetime import datetime
+    etat = tmp_path / "agents_monde.json"
+    etat.write_text(json.dumps({"maj": "2026-12-17T20:25:00", "agents": [
+        {"id": "vibeobs", "nom": "VibeObs", "parent": None, "etat": "en cours", "tache": "Kit"},
+        {"id": "epicier", "nom": "Épicier VibeObs", "parent": "vibeobs", "role": "Teste", "etat": "en attente"},
+        {"id": "aide", "parent": "epicier", "etat": "termine"}, "invalide"]}), encoding="utf-8")
+    frais = monde.agents_vibeobs(None, etat, datetime(2026, 12, 17, 20, 28))
+    assert [a["id"] for a in frais] == ["vibeobs", "vibeobs/epicier", "vibeobs/aide"]
+    assert frais[0]["etat"] == "travaille" and frais[0]["pont"] == "Com SV" and frais[0]["parent"] == "studio_jeux"
+    assert frais[1]["parent"] == "vibeobs" and frais[1]["etat"] == "attend" and frais[1]["genre"] == "sous-agent"
+    assert frais[2]["parent"] == "vibeobs/epicier"
+    vieux = monde.agents_vibeobs(None, etat, datetime(2026, 12, 17, 20, 40))
+    assert [a["etat"] for a in vieux] == ["inconnu"] * 3
+    etat.write_text("{", encoding="utf-8")
+    assert [a["id"] for a in monde.agents_vibeobs({"etat": "en cours"}, etat)] == ["vibeobs"]

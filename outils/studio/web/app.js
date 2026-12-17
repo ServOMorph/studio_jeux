@@ -136,6 +136,7 @@ function afficher() {
   else if (vue.page === 'tests') contenu.innerHTML = tests();
   else if (vue.page === 'equipe') contenu.innerHTML = pageEquipe();
   else if (vue.page === 'studio') contenu.innerHTML = pageStudio();
+  else if (vue.page === 'assets') contenu.innerHTML = pageAssets();
   else contenu.innerHTML = `<div class="cards">${projets.map(carte).join('')}</div>`;
   contenu.querySelectorAll('[data-image]').forEach(n => { n.style.backgroundImage = `url("/img/${encodeURIComponent(n.dataset.image)}")`; });
   if (actif) document.getElementById(actif)?.focus();
@@ -305,6 +306,7 @@ document.addEventListener('click', e => {
   afficher();
   if (vue.page === 'equipe') chargerEquipe();
   if (vue.page === 'studio') chargerStudio();
+  if (vue.page === 'assets') chargerAssets();
   window.scrollTo(0, 0);
 });
 

@@ -11,6 +11,7 @@ from etat import etat_projet, version
 from retours import STATUTS, FichierIllisible, Retours, RetourInconnu
 from phases import modes_projet
 from routes_tranche4 import brancher
+from routes_assets import brancher_assets
 from taches import TacheEnCours, Taches
 
 ICI = Path(__file__).resolve().parent
@@ -190,6 +191,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
         return jsonify(lire_equipe(racine, donnees))
 
     brancher(app, projets)
+    brancher_assets(app, projets, donnees, Path(racine) / "jeux")
     return app
 
 

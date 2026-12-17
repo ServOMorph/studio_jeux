@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.4 — 2026-12-18
+
+### Ajouté
+- Application « C-Studio » (`run_studio.py`, `outils/studio/`) : tranches 1 à 31 (jeux, assets, chat, Orchestrateur et Monde des agents, manette, vidéos, R&D, vitesses, Consoles, Titrage, Prompts, Mise en page, Planning, réservation de VRAM, menu en 5 groupes).
+- Outils `outils/bureau/` : overlays en file, bandeau avant fermeture, sauvegarde de reprise, intégrateur d'atelier, écoute vocale filtrée.
+- Lanceurs `run_agents.py`, `run_demarrage.py`, `run_bureau.py` ; `TESTEUR/parcours_auto.py` ; commandes `/agent_studio`, `/prompt_overlay`.
+- Déroulé de présentation `_docs/presentation_2026-12-23.md` (version 1).
+
+### Modifié
+- `_codex/run_opencode.ps1` et `run_codex.ps1` : modèle Go par défaut, entrée fermée, gardes de délai.
+- `.claude/commands/lancement_fable.md` : améliorations issues de la mission.
+
+### Corrigé
+- Pastille des sous-onglets logée dans le bouton.
+
 ## v0.3 — 2026-12-17
 
 ### Ajouté

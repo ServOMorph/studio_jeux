@@ -71,3 +71,5 @@ Une ligne par tâche finie : `AAAA-MM-JJ · tâche · critère atteint · réf`.
 - 2026-12-17 · moi (monde, agent Studio Jeux) · affiche si y'a besoin que je décoince un agent je veux voir un peiti visuel qui l'affiche · à trier
 - 2026-12-17 · moi (monde, agent RECHERCHE) · reprend · à trier
 - 2026-12-17 · moi (monde, agent DOCUMENTATION) · reprend · à trier
+- 2026-12-17 · C-Studio, tranches 9 à 14 (captures réelles, sans défilement, chat par écran, chat économe, Orchestrateur, manette, Vidéos) ; zone RECHERCHE créée · intégrées et commitées · `outils/studio/`
+- 2026-12-18 · Pastille des sous-onglets logée dans le bouton (correctif de DESIGN) · 353 tests réussis, feuille servie · commit 9998bea

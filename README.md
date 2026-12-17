@@ -14,7 +14,7 @@ Voir `ARCHITECTURE.md` : `DESIGN/` (design des jeux), `jeux/` (projets Godot), `
 `python run.py aide`
 
 ## État actuel
-Deux jeux :
+- Application « C-Studio » : `python run_studio.py` (pilotage des jeux par agents, menu en 5 groupes ; 353 tests réussis le 2026-12-18). Présentation le 2026-12-23.
 - `jeux/duel_clairiere` : duel PvP 3D à 2 joueurs, joué par des robots sur une seule machine ; duel distant non constaté.
 - `jeux/coredive_3d` : jeu solo en 3D (`python run_coredive.py aide`). Run complet joué par un robot avec aides de test ;
   jamais essayé par un humain, pas équilibré, graphismes simples.

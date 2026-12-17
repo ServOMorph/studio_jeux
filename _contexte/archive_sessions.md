@@ -27,3 +27,26 @@ Jouer le duel à deux via ZeroTier (`tests_manuels.md`), puis valider ou corrige
 
 ## Question bloquante pour la session suivante
 Le duel à distance avec ton ami a-t-il fonctionné, et quels défauts as-tu relevés ?
+
+---
+# Session du 2026-12-17 (CoreDive 3D, close de la nuit du 16 au 17)
+
+## Décisions prises
+- CoreDive Challenge 3D lancé par `/lancement_fable`, exécuté dans la session de lancement ; choix de design pris par la session, à valider (`DESIGN/coredive_3d/gdd.md`).
+- Réserve de quota -5 atteinte (arrêt à 21:16), puis levée par l'utilisateur ; ensuite « stop jusqu'à la réinitialisation des quotas ».
+
+## Livrables produits ou modifiés
+- `jeux/coredive_3d/`, `commun/godot/addons/studio_monde3d/`, `run_coredive.py`, `DESIGN/coredive_3d/`, compte rendu : créés (commits 03d1f10 à cfa3ea2).
+- Éclairage retouché et exécutable `build/CoreDive3D.exe` construit (non versionné, jamais lancé) : commités ou produits en fin de mission.
+- `.claude/commands/lancement_fable.md` : créé, puce « Relevés interrompus » ajoutée, ancienne version dans `_archives/`.
+
+## Hypothèses validées / invalidées
+- VALIDE : run complet joué par le robot (4 biomes, 4 boss, mort, résurrection, Miroir), avec aides de test, avant les retouches d'éclairage.
+- VALIDE : règles 1243/0 et interface 79/0 après les retouches.
+- EN ATTENTE : essai humain, sons jamais écoutés, difficulté sans aides, exécutable jamais lancé.
+
+## Prochaine étape exacte
+À la réinitialisation des quotas : rejouer le robot et le parcours par l'exécutable, revoir les captures des Îles Célestes, puis équilibrage. Ou essayer le jeu : `python run_coredive.py dev`.
+
+## Question bloquante pour la session suivante
+Aucune (reprise sur signal de l'utilisateur).

@@ -14,7 +14,7 @@
         "check.py"
       ],
       "note": "",
-      "image": "clairiere.png",
+      "image": "capture-nuit_cendree.jpg",
       "etat": {
         "signals": "_contexte/signals.md",
         "roadmaps": [
@@ -37,7 +37,7 @@
       ],
       "tester": [],
       "note": "Lancement direct par Godot : run_game.py recopie game_art dans game avant de lancer. Bouton Tester désactivé : la suite GUT écrit dans la sauvegarde du jeu (user://meta_state.json). Tests réussis sur une copie le 2026-12-17 (49/49).",
-      "image": "ruines.png",
+      "image": "capture-nino_2d.jpg",
       "etat": {
         "signals": "_contexte/signals.md",
         "roadmaps": [
@@ -62,7 +62,7 @@
         "tests"
       ],
       "note": "",
-      "image": "clairiere.png",
+      "image": "capture-coredive_3d.jpg",
       "etat": {
         "signals": "_contexte/signals.md",
         "roadmaps": [
@@ -90,7 +90,7 @@
         "-v"
       ],
       "note": "",
-      "image": "ruines.png",
+      "image": "capture-ponganoid_v6.jpg",
       "etat": {
         "signals": "_contexte/signals.md",
         "roadmaps": [
@@ -108,7 +108,7 @@
       "lancer": [],
       "tester": [],
       "note": "Boutons désactivés : le projet sollicite un LLM local (Ollama) ; à contrôler au regard de la règle GPU avant activation. Commandes prévues : python run.py, python tools/run_manual_checks.py.",
-      "image": "clairiere.png",
+      "image": "",
       "etat": {
         "signals": "_contexte/signals.md",
         "roadmaps": [
@@ -129,7 +129,7 @@
       ],
       "tester": [],
       "note": "Bouton Tester désactivé : les tests réécrivent src/data/saves (sauvegarde et checkpoints suivis par git). Tests réussis sur une copie le 2026-12-17 (91 réussis, 2 ignorés).",
-      "image": "ruines.png",
+      "image": "capture-jeux_2d_auto.jpg",
       "etat": {
         "signals": "_contexte/signals.md",
         "roadmaps": [
@@ -147,7 +147,7 @@
       "lancer": [],
       "tester": [],
       "note": "Aucune commande de jeu ni de test trouvée (seul editeur.py existe).",
-      "image": "clairiere.png",
+      "image": "",
       "etat": {
         "signals": "_contexte/signals.md",
         "roadmaps": [
@@ -168,7 +168,7 @@
       ],
       "tester": [],
       "note": "Aucune commande de tests trouvée.",
-      "image": "ruines.png",
+      "image": "capture-pixelart.jpg",
       "etat": {
         "signals": "_contexte/signals.md",
         "roadmaps": [

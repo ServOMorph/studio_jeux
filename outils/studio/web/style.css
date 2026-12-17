@@ -144,3 +144,44 @@ li:has(>.case){list-style:none}
 input[type=checkbox][type=checkbox]{appearance:none;flex:none;width:18px;height:18px;margin:0 4px 0 0;padding:0;vertical-align:middle;background:#fff8e6;border:2px solid #c59434;border-radius:4px;display:inline-grid;place-content:center}
 input[type=checkbox][type=checkbox]:checked{background:#e9a226;border-color:#60431c}
 input[type=checkbox][type=checkbox]:checked::after{content:"\2713";color:#011a37;font-weight:bold;font-size:14px;line-height:1}
+
+.art.sans-capture{display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;background:#22344f;color:#fadba4;font-size:17px;border:4px solid #674622}
+/* Ecran ajuste : la page ne defile pas, chaque panneau defile chez lui. Les unites de fenetre sont
+   evitees ici : l'application est mise a l'echelle. */
+html.ecran,html.ecran body{height:100%;overflow:hidden}
+.ecran .app{display:flex;flex-direction:column;min-height:0}
+.ecran .top{flex:none;height:125px;flex-wrap:nowrap}
+.ecran .tabs{flex-wrap:nowrap;gap:12px}.ecran .tab{font-size:28px;padding:12px 14px}
+.ecran .layout{flex:1;min-height:0;flex-wrap:nowrap;align-items:stretch;padding:14px 24px;gap:20px}
+.ecran .side{align-self:flex-start;max-height:100%;width:110px}
+.ecran .content{display:flex;flex-direction:column;min-height:0;overflow:auto}
+.ecran .content>.paper{flex:1;min-height:0;overflow:auto;max-width:1500px;width:100%;overscroll-behavior:contain}
+.ecran .panneau-chat{position:static;align-self:stretch;width:360px;min-height:0;display:flex;flex-direction:column;overflow:auto}
+.ecran .panneau-chat.replie{width:110px;align-self:flex-start}
+.ecran .panneau-chat #chat-corps{flex:1;min-height:0;display:flex;flex-direction:column}
+.ecran .panneau-chat.replie #chat-corps{display:none}
+.ecran .panneau-chat .messages{flex:1;height:auto;min-height:80px}
+.ecran .cards{flex:1;min-height:0;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:14px}
+.ecran .card{min-height:0;overflow:auto}.ecran .card h2{font-size:24px;min-height:0}
+.ecran .card .art{flex:1 0 110px;height:auto}
+.ecran .card>*{flex-shrink:0}.ecran .card p{font-size:15px}.ecran .card .link{margin-top:2px}
+.ecran .card pre{max-height:70px}
+.ecran .paper.large{display:flex;flex-direction:column}.ecran .paper.large>*{flex:none}
+.ecran .paper.large>#documents{flex:1;min-height:420px;display:flex;flex-direction:column}
+.ecran .lecteur{flex:1;min-height:0;grid-template-columns:300px minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:stretch}
+.ecran .arbre,.ecran .page-doc{max-height:none;min-height:0}.ecran .arbre{font-size:16px}
+.ecran .page-doc iframe{height:calc(100% - 56px);min-height:360px}
+/* En-tete : logo officiel C-Studio, proportions conservees. */
+.brand{flex:none;display:flex;align-items:center}
+.brand .logo-officiel{height:116px;width:auto;max-width:100%}
+@media(max-width:850px){.brand .logo-officiel{height:60px}}
+/* La maquette s'ajuste elle-meme a son cadre : l'echelle de l'application est annulee pour elle. */
+.ecran .page-doc iframe{zoom:var(--inverse)}
+/* Navigation par la barre de gauche ; l'en-tete ne porte que le nom et la page courante. */
+#titre-page{align-self:center;margin:0 0 0 40px;padding:18px 56px;font:bold 58px/1 Georgia,serif;color:#011a37;background:url('/img/onglet.png') center/100% 100% no-repeat;white-space:nowrap}
+.side button{display:flex;align-items:center;justify-content:center;min-height:72px}
+.side button.active{background:url('/img/onglet.png') center/100% 100% no-repeat}
+.side button:focus-visible{outline:3px solid #f8b521;outline-offset:-3px}
+.side .repli{display:none;font:bold 15px Georgia,serif;color:var(--cream)}
+.side .sans-icone img{display:none}.side .sans-icone .repli{display:inline}.side button.active .repli{color:#011a37}
+@media(max-width:850px){#titre-page{margin:0;padding:8px 20px;font-size:30px}.side .repli{font-size:11px}}

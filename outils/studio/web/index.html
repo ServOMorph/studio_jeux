@@ -3,31 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Studio Jeux</title>
+<title>C-Studio</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/web/style.css">
 </head>
 <body>
 <div class="app">
 <header class="top">
-<div class="brand"><img class="moon" src="/img/logo.png" alt=""> STUDIO JEUX</div>
-<nav class="tabs" aria-label="Navigation principale">
-<button class="tab" data-page="jeux">Jeux</button>
-<button class="tab" data-page="tests">Tests</button>
-<button class="tab" data-page="equipe">Équipe</button>
-<button class="tab" data-page="studio">Studio</button>
-<button class="tab" data-page="assets">Assets</button>
-<button class="tab" data-page="design">Design</button>
-</nav>
+<div class="brand"><img class="logo-officiel" src="/img/logo-officiel.png" width="390" height="140" alt="C-Studio"></div>
+<h1 id="titre-page">Jeux</h1>
 <span id="version" class="version"></span>
 </header>
 <div class="layout">
-<aside class="side" aria-label="Raccourcis">
-<button data-page="jeux" aria-label="Jeux"><img src="/img/manette.png" alt=""></button>
-<button data-page="tests" aria-label="Tests"><img src="/img/fiole.png" alt=""></button>
-<button data-page="equipe" aria-label="Équipe"><img src="/img/equipe.png" alt=""></button>
-<button data-page="design" aria-label="Design"><img src="/img/crayon.png" alt=""></button>
-<button data-page="assets" aria-label="Assets"><img src="/img/fusee.png" alt=""></button>
+<aside class="side" aria-label="Navigation principale">
+<button data-page="jeux" title="Jeux" aria-label="Jeux"><img src="/img/manette.png" alt=""><span class="repli" aria-hidden="true">Jeux</span></button>
+<button data-page="tests" title="Tests" aria-label="Tests"><img src="/img/fiole.png" alt=""><span class="repli" aria-hidden="true">Tests</span></button>
+<button data-page="equipe" title="Équipe" aria-label="Équipe"><img src="/img/equipe.png" alt=""><span class="repli" aria-hidden="true">Équipe</span></button>
+<button data-page="studio" title="Studio" aria-label="Studio"><img src="/img/icone-studio.png" alt=""><span class="repli" aria-hidden="true">Studio</span></button>
+<button data-page="assets" title="Assets" aria-label="Assets"><img src="/img/icone-assets.png" alt=""><span class="repli" aria-hidden="true">Assets</span></button>
+<button data-page="design" title="Design" aria-label="Design"><img src="/img/crayon.png" alt=""><span class="repli" aria-hidden="true">Design</span></button>
 </aside>
 <main id="content" class="content"></main>
 <aside id="chat" class="panneau-chat" aria-label="Chat avec Claude">

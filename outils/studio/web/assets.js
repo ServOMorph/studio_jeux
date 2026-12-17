@@ -102,8 +102,10 @@ function pageAssets() {
 function afficherAssets() {
   if (vue.page !== 'assets') return;
   const actif = document.activeElement?.id;
+  const position = panneauCentral()?.id === 'assets-page' ? panneauCentral().scrollTop : 0;
   contenu.innerHTML = pageAssets();
   if (actif) document.getElementById(actif)?.focus();
+  if (position) panneauCentral().scrollTo(0, position);
   if (etatAssets.apercu) dessinerPlanche(false);
 }
 
@@ -239,7 +241,7 @@ async function agirAsset(bouton) {
   if (action === 'page') {
     etatAssets.page = Number(bouton.dataset.pageAsset);
     await lireAssets();
-    window.scrollTo(0, 0);
+    haut();
     return;
   }
   if (action === 'planche') {
@@ -287,7 +289,7 @@ async function agirAsset(bouton) {
     etatAssets.message = erreur.message;
   }
   await lireAssets();
-  if (action === 'import') window.scrollTo(0, 0);
+  if (action === 'import') haut();
 }
 
 contenu.addEventListener('click', e => {

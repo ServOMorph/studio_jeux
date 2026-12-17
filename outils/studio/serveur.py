@@ -26,6 +26,10 @@ def charger_registre(chemin: Path) -> dict[str, dict]:
     return {p["id"]: p for p in projets}
 
 
+def image_presente(nom: str) -> str:
+    return nom if nom and (IMAGES / nom).is_file() else ""
+
+
 def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | None = None,
               donnees: Path = ICI / "donnees", commande_chat: list[str] | None = None,
               racine: Path = ICI.parents[1], port: int = PORT) -> Flask:
@@ -60,7 +64,8 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
 
     def fiche(projet: dict) -> dict:
         return {
-            **{c: projet.get(c, "") for c in ("id", "nom", "dossier", "moteur", "note", "image")},
+            **{c: projet.get(c, "") for c in ("id", "nom", "dossier", "moteur", "note")},
+            "image": image_presente(projet.get("image", "")),
             "peut_lancer": bool(projet.get("lancer")),
             "peut_tester": bool(projet.get("tester")),
             "retours_jeu": bool(projet.get("retours")),

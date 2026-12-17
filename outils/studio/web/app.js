@@ -7,6 +7,7 @@ let projets = [];
 let vue = { page: 'jeux', id: null };
 
 const esc = echapper;
+const PAGES = { jeux: 'Jeux', tests: 'Tests', equipe: 'Équipe', studio: 'Studio', assets: 'Assets', design: 'Design' };
 const STATUTS = { new: 'nouveau', in_analysis: 'en analyse', waiting_validation: 'à valider', resolved: 'résolu', blocked: 'bloqué' };
 const reponses = {};
 
@@ -71,7 +72,11 @@ function carte(p) {
     e.tests_manuels.length ? `Tests manuels : ${e.tests_manuels.length}` : '',
     e.dossier_present ? '' : 'Dossier introuvable'
   ].filter(Boolean).map(esc).join(' &#183; ');
-  return `<article class="card"><h2>${titre(p.nom)}</h2><div class="art" role="img" aria-label="Illustration d'ambiance" data-image="${esc(p.image)}"></div>`
+  return `<article class="card"><h2>${titre(p.nom)}</h2>`
+    + (p.image
+      ? `<div class="art" role="img" aria-label="Capture du jeu" data-image="${esc(p.image)}"></div>`
+      : '<div class="art sans-capture">Pas encore de capture</div>')
+    + ``
     + `<div class="boutons">${boutons(p, 'launch')}</div>${resultat(p.id)}<p>${infos}</p><button class="link" data-detail="${esc(p.id)}">Voir la fiche &#8594;</button></article>`;
 }
 
@@ -130,10 +135,51 @@ function tests() {
   return `<article class="paper"><h1>Tests</h1>${blocs.join('')}</article>`;
 }
 
+// Le panneau central defile a la place de la page : un nouveau rendu du meme ecran garde sa position.
+let ecranAffiche = '';
+
+function panneauCentral() {
+  return contenu.querySelector(':scope > .paper');
+}
+
+function haut() {
+  panneauCentral()?.scrollTo(0, 0);
+  window.scrollTo(0, 0);
+}
+
+function ajuster() {
+  const grand = innerWidth >= 1200 && innerHeight >= 650;
+  const application = document.querySelector('.app');
+  const echelle = Math.max(0.7, Math.min(innerWidth / 1920, innerHeight / 1080));
+  document.documentElement.classList.toggle('ecran', grand);
+  application.style.zoom = grand ? echelle : '';
+  document.documentElement.style.setProperty('--inverse', grand ? 1 / echelle : 1);
+  application.style.height = grand ? `${Math.floor(innerHeight / echelle) - 24}px` : '';
+}
+
+addEventListener('resize', ajuster);
+ajuster();
+
+// Une icone absente laisse le libelle de la page ; la deposer dans le dossier des images suffit.
+document.querySelectorAll('.side img').forEach(image => {
+  const verifier = () => image.parentElement.classList.toggle('sans-icone', !image.naturalWidth);
+  image.addEventListener('load', verifier);
+  image.addEventListener('error', verifier);
+  if (image.complete) verifier();
+});
+
 function afficher() {
+  const ecran = `${vue.page}|${vue.id}|${vue.onglet}`;
+  const position = ecran === ecranAffiche ? panneauCentral()?.scrollTop : 0;
+  ecranAffiche = ecran;
   const actif = contenu.contains(document.activeElement) ? document.activeElement.id : '';
   const page = vue.page === 'fiche' ? 'jeux' : vue.page;
-  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+  document.getElementById('titre-page').textContent = PAGES[page] || 'Jeux';
+  document.querySelectorAll('.side button').forEach(b => {
+    b.classList.toggle('active', b.dataset.page === page);
+    if (b.dataset.page === page) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
   const lu = vue.page === 'design' ? 'design' : vue.page === 'fiche' && vue.onglet === 'documents' ? vue.id : '';
   if (lu && document.getElementById('documents')?.dataset.projet === lu) return;
   if (vue.page === 'fiche') contenu.innerHTML = fiche(projets.find(p => p.id === vue.id));
@@ -145,6 +191,7 @@ function afficher() {
   else contenu.innerHTML = `<div class="cards">${projets.map(carte).join('')}</div>`;
   contenu.querySelectorAll('[data-image]').forEach(n => { n.style.backgroundImage = `url("/img/${encodeURIComponent(n.dataset.image)}")`; });
   if (actif) document.getElementById(actif)?.focus();
+  if (position) panneauCentral()?.scrollTo(0, position);
 }
 
 async function lireJson(url, options) {
@@ -315,7 +362,7 @@ document.addEventListener('click', e => {
   if (vue.page === 'equipe') chargerEquipe();
   if (vue.page === 'studio') chargerStudio();
   if (vue.page === 'assets') chargerAssets();
-  window.scrollTo(0, 0);
+  haut();
 });
 
 async function afficherVersion() {

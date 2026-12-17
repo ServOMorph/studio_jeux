@@ -8,7 +8,7 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parent
 SERVEUR = RACINE / "outils" / "studio" / "serveur.py"
 ADRESSE = "http://127.0.0.1:4100"
-TITRE = "Studio Jeux"
+TITRE = "C-Studio"
 NAVIGATEURS = [
     Path(os.environ.get("ProgramFiles(x86)", "")) / "Microsoft" / "Edge" / "Application" / "msedge.exe",
     Path(os.environ.get("ProgramFiles", "")) / "Microsoft" / "Edge" / "Application" / "msedge.exe",

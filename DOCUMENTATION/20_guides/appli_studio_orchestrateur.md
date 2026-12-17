@@ -1,0 +1,58 @@
+---
+type: guide
+description: Onglet Orchestrateur de C-Studio : vue d'ensemble, détail progressive des agents, tranches et attente, documents sources, monde animé des agents et mise en file d'un travail
+tags: appli-studio, orchestrateur, agents, utilisation
+maj: 2026-12-17
+---
+
+# Onglet Orchestrateur
+
+Décrit `outils/studio/orchestrateur.py`, `outils/studio/monde.py`, `outils/studio/web/orchestrateur.js`, `outils/studio/web/monde.js` et les briefs `CODEUR/brief_tranche12.md`, `brief_tranche15.md`, `brief_tranche16.md`. Aucun résultat de contrôle n'est affirmé ici.
+
+Trois niveaux dans l'onglet : la vue d'ensemble, le détail d'un élément ouvert par un clic, puis un document source. Un second mode, « monde des agents », remplace la vue d'ensemble par un plan animé.
+
+## Vue d'ensemble
+
+Chargée à l'ouverture et relue toutes les 5 secondes tant qu'aucun élément n'est ouvert et que l'onglet est visible.
+
+- **Tâche en cours** : texte et heure de déclaration lus dans `donnees/orchestrateur.json` (commande `python outils/studio/orchestrateur.py tache "<texte>"`), sinon première ligne de la section « En cours » de `roadmap_dynamique.md`. Absente : « non disponible ».
+- **Agents** : une ligne par agent (Orchestrateur, DESIGN, CODEUR, TESTEUR, DOCUMENTATION, zones de `.claude/zones.md`, agents supplémentaires de l'activité déclarée) avec son état et sa tâche. L'état vient de l'activité déclarée (`donnees/activite.json`), « non déclaré » s'il manque. Pour l'Orchestrateur sans déclaration, la tâche en cours est reprise.
+- **Ce qui vous attend** : nombre de décisions, d'essais et de demandes lus dans la section « En attente de moi » de `roadmap_dynamique.md`. Absente : « non disponible ».
+- **Tranches** : numéro, titre (première ligne du brief `CODEUR/brief_trancheN.md`) et statut, la plus récente en haut. Statuts : à faire, en cours, livrée, intégrée, contrôlée. Le statut est déduit du brief, d'un commit dont le message cite « tranche N », d'un bilan dans `TESTEUR/`, ou surchargé par `orchestrateur.py tranche <N> <statut>`.
+
+## Détail d'un élément
+
+Un clic sur une ligne de la vue d'ensemble ouvre son détail ; rien n'est demandé au serveur avant ce clic. Le bouton « Vue d'ensemble » du fil d'Ariane ramène à l'accueil de l'onglet.
+
+- **Tranche** : titre, statut, résumé des premières lignes du brief, dernier commit (date et message), résultat du contrôle en une ligne tiré du bilan du TESTEUR (« voir le bilan » ou « pas de bilan »), boutons « Voir le document : Brief » et, si un bilan existe, « Bilan du TESTEUR ».
+- **Ce qui vous attend** : listes des décisions, des essais et validations, des demandes d'autres sessions, titres des sections de `tests_manuels.md`, et boutons « Voir le document : Roadmap » et « Tests manuels ».
+- **Agent** : nom, état (avec l'état déclaré s'il diffère), tâche, dernières lignes du journal de session (30 au plus). Pour l'Orchestrateur, sections de la roadmap « En cours », « À faire » et « Boîte d'entrée ». Bouton « Voir le document : Journal » et, pour l'Orchestrateur, « Roadmap ».
+
+Un fichier absent ou illisible n'empêche pas l'onglet de fonctionner : la partie concernée affiche « non disponible ».
+
+## Document source
+
+« Voir le document » affiche le Markdown dans l'onglet, sous le fil d'Ariane, par le lecteur de documents. Seules ces clés sont servies par le serveur : `roadmap`, `journal`, `tests-manuels`, `brief-<N>`, `bilan-<N>`. Le fil d'Ariane permet de revenir au détail ou à la vue d'ensemble.
+
+## Chat de l'onglet
+
+L'écran transmis au chat est `orchestrateur`, ou `orchestrateur/tranche-<N>` quand une tranche est ouverte. Le bloc de contexte du chat décrit alors l'élément affiché (titre, résumé, commit, contrôle, fichiers sources pour une tranche ; tâche en cours, agents et dernières tranches pour la vue d'ensemble).
+
+## Monde des agents
+
+Bouton « Voir le monde des agents » sous le titre de la vue d'ensemble ; « Tranches et attente » revient à la vue classique.
+
+- **Plan** : toile canvas avec un lieu par agent. La racine est « Studio Jeux », puis le PILOTE et Claude rapide, les zones, et les sous-agents déclarés. Trait plein : lien parent-enfant. Pointillé : tâche confiée par le PILOTE (agents de la feuille de route). Les agents sont animés selon leur état réel : travaille (vert, occupe le poste), attend (orange), inconnu (gris, point d'interrogation). Aucun état n'est inventé : sans déclaration, l'agent est « inconnu ». Le nom et l'état sont lisibles à taille fixe ; la tâche apparaît au zoom 0,8 et plus.
+- **Déplacement** : glisser la souris, flèches ou ZQSD ; molette pour zoomer ; boutons « - », « + » et « Recentrer ». À la manette : stick droit pour déplacer, gâchettes gauche et droite pour le zoom. Le plan se recadre à l'arrivée d'agents ou au redimensionnement.
+- **Répertoire** : liste des agents ; un clic ouvre sa fiche et centre la vue dessus si l'agent est hors champ. Les panneaux Plan, Répertoire et Fiche se replient par leur titre.
+- **Fiche** : nom, rôle, état (et état déclaré), agent parent, tâche, heure de la dernière déclaration, journal d'activité paginé par quatre lignes (« Plus récent » / « Plus ancien »), puis le formulaire « Lui confier un travail (mis en file) ».
+- **Confier un travail** : texte d'une ligne, 300 caractères au plus, bouton « Mettre en file » (ou Entrée). Le serveur ajoute la ligne suivante à la fin de la section « Boîte d'entrée » de `roadmap_dynamique.md` : `- AAAA-MM-JJ · moi (monde, agent <nom>) · <texte> · à trier`. Fichier relu avant écriture, écriture atomique, le reste du fichier n'est pas modifié. Section introuvable ou fichier occupé : rien n'est écrit et un message le dit.
+- Le monde et la liste sont relus toutes les 5 secondes quand la page est visible.
+
+### Source du répertoire
+
+Lu côté serveur : `.claude/zones.md`, les `agent_role.md` des zones, l'activité déclarée (`donnees/activite.json`), `donnees/orchestrateur.json`, l'état observé du chat (Claude rapide : réponse en cours ou non, modèle de `chat_config.json`, présence d'une session à l'écoute), et les sous-agents déclarés dans l'activité sous la forme `parent/nom`. Le journal de chaque agent vient des `journal_session.md` connus et des lignes qui citent son nom (20 lignes au plus).
+
+## Sources
+
+`outils/studio/orchestrateur.py`, `outils/studio/monde.py`, `outils/studio/equipe.py`, `outils/studio/serveur.py`, `outils/studio/web/orchestrateur.js`, `outils/studio/web/monde.js`, `outils/studio/web/monde.css`, `outils/studio/web/app.js`, `CODEUR/brief_tranche12.md`, `CODEUR/brief_tranche15.md`, `CODEUR/brief_tranche16.md`.

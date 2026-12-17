@@ -8,3 +8,8 @@
 
 Tests : `python -m pytest CODEUR/atelier_correctifs/studio/tests -q` (test_version peut échouer hors git), `node --check` sur chaque js touché.
 Rapport : fichiers modifiés, résultat exact des tests, ce qui n'est pas constaté.
+
+Ajouts du 2026-12-17 19:55 (constats du pilote, TESTEUR/bilan_e7_lancer.md) :
+4. Premier appel de `/api/projets` mesuré à 44 s après le démarrage du serveur. Trouver la cause (lecture de l'état git ou des fichiers de chaque projet) et la réduire : calcul en tâche de fond au démarrage, cache en mémoire, réponse immédiate avec l'état connu. Ne rien écrire dans les projets.
+5. Hors périmètre de cette tranche, à ne pas traiter : placement des fenêtres des jeux à l'écran.
+L'atelier a été recopié depuis `outils/studio/` au commit e2d75ac : base de la fusion = e2d75ac.

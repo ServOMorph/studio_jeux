@@ -14,18 +14,28 @@ SCROLL_JS = """() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth
 TEXTE_JS = """() => (document.getElementById('content')?.innerText || '').trim().length"""
 IMAGES_JS = """() => [...document.images].filter(i => i.getAttribute('src') && i.complete && i.naturalWidth === 0).map(i => ({ src: i.getAttribute('src'), repli: !!i.closest('.sans-icone'), alt: i.alt }))"""
 DEBORD_JS = r"""() => {
-  const vis = e => { const s = getComputedStyle(e); if (s.visibility === 'hidden' || s.display === 'none' || s.opacity === '0') return false; const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1; };
+  const vis = e => { if (e.checkVisibility && !e.checkVisibility()) return false; const s = getComputedStyle(e); if (s.visibility === 'hidden' || s.display === 'none' || s.opacity === '0') return false; const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1; };
   const nom = e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/)[0] : '');
-  const defile = e => { for (let n = e.parentElement; n && n !== document.body; n = n.parentElement) { const s = getComputedStyle(n); if (/(auto|scroll)/.test(s.overflowY) || /(auto|scroll)/.test(s.overflowX)) return true; } return false; };
-  const app = document.querySelector('.app')?.getBoundingClientRect();
-  if (!app) return [];
+  const racine = document.querySelector('.app');
+  if (!racine) return [];
+  const app = racine.getBoundingClientRect();
+  const rogne = e => {
+    const r = e.getBoundingClientRect();
+    const c = { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+    for (let n = e.parentElement; n && n !== racine && n !== document.body; n = n.parentElement) {
+      const s = getComputedStyle(n);
+      const b = n.getBoundingClientRect();
+      if (s.overflowX !== 'visible') { c.left = Math.max(c.left, b.left); c.right = Math.min(c.right, b.right); }
+      if (s.overflowY !== 'visible') { c.top = Math.max(c.top, b.top); c.bottom = Math.min(c.bottom, b.bottom); }
+    }
+    return c;
+  };
   const liste = [];
   for (const e of document.querySelectorAll('.app *')) {
     if (!vis(e) || e.closest('.pager')) continue;
-    const r = e.getBoundingClientRect();
-    const horizontal = r.right > app.right + 2 || r.left < app.left - 2;
-    const vertical = !defile(e) && (r.bottom > app.bottom + 2 || r.top < app.top - 2);
-    if (horizontal || vertical) liste.push(nom(e));
+    const c = rogne(e);
+    if (c.right - c.left <= 1 || c.bottom - c.top <= 1) continue;
+    if (c.right > app.right + 2 || c.left < app.left - 2 || c.bottom > app.bottom + 2 || c.top < app.top - 2) liste.push(nom(e));
     if (liste.length >= 8) break;
   }
   return liste;
@@ -39,6 +49,10 @@ VISIBLE_CADRE_JS = r"""(i) => {
   const texte = (cadre.innerText || '').trim().length;
   return enfants || texte;
 }"""
+
+
+def lecture_interrompue(type_ressource, echec):
+    return type_ressource == "media" and "ERR_ABORTED" in str(echec or "")
 
 
 def ajouter(accrocs, classe, portee, texte):
@@ -82,7 +96,7 @@ def analyser_passe(p, url, largeur, hauteur, suffixe, dossier, accrocs):
     page.on("console", lambda m: erreurs_console.append(m.text) if m.type == "error" else None)
     page.on("pageerror", lambda e: page_erreurs.append(str(e)))
     page.on("response", lambda r: requetes.append((r.status, r.url)) if r.status >= 400 else None)
-    page.on("requestfailed", lambda r: requetes.append(("échec", r.url)))
+    page.on("requestfailed", lambda r: None if lecture_interrompue(r.resource_type, r.failure) else requetes.append(("échec", r.url)))
 
     resultat = {"viewport": f"{largeur}x{hauteur}", "suffixe": suffixe, "onglets": []}
     try:

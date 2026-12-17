@@ -4,7 +4,7 @@ from pathlib import Path
 
 from flask import Blueprint, Flask, abort, jsonify, request, send_file
 
-from assets import Assets, Refus
+from assets import CATEGORIES, TYPES_MIME, Assets, Refus
 
 VISIONNEUSE = Path(__file__).resolve().parent / "visionneuse"
 GODOT = "D:/Godot/godot.exe"
@@ -83,7 +83,31 @@ def brancher_assets(app: Flask, projets: dict, donnees: Path, jeux: Path, vision
     @routes.get("/api/assets/<identifiant>")
     def liste(identifiant):
         projet_connu(identifiant)
-        return jsonify(assets.lister(identifiant, actualiser=request.args.get("actualiser") == "1"))
+        categorie = request.args.get("categorie", "3d")
+        if categorie not in CATEGORIES.values():
+            abort(400)
+        return executer(lambda: assets.lister(
+            identifiant, categorie, request.args.get("filtre", ""), request.args.get("page", 1, type=int),
+            actualiser=request.args.get("actualiser") == "1", tout=request.args.get("tout") == "1"))
+
+    @routes.get("/api/assets/<identifiant>/fichier/<ident>")
+    def media(identifiant, ident):
+        projet_connu(identifiant)
+        try:
+            asset, fichier = assets.media(identifiant, ident)
+        except Refus:
+            abort(404)
+        reponse = send_file(fichier.resolve(), mimetype=TYPES_MIME[asset["extension"]], conditional=True, max_age=0)
+        reponse.headers["X-Content-Type-Options"] = "nosniff"
+        reponse.headers["Content-Security-Policy"] = "sandbox; default-src 'none'; style-src 'unsafe-inline'"
+        return reponse
+
+    @routes.post("/api/assets/<identifiant>/planche")
+    def planche(identifiant):
+        projet_connu(identifiant)
+        ident = saisie("id")
+        corps = request.get_json()
+        return executer(lambda: assets.regler_planche(identifiant, ident, corps.get("planche")))
 
     @routes.post("/api/assets/<identifiant>/voir")
     def voir(identifiant):

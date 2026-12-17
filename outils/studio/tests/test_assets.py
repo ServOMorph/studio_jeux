@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from flask import Flask
 
-from assets import contenu, inventorier
+from assets import classer, contenu, inventorier
 from routes_assets import VISIONNEUSE, Visionneuse, brancher_assets
 
 CONSOLE = Path("D:/Godot/godot_console.exe")
@@ -80,10 +80,10 @@ def client(faux, tmp_path):
 def test_inventaire_et_licences(faux):
     assets = {a["nom"]: a for a in inventorier(faux)}
     assert set(assets) == {"coupe.glb", "caisse.obj", "lame.gltf", "nu.fbx"}
-    assert assets["coupe.glb"]["licence"] == {"statut": "connue", "fichier": "assets/LICENCES.md"}
-    assert assets["lame.gltf"]["licence"]["statut"] == "connue"
+    assert assets["coupe.glb"]["licence"] == {"statut": "libre", "fichier": "assets/LICENCES.md", "extrait": "Le dossier voitures : CC0."}
+    assert assets["lame.gltf"]["licence"]["statut"] == "libre"
     assert assets["caisse.obj"]["licence"]["statut"] == "a_verifier" and not assets["caisse.obj"]["apercu"]
-    assert assets["nu.fbx"]["licence"] == {"statut": "inconnue", "fichier": ""}
+    assert assets["nu.fbx"]["licence"] == {"statut": "inconnue", "fichier": "", "extrait": ""}
 
 
 def test_dossiers_limites_par_le_registre(faux):
@@ -117,7 +117,8 @@ def test_vignette(client):
     reponse = web.get("/api/assets/source/vignette", query_string={"chemin": chemin})
     assert reponse.data.startswith(b"\x89PNG")
     reponse.close()
-    assert [a["vignette"] for a in web.get("/api/assets/source").get_json() if a["chemin"] == chemin] == [True]
+    elements = web.get("/api/assets/source").get_json()["elements"]
+    assert [a["vignette"] for a in elements if a["chemin"] == chemin] == [True]
 
 
 def test_reglages_dans_le_studio(client):
@@ -164,6 +165,119 @@ def test_fichier_sans_geometrie(tmp_path, client):
     ecrire(racine / "source" / "libre" / "pas.gltf", json.dumps({"animations": [{}]}))
     assert web.post("/api/assets/source/vignette", json={"chemin": "libre/pas.gltf"}).status_code == 409
     assert appels == []
+
+
+def medias(tmp):
+    source = tmp / "source"
+    ecrire(source / "art" / "LICENSE.txt", "CC0")
+    ecrire(source / "art" / "heros.png", "png")
+    ecrire(source / "art" / "logo.svg", "<svg xmlns='http://www.w3.org/2000/svg'/>")
+    ecrire(source / "art" / "heros.png.import")
+    ecrire(source / "vignettes" / "cache.png")
+    ecrire(source / "bruit" / "pas.ogg", "ogg")
+
+
+def lire(web, **parametres):
+    return web.get("/api/assets/source", query_string=parametres).get_json()
+
+
+def test_inventaire_2d_et_sons(client):
+    web, _, tmp = client
+    medias(tmp)
+    images = lire(web, categorie="2d")
+    assert [a["nom"] for a in images["elements"]] == ["heros.png", "logo.svg"]
+    assert images["comptes"] == {"3d": 4, "2d": 2, "son": 1}
+    assert images["elements"][0]["licence"]["statut"] == "libre"
+    son = lire(web, categorie="son")["elements"][0]
+    assert son["nom"] == "pas.ogg" and son["licence"]["statut"] == "inconnue"
+    assert [a["nom"] for a in lire(web, categorie="2d", filtre="LOGO")["elements"]] == ["logo.svg"]
+    assert web.get("/api/assets/source", query_string={"categorie": "x"}).status_code == 400
+
+
+def test_pagination_et_actualisation(client):
+    web, _, tmp = client
+    for i in range(30):
+        ecrire(tmp / "source" / "lot" / f"{i:02}.png")
+    page = lire(web, categorie="2d", page=2)
+    assert (page["total"], page["page"], page["pages"], len(page["elements"])) == (30, 2, 2, 6)
+    assert lire(web, categorie="2d", page=99)["page"] == 2
+    ecrire(tmp / "source" / "lot" / "30.png")
+    assert lire(web, categorie="2d")["total"] == 30
+    assert lire(web, categorie="2d", actualiser=1)["total"] == 31
+
+
+def test_apercu_limite_a_l_inventaire(client):
+    web, _, tmp = client
+    medias(tmp)
+    svg = lire(web, categorie="2d", filtre="logo")["elements"][0]
+    reponse = web.get(f"/api/assets/source/fichier/{svg['id']}")
+    assert reponse.status_code == 200 and reponse.mimetype == "image/svg+xml"
+    assert reponse.headers["Content-Security-Policy"].startswith("sandbox")
+    reponse.close()
+    modele = lire(web)["elements"][0]["id"]
+    for ident in ("inconnu", "..%2F..%2Fsecret.png", "art%2Fheros.png", modele):
+        assert web.get(f"/api/assets/source/fichier/{ident}").status_code == 404
+    assert web.get(f"/api/assets/inconnu/fichier/{svg['id']}").status_code == 404
+    assert web.post("/api/assets/source/voir", json={"chemin": "art/heros.png"}).status_code == 409
+
+
+def test_reglages_de_planche(client):
+    web, _, tmp = client
+    medias(tmp)
+    image = lire(web, categorie="2d", filtre="heros")["elements"][0]
+    son = lire(web, categorie="son")["elements"][0]
+    planche = {"colonnes": 4, "lignes": 2, "ips": 8}
+    envoyer = lambda ident, valeur: web.post("/api/assets/source/planche", json={"id": ident, "planche": valeur})
+    assert envoyer(image["id"], planche).status_code == 200
+    planche = {**planche, "images": 8}
+    assert lire(web, categorie="2d", filtre="heros")["elements"][0]["reglage"] == planche
+    assert json.loads((tmp / "donnees" / "assets" / "source.json").read_text(encoding="utf-8")) == {"art/heros.png": planche}
+    assert envoyer(image["id"], {**planche, "images": 6}).get_json()["images"] == 6
+    for ident, valeur in ((image["id"], {**planche, "ips": 0}), (image["id"], {**planche, "colonnes": 1.5}),
+                          (image["id"], "x"), (image["id"], {**planche, "images": 9}),
+                          (image["id"], {**planche, "images": 0}), (son["id"], planche), ("inconnu", planche)):
+        assert envoyer(ident, valeur).status_code == 409
+
+
+def test_dossiers_masques_par_defaut(client):
+    web, _, tmp = client
+    medias(tmp)
+    for dossier in ("addons/gut", "_docs", "Tests", "_codex_a", "captures", ".claude"):
+        ecrire(tmp / "source" / dossier / "hors.png")
+    defaut = lire(web, categorie="2d")
+    assert (defaut["total"], defaut["masques"], defaut["comptes"]["2d"]) == (2, 6, 2)
+    complet = lire(web, categorie="2d", tout=1)
+    assert (complet["total"], complet["masques"]) == (8, 0)
+
+
+def test_champ_assets_prioritaire_sur_le_masquage(faux):
+    ecrire(Path(faux["dossier"]) / "docs" / "modele.glb")
+    assert [a["masque"] for a in inventorier({**faux, "assets": ["docs"]})] == [False]
+    assert [a["masque"] for a in inventorier(faux) if a["nom"] == "modele.glb"] == [True]
+
+
+@pytest.mark.parametrize("texte, statut", [
+    ("CC0 1.0", "libre"), ("Licence MIT", "libre"), ("SIL Open Font License 1.1", "libre"), ("CC BY 4.0", "libre"),
+    ("CC BY-NC-SA 4.0", "restreint"), ("MIT pour le code, CC-BY-NC pour les images", "restreint"),
+    ("CC0 (déclarée), sans fichier de licence local", "restreint"), ("Usage non commercial", "restreint"),
+    ("CC BY-SA 4.0", "a_verifier"), ("Mixamo, pas CC0", "a_verifier"), ("CC0 à vérifier", "a_verifier"),
+    ("Merci à l'auteur", "a_verifier"),
+])
+def test_classement_des_licences(texte, statut):
+    assert classer([texte])[0] == statut
+
+
+def test_passage_qui_cite_le_fichier(tmp_path):
+    ecrire(tmp_path / "LICENCES.md", "\n".join((
+        "| `art/a/bras.glb` | CC BY-NC-SA 4.0 |", "| `art/b/bras.fbx` | CC0 |",
+        "| `art/labo/*.glb` | sans fichier de licence |", "| `art/zombie_mixamo/corps.fbx` | Mixamo |")))
+    for chemin in ("art/a/bras.glb", "art/b/bras.fbx", "art/labo/table.glb", "art/zombie/autre.glb"):
+        ecrire(tmp_path / chemin)
+    lus = {a["chemin"]: a["licence"] for a in inventorier({"dossier": str(tmp_path)})}
+    assert lus["art/a/bras.glb"]["statut"] == "restreint" and "NC" in lus["art/a/bras.glb"]["extrait"]
+    assert lus["art/b/bras.fbx"]["statut"] == "libre"
+    assert lus["art/labo/table.glb"]["statut"] == "restreint"
+    assert lus["art/zombie/autre.glb"]["statut"] == "a_verifier" and lus["art/zombie/autre.glb"]["extrait"] == ""
 
 
 @pytest.mark.skipif(not CONSOLE.exists(), reason="Godot absent")

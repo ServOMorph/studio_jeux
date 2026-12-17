@@ -17,6 +17,10 @@ var cible := Vector3.ZERO
 var infos := Label.new()
 var liste_animations := OptionButton.new()
 var champ_echelle := SpinBox.new()
+var panneau: PanelContainer
+var environnement := Environment.new()
+var repos := {}
+var decalage := 0.0
 
 
 func _ready() -> void:
@@ -46,6 +50,7 @@ func _ready() -> void:
 	add_child(pivot)
 	pivot.add_child(modele)
 	_analyser(modele)
+	_memoriser(modele)
 	if triangles == 0 and options.has("capture") and not options.has("avec-interface"):
 		get_tree().quit(4)
 		return
@@ -60,9 +65,9 @@ func _ready() -> void:
 
 	_decor()
 	_appliquer()
-	_cadrer()
 	if not options.has("capture") or options.has("avec-interface"):
 		_interface()
+	_cadrer()
 	if options.has("capture"):
 		_capturer()
 
@@ -72,9 +77,30 @@ func _charger(chemin: String) -> Node:
 		return null
 	var document: GLTFDocument = FBXDocument.new() if chemin.get_extension().to_lower() == "fbx" else GLTFDocument.new()
 	var etat: GLTFState = FBXState.new() if chemin.get_extension().to_lower() == "fbx" else GLTFState.new()
-	if document.append_from_file(chemin, etat) != OK:
+	var erreur := _lire_gltf(document, etat, chemin) if chemin.get_extension().to_lower() == "gltf" else document.append_from_file(chemin, etat)
+	if erreur != OK:
 		return null
 	return document.generate_scene(etat)
+
+
+# Les fichiers lies sont embarques en memoire : lus depuis leur dossier, Godot chercherait le cache
+# d'import du projet d'origine (fichiers .import voisins) et signalerait des textures introuvables.
+func _lire_gltf(document: GLTFDocument, etat: GLTFState, chemin: String) -> Error:
+	var contenu = JSON.parse_string(FileAccess.get_file_as_string(chemin))
+	if not contenu is Dictionary:
+		return ERR_PARSE_ERROR
+	var types := {"png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "webp": "image/webp"}
+	for cle in ["buffers", "images"]:
+		for element in contenu.get(cle, []):
+			var uri := str(element.get("uri", ""))
+			if uri.is_empty() or uri.begins_with("data:"):
+				continue
+			var octets := FileAccess.get_file_as_bytes(chemin.get_base_dir().path_join(uri.uri_decode()))
+			if octets.is_empty():
+				continue
+			var nature: String = types.get(uri.get_extension().to_lower(), "application/octet-stream")
+			element["uri"] = "data:%s;base64,%s" % [nature, Marshalls.raw_to_base64(octets)]
+	return document.append_from_buffer(JSON.stringify(contenu).to_utf8_buffer(), "", etat)
 
 
 func _analyser(modele: Node) -> void:
@@ -160,7 +186,6 @@ func _animations() -> Array:
 
 
 func _decor() -> void:
-	var environnement := Environment.new()
 	environnement.background_mode = Environment.BG_COLOR
 	environnement.background_color = Color("#22344f")
 	environnement.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -205,19 +230,25 @@ func _cadrer() -> void:
 	var haut := vers_camera.cross(droite)
 	var taille_vue := get_viewport().get_visible_rect().size
 	var pente_y := tan(deg_to_rad(camera.fov) / 2.0) * REMPLISSAGE
-	var pente_x := pente_y * taille_vue.x / taille_vue.y
+	var demi_x := tan(deg_to_rad(camera.fov) / 2.0) * taille_vue.x / taille_vue.y
+	var occupe := 0.0
+	if panneau != null:
+		occupe = clampf((panneau.position.x + panneau.get_combined_minimum_size().x + 12.0) / taille_vue.x, 0.0, 0.6)
+	var milieu := demi_x * occupe
+	var pente_x := demi_x * (1.0 - occupe) * REMPLISSAGE
 	var bords := [-INF, -INF, -INF, -INF]
 	for point in points:
 		var relatif := repere * point - centre
 		var x := relatif.dot(droite)
 		var y := relatif.dot(haut)
 		var profondeur := -relatif.dot(vers_camera)
-		bords[0] = maxf(bords[0], x - pente_x * profondeur)
-		bords[1] = maxf(bords[1], -x - pente_x * profondeur)
+		bords[0] = maxf(bords[0], x - (milieu + pente_x) * profondeur)
+		bords[1] = maxf(bords[1], -x + (milieu - pente_x) * profondeur)
 		bords[2] = maxf(bords[2], y - pente_y * profondeur)
 		bords[3] = maxf(bords[3], -y - pente_y * profondeur)
 	distance = maxf(maxf((bords[0] + bords[1]) / (2.0 * pente_x), (bords[2] + bords[3]) / (2.0 * pente_y)), 0.001)
 	cible = centre + droite * (bords[0] - bords[1]) / 2.0 + haut * (bords[2] - bords[3]) / 2.0
+	decalage = milieu
 	camera.near = distance / 200.0
 	camera.far = distance * 50.0
 	_placer_camera()
@@ -230,6 +261,7 @@ func _direction() -> Vector3:
 func _placer_camera() -> void:
 	camera.position = cible + _direction() * distance
 	camera.look_at(cible)
+	camera.h_offset = -decalage * distance
 
 
 func _bouton(boite_boutons: Container, texte: String, action: Callable) -> void:
@@ -245,10 +277,58 @@ func _ligne(parent: Container) -> HBoxContainer:
 	return ligne
 
 
+func _memoriser(noeud: Node) -> void:
+	if noeud is Skeleton3D:
+		var poses := []
+		for i in noeud.get_bone_count():
+			poses.append([noeud.get_bone_pose_position(i), noeud.get_bone_pose_rotation(i), noeud.get_bone_pose_scale(i)])
+		repos[noeud] = [noeud.transform, poses]
+	elif noeud is MeshInstance3D:
+		var formes := []
+		for i in noeud.get_blend_shape_count():
+			formes.append(noeud.get_blend_shape_value(i))
+		repos[noeud] = [noeud.transform, formes]
+	elif noeud is Node3D:
+		repos[noeud] = [noeud.transform, []]
+	for enfant in noeud.get_children():
+		_memoriser(enfant)
+
+
+func _reposer() -> void:
+	for noeud in repos:
+		noeud.transform = repos[noeud][0]
+		var valeurs: Array = repos[noeud][1]
+		for i in valeurs.size():
+			if noeud is Skeleton3D:
+				noeud.set_bone_pose_position(i, valeurs[i][0])
+				noeud.set_bone_pose_rotation(i, valeurs[i][1])
+				noeud.set_bone_pose_scale(i, valeurs[i][2])
+			else:
+				noeud.set_blend_shape_value(i, valeurs[i])
+
+
+func _arreter() -> void:
+	if lecteur != null:
+		lecteur.stop()
+	_reposer()
+
+
+func _afficher(choix: int) -> void:
+	get_viewport().debug_draw = [Viewport.DEBUG_DRAW_DISABLED, Viewport.DEBUG_DRAW_WIREFRAME,
+		Viewport.DEBUG_DRAW_UNSHADED, Viewport.DEBUG_DRAW_LIGHTING][choix]
+	var clair: StandardMaterial3D = null
+	if choix == 1:
+		clair = StandardMaterial3D.new()
+		clair.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		clair.albedo_color = Color("#f4e3b5")
+	for maillage in pivot.find_children("*", "MeshInstance3D", true, false):
+		maillage.material_override = clair
+
+
 func _interface() -> void:
 	var calque := CanvasLayer.new()
 	add_child(calque)
-	var panneau := PanelContainer.new()
+	panneau = PanelContainer.new()
 	panneau.position = Vector2(12, 12)
 	calque.add_child(panneau)
 	var colonne := VBoxContainer.new()
@@ -261,9 +341,10 @@ func _interface() -> void:
 	liste_animations.disabled = liste_animations.item_count == 0
 	animations.add_child(liste_animations)
 	_bouton(animations, "Lire", _lire)
-	_bouton(animations, "Arrêter", func() -> void:
-		if lecteur != null:
-			lecteur.stop())
+	_bouton(animations, "Arrêter", _arreter)
+	for bouton in animations.get_children():
+		if bouton is Button:
+			bouton.disabled = liste_animations.item_count == 0
 
 	var reglage := _ligne(colonne)
 	var etiquette := Label.new()
@@ -289,9 +370,7 @@ func _interface() -> void:
 	var affichage := OptionButton.new()
 	for nom in ["Matériaux d'origine", "Fil de fer", "Sans éclairage", "Éclairage seul"]:
 		affichage.add_item(nom)
-	affichage.item_selected.connect(func(choix: int) -> void:
-		get_viewport().debug_draw = [Viewport.DEBUG_DRAW_DISABLED, Viewport.DEBUG_DRAW_WIREFRAME,
-			Viewport.DEBUG_DRAW_UNSHADED, Viewport.DEBUG_DRAW_LIGHTING][choix])
+	affichage.item_selected.connect(_afficher)
 	colonne.add_child(affichage)
 	if options.has("reglages"):
 		_bouton(colonne, "Enregistrer échelle et rotation dans le studio", _enregistrer)
@@ -305,6 +384,7 @@ func _lire() -> void:
 	if lecteur == null or liste_animations.selected < 0:
 		return
 	var nom := liste_animations.get_item_text(liste_animations.selected)
+	_arreter()
 	lecteur.get_animation(nom).loop_mode = Animation.LOOP_LINEAR
 	lecteur.play(nom)
 

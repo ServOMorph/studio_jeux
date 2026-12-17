@@ -1,79 +1,269 @@
-const etatAssets = { projets: [], destinations: [], projet: '', filtre: '', liste: null, message: '', import: null };
-const LICENCES = { connue: 'licence trouvée', a_verifier: 'licence à vérifier', inconnue: 'licence inconnue' };
-const AFFICHES_MAX = 100;
+const etatAssets = {
+  projets: [], destinations: [], projet: '', categorie: '3d', filtre: '', tout: false, page: 1,
+  donnees: null, message: '', import: null, apercu: null, demande: 0
+};
+const LICENCES = { libre: 'licence libre confirmée', restreint: 'usage restreint', a_verifier: 'licence à vérifier', inconnue: 'licence inconnue' };
+const ONGLETS = { '3d': '3D', '2d': '2D', son: 'Sons' };
+
+function urlMedia(a) {
+  return `/api/assets/${encodeURIComponent(etatAssets.projet)}/fichier/${a.id}`;
+}
+
+function carte3d(a) {
+  const id = echapper(a.chemin);
+  const image = a.vignette && !a.contenu
+    ? `<img loading="lazy" alt="" src="/api/assets/${encodeURIComponent(etatAssets.projet)}/vignette?chemin=${encodeURIComponent(a.chemin)}">`
+    : `<span class="sans-image">${a.contenu || 'pas de vignette'}</span>`;
+  const reglage = a.reglage || { echelle: 1, rotation: [0, 0, 0] };
+  const rotations = ['X', 'Y', 'Z'].map((axe, i) => `<label>${axe} <select data-rotation="${i}">${[0, 90, 180, 270].map(r => `<option ${reglage.rotation[i] === r ? 'selected' : ''}>${r}</option>`).join('')}</select></label>`).join('');
+  const actions = a.apercu
+    ? `<button class="action" data-asset="voir" data-chemin="${id}">Voir en 3D</button>${a.contenu ? '' : `<button class="action" data-asset="vignette" data-chemin="${id}">Vignette</button>`}`
+    : '<span>Aperçu non pris en charge</span>';
+  return {
+    image: `<div class="vignette">${image}</div>`,
+    corps: `<div class="reglage"><label>Échelle <input type="number" min="0.001" max="1000" step="any" value="${reglage.echelle}" data-echelle></label>${rotations}<button class="link" data-asset="reglage" data-chemin="${id}">Enregistrer le réglage</button></div>`
+      + `<p>${actions}${a.licence.statut === 'libre' && etatAssets.destinations.length ? `<button class="link" data-asset="import" data-chemin="${id}">Préparer l'import</button>` : ''}</p>`
+  };
+}
+
+function carte2d(a) {
+  return {
+    image: `<div class="vignette damier"><img loading="lazy" alt="" data-mesure="${a.extension}" src="${urlMedia(a)}"></div>`,
+    corps: `<p data-infos></p><p><button class="action" data-asset="apercu" data-id="${a.id}">Agrandir / animer</button></p>`
+  };
+}
+
+function carteSon(a) {
+  return { image: '', corps: `<audio controls preload="metadata" src="${urlMedia(a)}"></audio><p data-infos></p>` };
+}
+
+function carteAsset(a) {
+  const { image, corps } = { '3d': carte3d, '2d': carte2d, son: carteSon }[a.categorie](a);
+  return `<article class="box asset">${image}<div class="details"><strong>${echapper(a.nom)}</strong>`
+    + `<p class="muted">${echapper(a.dossier)} &#183; ${poids(a.taille)} &#183; ${new Date(a.date * 1000).toLocaleDateString('fr-FR')}</p>`
+    + `<p><span class="pastille licence-${a.licence.statut}">${LICENCES[a.licence.statut]}</span> <span class="muted">${echapper(a.licence.fichier)}</span></p>`
+    + (a.licence.extrait ? `<p class="muted extrait">« ${echapper(a.licence.extrait)} »</p>` : '')
+    + `${corps}</div></article>`;
+}
+
+function poids(octets) {
+  return octets < 1024 * 1024 ? `${Math.ceil(octets / 1024)} Ko` : `${(octets / 1024 / 1024).toFixed(2)} Mo`;
+}
 
 function lignesAssets() {
-  if (etatAssets.liste === null) return '<p>Lecture des fichiers en cours.</p>';
-  const filtre = etatAssets.filtre.toLowerCase();
-  const trouves = etatAssets.liste.filter(a => a.chemin.toLowerCase().includes(filtre));
-  if (!trouves.length) return '<p>Aucun modèle 3D.</p>';
-  const lignes = trouves.slice(0, AFFICHES_MAX).map(a => {
-    const id = echapper(a.chemin);
-    const image = a.vignette && !a.contenu
-      ? `<img loading="lazy" alt="" src="/api/assets/${encodeURIComponent(etatAssets.projet)}/vignette?chemin=${encodeURIComponent(a.chemin)}">`
-      : `<span class="sans-image">${a.contenu || 'pas de vignette'}</span>`;
-    const reglage = a.reglage || { echelle: 1, rotation: [0, 0, 0] };
-    const rotations = ['X', 'Y', 'Z'].map((axe, i) => `<label>${axe} <select data-rotation="${i}">${[0, 90, 180, 270].map(r => `<option ${reglage.rotation[i] === r ? 'selected' : ''}>${r}</option>`).join('')}</select></label>`).join('');
-    const actions = a.apercu
-      ? `<button class="action" data-asset="voir" data-chemin="${id}">Voir en 3D</button>${a.contenu ? '' : `<button class="action" data-asset="vignette" data-chemin="${id}">Vignette</button>`}`
-      : '<span>Aperçu non pris en charge</span>';
-    return `<article class="box asset"><div class="vignette">${image}</div><div class="details"><strong>${echapper(a.nom)}</strong>`
-      + `<p class="muted">${echapper(a.dossier)} &#183; ${(a.taille / 1024 / 1024).toFixed(2)} Mo &#183; ${new Date(a.date * 1000).toLocaleDateString('fr-FR')}</p>`
-      + `<p><span class="pastille licence-${a.licence.statut}">${LICENCES[a.licence.statut]}</span> <span class="muted">${echapper(a.licence.fichier)}</span></p>`
-      + `<div class="reglage"><label>Échelle <input type="number" min="0.001" max="1000" step="any" value="${reglage.echelle}" data-echelle></label>${rotations}<button class="link" data-asset="reglage" data-chemin="${id}">Enregistrer le réglage</button></div>`
-      + `<p>${actions}${a.licence.statut === 'connue' && etatAssets.destinations.length ? `<button class="link" data-asset="import" data-chemin="${id}">Préparer l'import</button>` : ''}</p></div></article>`;
-  }).join('');
-  const reste = trouves.length > AFFICHES_MAX ? `<p class="notice">${AFFICHES_MAX} fichiers affichés sur ${trouves.length} : précisez le filtre.</p>` : '';
-  return `<p>${trouves.length} fichier(s)</p>${reste}${lignes}`;
+  const d = etatAssets.donnees;
+  if (!d) return '<p>Lecture des fichiers en cours.</p>';
+  const masques = d.masques
+    ? `<p class="muted">${d.masques} fichier(s) masqué(s) (documentation, archives, extensions, tests, captures) : cochez « Tout le projet » pour les afficher.</p>`
+    : '';
+  if (!d.total) return `<p>Aucun fichier.</p>${masques}`;
+  const pagination = d.pages > 1
+    ? `<p class="reglage"><button class="action" data-asset="page" data-page-asset="${d.page - 1}" ${d.page > 1 ? '' : 'disabled'}>Précédent</button> page ${d.page} sur ${d.pages} <button class="action" data-asset="page" data-page-asset="${d.page + 1}" ${d.page < d.pages ? '' : 'disabled'}>Suivant</button></p>`
+    : '';
+  return `<p>${d.total} fichier(s)</p>${masques}${pagination}${d.elements.map(carteAsset).join('')}${pagination}`;
+}
+
+function panneauPlanche() {
+  const a = etatAssets.apercu;
+  if (!a) return '';
+  const r = a.reglage || { colonnes: 1, lignes: 1, ips: 8 };
+  const champ = (cle, nom, maximum) => `<label>${nom} <input type="number" min="1" max="${maximum}" value="${r[cle]}" data-planche="${cle}"></label>`;
+  const images = r.images && r.images !== r.colonnes * r.lignes ? r.images : '';
+  return `<section class="box" id="planche"><strong>${echapper(a.nom)}</strong> <button class="link" data-asset="fermer">Fermer</button>`
+    + `<div class="reglage">${champ('colonnes', 'Colonnes', 256)}${champ('lignes', 'Lignes', 256)}<label>Nombre d'images <input type="number" min="1" value="${images}" placeholder="${r.colonnes * r.lignes}" data-planche="images"></label>${champ('ips', 'Images par seconde', 60)}`
+    + `<label>Zoom <select id="planche-zoom">${[1, 2, 4, 8].map(z => `<option value="${z}" ${z === 2 ? 'selected' : ''}>&#215;${z}</option>`).join('')}</select></label>`
+    + '<button class="action" data-asset="jouer">Jouer</button><button class="action" data-asset="arreter">Planche entière</button>'
+    + '<button class="link" data-asset="planche">Enregistrer le réglage</button></div>'
+    + '<p class="muted" id="planche-infos"></p><div class="planche-vue"><canvas class="damier"></canvas></div></section>';
 }
 
 function pageAssets() {
-  const options = etatAssets.projets.map(p => `<option value="${echapper(p.id)}" ${p.id === etatAssets.projet ? 'selected' : ''}>${echapper(p.nom)}</option>`).join('');
-  const destinations = etatAssets.destinations.map(d => `<option>${echapper(d)}</option>`).join('');
-  const preparation = etatAssets.import
-    ? `<section class="notice"><strong>Import préparé, rien n'a été copié.</strong> Destination : ${echapper(etatAssets.import.destination)}<pre>${echapper(etatAssets.import.commande)}</pre>${etatAssets.import.manquants.length ? `<p>Dépendances introuvables : ${echapper(etatAssets.import.manquants.join(', '))}</p>` : ''}</section>`
+  const e = etatAssets;
+  const options = e.projets.map(p => `<option value="${echapper(p.id)}" ${p.id === e.projet ? 'selected' : ''}>${echapper(p.nom)}</option>`).join('');
+  const comptes = e.donnees?.comptes;
+  const onglets = Object.entries(ONGLETS).map(([cle, nom]) => `<button class="action" role="tab" aria-selected="${cle === e.categorie}" data-asset="categorie" data-categorie="${cle}">${nom}${comptes ? ` (${comptes[cle]})` : ''}</button>`).join('');
+  let destinations = '';
+  if (e.categorie === '3d') {
+    destinations = e.destinations.length
+      ? `<label>Importer vers <select id="assets-destination">${e.destinations.map(d => `<option>${echapper(d)}</option>`).join('')}</select></label>`
+      : '<span>Import : aucun jeu du studio ne peut recevoir d\'asset pour l\'instant.</span>';
+  }
+  const preparation = e.import
+    ? `<section class="notice"><strong>Import préparé, rien n'a été copié.</strong> Destination : ${echapper(e.import.destination)}<pre>${echapper(e.import.commande)}</pre>${e.import.manquants.length ? `<p>Dépendances introuvables : ${echapper(e.import.manquants.join(', '))}</p>` : ''}</section>`
     : '';
-  return `<article class="paper"><h1>Assets 3D</h1><div class="reglage"><label>Jeu <select id="assets-projet">${options}</select></label>`
-    + `<label>Filtre <input id="assets-filtre" value="${echapper(etatAssets.filtre)}"></label>`
-    + (etatAssets.destinations.length
-      ? `<label>Importer vers <select id="assets-destination">${destinations}</select></label>`
-      : '<span>Import : aucun jeu du studio ne peut recevoir d\'asset pour l\'instant.</span>')
-    + '<button class="link" data-asset="actualiser">Relire les fichiers</button></div>'
-    + (etatAssets.message ? `<p class="notice" role="status">${echapper(etatAssets.message)}</p>` : '')
-    + preparation + `<div id="assets-liste">${lignesAssets()}</div></article>`;
+  return `<article class="paper" id="assets-page"><h1>Assets</h1><div class="onglets" role="tablist">${onglets}</div>`
+    + `<div class="reglage"><label>Jeu <select id="assets-projet">${options}</select></label>`
+    + `<label>Filtre <input id="assets-filtre" value="${echapper(e.filtre)}"></label><label><input type="checkbox" id="assets-tout" ${e.tout ? 'checked' : ''}> Tout le projet</label>${destinations}`
+    + '<button class="link" data-asset="actualiser">Actualiser</button></div>'
+    + (e.message ? `<p class="notice" role="status">${echapper(e.message)}</p>` : '')
+    + preparation + panneauPlanche() + `<div id="assets-liste">${lignesAssets()}</div></article>`;
 }
 
-async function lireAssets(actualiser) {
-  const projet = etatAssets.projet;
+function afficherAssets() {
+  if (vue.page !== 'assets') return;
+  const actif = document.activeElement?.id;
+  contenu.innerHTML = pageAssets();
+  if (actif) document.getElementById(actif)?.focus();
+  if (etatAssets.apercu) dessinerPlanche(false);
+}
+
+async function lireAssets(actualiser = false, listeSeule = false) {
+  const demande = ++etatAssets.demande;
+  const parametres = new URLSearchParams({ categorie: etatAssets.categorie, filtre: etatAssets.filtre, page: etatAssets.page });
+  if (actualiser) parametres.set('actualiser', '1');
+  if (etatAssets.tout) parametres.set('tout', '1');
   try {
-    const liste = await lireJson(`/api/assets/${encodeURIComponent(projet)}${actualiser ? '?actualiser=1' : ''}`);
-    if (projet !== etatAssets.projet) return;
-    etatAssets.liste = liste;
+    const donnees = await lireJson(`/api/assets/${encodeURIComponent(etatAssets.projet)}?${parametres}`);
+    if (demande !== etatAssets.demande) return;
+    etatAssets.donnees = donnees;
+    etatAssets.page = donnees.page;
   } catch (erreur) {
-    etatAssets.liste = [];
+    if (demande !== etatAssets.demande) return;
+    etatAssets.donnees = { total: 0, page: 1, pages: 1, elements: [], comptes: null };
     etatAssets.message = erreur.message;
+    listeSeule = false;
   }
-  if (vue.page === 'assets') afficher();
+  const liste = document.getElementById('assets-liste');
+  if (listeSeule && liste) liste.innerHTML = lignesAssets();
+  else afficherAssets();
 }
 
 async function chargerAssets() {
   try {
     Object.assign(etatAssets, await lireJson('/api/assets'));
     etatAssets.projet ||= etatAssets.projets[0]?.id || '';
-    afficher();
-    await lireAssets(false);
+    afficherAssets();
+    await lireAssets();
   } catch (erreur) {
     contenu.innerHTML = '<p class="paper">La page Assets ne répond pas.</p>';
   }
 }
 
+function recommencer(changement) {
+  Object.assign(etatAssets, { donnees: null, page: 1, message: '', import: null, apercu: null }, changement);
+  afficherAssets();
+  lireAssets();
+}
+
+function saisiePlanche() {
+  const valeur = {};
+  document.querySelectorAll('#planche [data-planche]').forEach(c => { if (c.dataset.planche !== 'images' || c.value) valeur[c.dataset.planche] = Math.round(Number(c.value)); });
+  return valeur;
+}
+
+let boucle = 0;
+let joue = false;
+
+function dessinerPlanche(jouer) {
+  const bloc = document.getElementById('planche');
+  if (!bloc) return;
+  joue = jouer;
+  cancelAnimationFrame(boucle);
+  const toile = bloc.querySelector('canvas');
+  const image = new Image();
+  image.onload = () => {
+    if (!toile.isConnected) return;
+    cancelAnimationFrame(boucle);
+    const depart = performance.now();
+    const tracer = maintenant => {
+      if (!toile.isConnected) return;
+      const { colonnes, lignes, ips, images } = saisiePlanche();
+      const cases = colonnes * lignes;
+      const total = Math.min(Math.max(images || cases, 1), cases);
+      document.querySelector('#planche [data-planche="images"]').placeholder = cases;
+      const zoom = Number(document.getElementById('planche-zoom').value);
+      const valide = colonnes >= 1 && lignes >= 1 && ips >= 1;
+      const anime = joue && valide;
+      const largeur = anime ? Math.max(1, Math.floor(image.naturalWidth / colonnes)) : image.naturalWidth || 256;
+      const hauteur = anime ? Math.max(1, Math.floor(image.naturalHeight / lignes)) : image.naturalHeight || 256;
+      if (toile.width !== largeur || toile.height !== hauteur) { toile.width = largeur; toile.height = hauteur; }
+      toile.style.width = `${largeur * zoom}px`;
+      const trait = toile.getContext('2d');
+      trait.clearRect(0, 0, largeur, hauteur);
+      const numero = anime ? Math.floor(Math.max(0, maintenant - depart) / 1000 * ips) % total : 0;
+      const x = anime ? (numero % colonnes) * largeur : 0;
+      const y = anime ? Math.floor(numero / colonnes) * hauteur : 0;
+      trait.drawImage(image, x, y, largeur, hauteur, 0, 0, largeur, hauteur);
+      const inexact = valide && (image.naturalWidth % colonnes || image.naturalHeight % lignes);
+      document.getElementById('planche-infos').textContent = (anime ? `Image ${numero + 1} sur ${total}, ${largeur} x ${hauteur}` : 'Planche entière')
+        + (inexact ? ' - le découpage ne tombe pas juste' : '');
+      boucle = requestAnimationFrame(tracer);
+    };
+    boucle = requestAnimationFrame(tracer);
+  };
+  image.src = urlMedia(etatAssets.apercu);
+}
+
+function transparente(image) {
+  const toile = document.createElement('canvas');
+  toile.width = image.naturalWidth;
+  toile.height = image.naturalHeight;
+  const trait = toile.getContext('2d', { willReadFrequently: true });
+  trait.drawImage(image, 0, 0);
+  const points = trait.getImageData(0, 0, toile.width, toile.height).data;
+  for (let i = 3; i < points.length; i += 4) if (points[i] < 255) return true;
+  return false;
+}
+
+contenu.addEventListener('load', e => {
+  const image = e.target;
+  if (!image.dataset?.mesure) return;
+  const infos = image.closest('.asset').querySelector('[data-infos]');
+  if (!image.naturalWidth) { infos.textContent = 'Dimensions non déclarées'; return; }
+  const alpha = image.dataset.mesure !== 'jpg' && transparente(image);
+  infos.textContent = `${image.naturalWidth} x ${image.naturalHeight} px, ${alpha ? 'avec' : 'sans'} transparence`;
+}, true);
+
+contenu.addEventListener('loadedmetadata', e => {
+  const infos = e.target.closest('.asset')?.querySelector('[data-infos]');
+  if (infos && Number.isFinite(e.target.duration)) infos.textContent = `Durée : ${e.target.duration.toFixed(2)} s`;
+}, true);
+
+contenu.addEventListener('error', e => {
+  const infos = e.target.closest?.('.asset')?.querySelector('[data-infos]');
+  if (infos) infos.textContent = 'Fichier illisible par le navigateur';
+}, true);
+
 async function agirAsset(bouton) {
   const action = bouton.dataset.asset;
+  if (action === 'categorie') { recommencer({ categorie: bouton.dataset.categorie }); return; }
+  if (action === 'jouer' || action === 'arreter') { dessinerPlanche(action === 'jouer'); return; }
+  if (action === 'fermer') { etatAssets.apercu = null; afficherAssets(); return; }
+  if (action === 'apercu') {
+    etatAssets.apercu = etatAssets.donnees.elements.find(a => a.id === bouton.dataset.id);
+    etatAssets.message = '';
+    afficherAssets();
+    document.getElementById('planche').scrollIntoView();
+    return;
+  }
+  if (action === 'page') {
+    etatAssets.page = Number(bouton.dataset.pageAsset);
+    await lireAssets();
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (action === 'planche') {
+    const planche = saisiePlanche();
+    try {
+      await lireJson(`/api/assets/${encodeURIComponent(etatAssets.projet)}/planche`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: etatAssets.apercu.id, planche })
+      });
+      etatAssets.apercu.reglage = planche;
+      etatAssets.message = 'Réglage enregistré dans le studio, pas dans le jeu.';
+      afficherAssets();
+      dessinerPlanche(true);
+    } catch (erreur) {
+      cancelAnimationFrame(boucle);
+      document.getElementById('planche-infos').textContent = erreur.message;
+    }
+    return;
+  }
   etatAssets.message = '';
   etatAssets.import = null;
   if (action === 'actualiser') {
-    etatAssets.liste = null;
-    afficher();
+    etatAssets.donnees = null;
+    etatAssets.apercu = null;
+    afficherAssets();
     await lireAssets(true);
     return;
   }
@@ -96,7 +286,7 @@ async function agirAsset(bouton) {
   } catch (erreur) {
     etatAssets.message = erreur.message;
   }
-  await lireAssets(false);
+  await lireAssets();
   if (action === 'import') window.scrollTo(0, 0);
 }
 
@@ -106,14 +296,16 @@ contenu.addEventListener('click', e => {
 });
 
 contenu.addEventListener('change', e => {
-  if (e.target.id !== 'assets-projet') return;
-  Object.assign(etatAssets, { projet: e.target.value, liste: null, message: '', import: null });
-  afficher();
-  lireAssets(false);
+  if (e.target.id === 'assets-projet') recommencer({ projet: e.target.value });
+  if (e.target.id === 'assets-tout') recommencer({ tout: e.target.checked });
 });
+
+let attenteFiltre = 0;
 
 contenu.addEventListener('input', e => {
   if (e.target.id !== 'assets-filtre') return;
   etatAssets.filtre = e.target.value;
-  document.getElementById('assets-liste').innerHTML = lignesAssets();
+  etatAssets.page = 1;
+  clearTimeout(attenteFiltre);
+  attenteFiltre = setTimeout(() => lireAssets(false, true), 250);
 });

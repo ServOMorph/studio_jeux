@@ -124,3 +124,10 @@ li:has(>.case){list-style:none}
 .reglage{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.reglage label{display:flex;gap:6px;align-items:center}
 .reglage input,.reglage select{width:auto;margin:0;padding:4px}.reglage input[type=number]{width:100px}
 .pastille.licence-connue{background:#2f6b32}.pastille.licence-a_verifier{background:#9a5b00}.pastille.licence-inconnue{background:#9b2c1c}
+.damier{background:conic-gradient(#c9c9c9 25%,#fff 0 50%,#c9c9c9 0 75%,#fff 0) 0 0/16px 16px}
+.asset .vignette.damier img{width:192px;height:144px;object-fit:contain;image-rendering:pixelated}
+.asset audio{width:100%;max-width:420px;margin:4px 0}
+.planche-vue{overflow:auto;max-height:520px;margin:8px 0}.planche-vue canvas{display:block;image-rendering:pixelated}
+.pastille.licence-libre{background:#2f6b32}.pastille.licence-restreint{background:#9b2c1c}.pastille.licence-inconnue{background:#555}
+.asset .extrait{font-size:14px;font-style:italic}
+@media(min-width:901px) and (max-width:1500px){.tabs{gap:6px;flex-wrap:nowrap}.tab{font-size:23px;padding:12px 10px}}

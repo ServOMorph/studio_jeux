@@ -3,16 +3,37 @@ import json
 import os
 import re
 import threading
+from fnmatch import fnmatch
 from pathlib import Path
 from urllib.parse import unquote
 
 from stockage import ecrire_json
 
-EXTENSIONS = {".glb", ".gltf", ".fbx", ".obj"}
+CATEGORIES = {
+    **dict.fromkeys((".glb", ".gltf", ".fbx", ".obj"), "3d"),
+    **dict.fromkeys((".png", ".jpg", ".webp", ".svg"), "2d"),
+    **dict.fromkeys((".wav", ".ogg", ".mp3"), "son"),
+}
+TYPES_MIME = {
+    "png": "image/png", "jpg": "image/jpeg", "webp": "image/webp", "svg": "image/svg+xml",
+    "wav": "audio/wav", "ogg": "audio/ogg", "mp3": "audio/mpeg",
+}
+PAR_PAGE = 24
 APERCU = {".glb", ".gltf", ".fbx"}
-IGNORES = {".godot", ".git", "build", "node_modules", "__pycache__", ".venv", "venv", "tmp"}
-GENERIQUES = {"assets", "models", "model", "data", "textures", "glb", "gltf", "fbx", "obj"}
+IGNORES = {".godot", ".git", "build", "node_modules", "__pycache__", ".venv", "venv", "vignettes"}
+MASQUES = {"addons", "docs", "_docs", "archives", "_archives", "tests", "tmp", "scratch", ".claude", "captures"}
+GENERIQUES = {"assets", "models", "model", "data", "textures", "glb", "gltf", "fbx", "obj",
+             "images", "sprites", "sounds", "sons", "audio", "sfx", "music", "musique"}
 NOM_LICENCE = re.compile(r"licen[cs]e", re.I)
+RESTRICTION = re.compile(
+    r"(?<![A-Za-z])(?-i:NC|ND)(?![A-Za-z])|non[- ]?commercial|sans fichier de licence|all rights reserved"
+    r"|tous droits r[ée]serv[ée]s|ne pas redistribuer|do not redistribute|personal use|usage personnel|NoDerivatives", re.I)
+DOUTE = re.compile(
+    r"[àa] v[ée]rifier|aucune condition de licence|non confirm|(?<![A-Za-z])(?:pas|not) (?:sous |under )?(?:CC|MIT|OFL)"
+    r"|inconnue?(?![A-Za-z])|unknown|(?<![A-Za-z])(?:sauf|unless|except)(?![A-Za-z])|(?<![A-Za-z])(?-i:SA|GPL|LGPL)(?![A-Za-z])", re.I)
+LIBRE = re.compile(
+    r"CC0|Creative Commons Zero|(?<![A-Za-z])(?-i:MIT|OFL)(?![A-Za-z])|SIL Open Font License"
+    r"|Permission is hereby granted, free of charge|CC[ -]BY(?![ -]?(?:NC|SA|ND))(?![A-Za-z])", re.I)
 INTOUCHABLES = {"coredive_3d", "duel_clairiere"}
 SANS_DESTINATION = "Aucun jeu du studio ne peut recevoir d'asset pour l'instant."
 
@@ -22,14 +43,71 @@ class Refus(Exception):
 
 
 def _ignore(nom: str) -> bool:
-    return nom.lower() in IGNORES or nom.startswith((".codex", "_codex"))
+    return nom.lower() in IGNORES
+
+
+def _masque(relatif: str) -> bool:
+    return any(d in MASQUES or d.startswith((".codex", "_codex")) for d in relatif.lower().split("/")[:-1])
 
 
 def _est_licence(nom: str) -> bool:
     return bool(NOM_LICENCE.search(nom)) and Path(nom).suffix.lower() in {"", ".md", ".txt"}
 
 
+def _citations(texte: str, relatif: str) -> list[str]:
+    """Lignes qui citent le fichier, au niveau le plus precis trouve : chemin, nom, puis dossier."""
+    chemin = relatif.lower()
+    fichier = Path(chemin)
+    dossier = fichier.parent.name
+
+    def mot(nom):
+        return re.compile(rf"(?<![A-Za-z0-9_-]){re.escape(nom)}(?![A-Za-z0-9_-])", re.I)
+
+    def par_chemin(ligne):
+        for jeton in re.findall(r"`([^`]+)`", ligne):
+            jeton = jeton.lower().strip("./")
+            if "/" in jeton and (chemin == jeton or chemin.endswith("/" + jeton)
+                                 or ("*" in jeton and fnmatch(chemin, jeton))):
+                return True
+        return False
+
+    tests = [par_chemin]
+    if len(fichier.stem) > 2 and fichier.stem not in GENERIQUES:
+        tests += [mot(fichier.name).search, mot(fichier.stem).search]
+    if len(dossier) > 2 and dossier not in GENERIQUES:
+        tests += [re.compile(rf"(?<![A-Za-z0-9_-]){re.escape(dossier)}/", re.I).search, mot(dossier).search]
+    for test in tests:
+        lignes = [ligne for ligne in texte.splitlines() if test(ligne)]
+        if lignes:
+            return lignes
+    return []
+
+
+def _extrait(lignes: list[str], motif: re.Pattern | None) -> str:
+    propres = [" ".join(re.sub(r"\*\*|[`#]|^\s*\||\|\s*$", "", ligne).replace("|", " · ").split()) for ligne in lignes]
+    propres = [ligne for ligne in propres if ligne]
+    if not propres:
+        return ""
+    ligne, trouve = propres[0], None
+    for candidate in propres:
+        trouve = motif.search(candidate) if motif else None
+        if trouve:
+            ligne = candidate
+            break
+    debut = max(0, trouve.start() - 120) if trouve else 0
+    return ("… " if debut else "") + ligne[debut:debut + 240].strip() + (" …" if len(ligne) > debut + 240 else "")
+
+
+def classer(lignes: list[str]) -> tuple[str, str]:
+    texte = "\n".join(lignes)
+    for statut, motif in (("restreint", RESTRICTION), ("a_verifier", DOUTE), ("libre", LIBRE)):
+        if motif.search(texte):
+            return statut, _extrait(lignes, motif)
+    return "a_verifier", _extrait(lignes, None)
+
+
 def licence(fichier: Path, racine: Path, cache: dict) -> dict:
+    """Ne conclut que sur le texte lu : passage qui cite le fichier, ou licence de son propre dossier."""
     dossier = fichier.parent
     while True:
         if dossier not in cache:
@@ -41,14 +119,19 @@ def licence(fichier: Path, racine: Path, cache: dict) -> dict:
         if cache[dossier]:
             break
         if dossier == racine or racine not in dossier.parents:
-            return {"statut": "inconnue", "fichier": ""}
+            return {"statut": "inconnue", "fichier": "", "extrait": ""}
         dossier = dossier.parent
-    indices = [n for n in (fichier.stem, fichier.parent.name) if len(n) > 2 and n.lower() not in GENERIQUES]
+    relatif = fichier.relative_to(racine).as_posix()
+    trouves = []
     for chemin, texte in cache[dossier]:
-        cite = any(re.search(rf"(?<![A-Za-z0-9]){re.escape(n)}(?![A-Za-z0-9])", texte, re.I) for n in indices)
-        if dossier == fichier.parent or cite:
-            return {"statut": "connue", "fichier": chemin.relative_to(racine).as_posix()}
-    return {"statut": "a_verifier", "fichier": cache[dossier][0][0].relative_to(racine).as_posix()}
+        lignes = texte.splitlines() if dossier == fichier.parent else _citations(texte, relatif)
+        if lignes:
+            trouves.append((chemin, lignes))
+    if not trouves:
+        return {"statut": "a_verifier", "fichier": cache[dossier][0][0].relative_to(racine).as_posix(), "extrait": ""}
+    statut, extrait = classer([ligne for _, lignes in trouves for ligne in lignes])
+    source = next((c for c, lignes in trouves if classer(lignes)[0] == statut), trouves[0][0])
+    return {"statut": statut, "fichier": source.relative_to(racine).as_posix(), "extrait": extrait}
 
 
 def contenu(fichier: Path) -> str:
@@ -93,7 +176,8 @@ def inventorier(projet: dict) -> list[dict]:
             for nom in fichiers:
                 chemin = Path(dossier) / nom
                 extension = chemin.suffix.lower()
-                if extension not in EXTENSIONS:
+                categorie = CATEGORIES.get(extension)
+                if categorie is None:
                     continue
                 try:
                     infos = chemin.stat()
@@ -103,7 +187,10 @@ def inventorier(projet: dict) -> list[dict]:
                 trouves[relatif] = {
                     "chemin": relatif, "nom": nom, "dossier": Path(relatif).parent.as_posix(),
                     "extension": extension[1:], "taille": infos.st_size, "date": int(infos.st_mtime),
-                    "apercu": extension in APERCU, "contenu": contenu(chemin), "licence": licence(chemin, racine, cache),
+                    "apercu": extension in APERCU if categorie == "3d" else True, "licence": licence(chemin, racine, cache),
+                    "contenu": contenu(chemin) if categorie == "3d" else "", "categorie": categorie,
+                    "id": hashlib.sha1(relatif.encode("utf-8")).hexdigest()[:16],
+                    "masque": not projet.get("assets") and _masque(relatif),
                 }
     return [trouves[c] for c in sorted(trouves, key=str.lower)]
 
@@ -120,6 +207,21 @@ def valider_reglage(valeur) -> dict:
     return {"echelle": float(echelle), "rotation": [int(r) for r in rotation]}
 
 
+def valider_planche(valeur) -> dict:
+    bornes = {"colonnes": 256, "lignes": 256, "ips": 60}
+    if not isinstance(valeur, dict):
+        raise Refus("Réglage illisible.")
+    for cle, maximum in bornes.items():
+        nombre = valeur.get(cle)
+        if isinstance(nombre, bool) or not isinstance(nombre, int) or not 1 <= nombre <= maximum:
+            raise Refus(f"Valeur de « {cle} » attendue entre 1 et {maximum}.")
+    cases = valeur["colonnes"] * valeur["lignes"]
+    images = valeur.get("images", cases)
+    if isinstance(images, bool) or not isinstance(images, int) or not 1 <= images <= cases:
+        raise Refus(f"Nombre d'images attendu entre 1 et {cases}.")
+    return {**{cle: valeur[cle] for cle in bornes}, "images": images}
+
+
 def _ps(chemin) -> str:
     return "'" + str(chemin).replace("'", "''") + "'"
 
@@ -132,23 +234,45 @@ class Assets:
         self.cache: dict[str, list[dict]] = {}
         self.verrou = threading.Lock()
 
-    def lister(self, projet_id: str, actualiser: bool = False) -> list[dict]:
+    def inventaire(self, projet_id: str, actualiser: bool = False) -> list[dict]:
         with self.verrou:
             if actualiser or projet_id not in self.cache:
                 self.cache[projet_id] = inventorier(self.projets[projet_id])
-            inventaire = self.cache[projet_id]
+            return self.cache[projet_id]
+
+    def lister(self, projet_id: str, categorie: str = "3d", filtre: str = "", page: int = 1,
+               actualiser: bool = False, tout: bool = False) -> dict:
+        complet = self.inventaire(projet_id, actualiser)
+        inventaire = [a for a in complet if tout or not a["masque"]]
+        trouves = [a for a in inventaire if a["categorie"] == categorie and filtre.lower() in a["chemin"].lower()]
+        pages = max(1, -(-len(trouves) // PAR_PAGE))
+        page = min(max(1, page), pages)
         reglages = self.reglages(projet_id)
-        return [{**a, "reglage": reglages.get(a["chemin"]), "vignette": self.vignette(projet_id, a).is_file()}
-                for a in inventaire]
+        return {
+            "total": len(trouves), "page": page, "pages": pages,
+            "masques": 0 if tout else sum(a["masque"] and a["categorie"] == categorie for a in complet),
+            "comptes": {c: sum(a["categorie"] == c for a in inventaire) for c in ("3d", "2d", "son")},
+            "elements": [{**a, "reglage": reglages.get(a["chemin"]),
+                          "vignette": categorie == "3d" and self.vignette(projet_id, a).is_file()}
+                         for a in trouves[(page - 1) * PAR_PAGE:page * PAR_PAGE]],
+        }
+
+    def _donner(self, projet_id: str, cle: str, valeur: str, categories: tuple) -> tuple[dict, Path]:
+        """Seul un element de l'inventaire donne acces a un fichier, et jamais hors du projet."""
+        racine = Path(self.projets[projet_id]["dossier"])
+        for asset in self.inventaire(projet_id):
+            if asset[cle] == valeur and asset["categorie"] in categories:
+                fichier = racine / asset["chemin"]
+                if fichier.is_file() and racine.resolve() in fichier.resolve().parents:
+                    reglage = self.reglages(projet_id).get(asset["chemin"])
+                    return {**asset, "reglage": reglage}, fichier
+        raise Refus("Fichier absent de l'inventaire.")
 
     def trouver(self, projet_id: str, chemin: str) -> tuple[dict, Path]:
-        """Seul un chemin present dans l'inventaire donne acces a un fichier."""
-        for asset in self.lister(projet_id):
-            if asset["chemin"] == chemin:
-                fichier = Path(self.projets[projet_id]["dossier"]) / asset["chemin"]
-                if fichier.is_file():
-                    return asset, fichier
-        raise Refus("Fichier absent de l'inventaire.")
+        return self._donner(projet_id, "chemin", chemin, ("3d",))
+
+    def media(self, projet_id: str, identifiant: str) -> tuple[dict, Path]:
+        return self._donner(projet_id, "id", identifiant, ("2d", "son"))
 
     def fichier_reglages(self, projet_id: str) -> Path:
         return self.donnees / "assets" / f"{projet_id}.json"
@@ -162,7 +286,15 @@ class Assets:
 
     def regler(self, projet_id: str, chemin: str, valeur) -> dict:
         self.trouver(projet_id, chemin)
-        reglage = valider_reglage(valeur)
+        return self._enregistrer(projet_id, chemin, valider_reglage(valeur))
+
+    def regler_planche(self, projet_id: str, identifiant: str, valeur) -> dict:
+        asset, _ = self.media(projet_id, identifiant)
+        if asset["categorie"] != "2d":
+            raise Refus("Réglage de planche réservé aux images.")
+        return self._enregistrer(projet_id, asset["chemin"], valider_planche(valeur))
+
+    def _enregistrer(self, projet_id: str, chemin: str, reglage: dict) -> dict:
         with self.verrou:
             tous = self.reglages(projet_id)
             tous[chemin] = reglage
@@ -180,8 +312,8 @@ class Assets:
 
     def preparer_import(self, projet_id: str, chemin: str, jeu: str) -> dict:
         asset, fichier = self.trouver(projet_id, chemin)
-        if asset["licence"]["statut"] != "connue":
-            raise Refus("Licence non établie pour ce fichier : aucune copie proposée.")
+        if asset["licence"]["statut"] != "libre":
+            raise Refus("Licence libre non confirmée pour ce fichier : aucune copie proposée.")
         destinations = self.destinations()
         if not destinations:
             raise Refus(SANS_DESTINATION)

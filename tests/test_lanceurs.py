@@ -44,6 +44,7 @@ def milieu(tmp_path):
     environnement["PATH"] = str(outils) + os.pathsep + environnement["PATH"]
     environnement["USERPROFILE"] = str(profil)
     environnement["LOCALAPPDATA"] = str(tmp_path / "local")
+    environnement["PSModuleAnalysisCachePath"] = str(tmp_path / "cache_modules")
     return racine, profil, environnement
 
 
@@ -52,7 +53,8 @@ def lancer(script: str, racine: Path, environnement: dict, *options: str) -> sub
     processus = subprocess.Popen(
         ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(CODEX / script),
          "-Brief", "Brief d'essai", "-Name", "essai", "-Root", str(racine), *options],
-        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=environnement)
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=environnement,
+        cwd=str(racine.parent))
     try:
         sortie, erreurs = _attendre(processus)
     finally:

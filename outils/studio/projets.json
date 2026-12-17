@@ -1,0 +1,197 @@
+{
+  "projets": [
+    {
+      "id": "nuit_cendree",
+      "nom": "Nuit Cendrée",
+      "dossier": "D:/ServOMorph/Jeux_Claude",
+      "moteur": "Godot 4.5",
+      "lancer": [
+        "python",
+        "run.py"
+      ],
+      "tester": [
+        "python",
+        "check.py"
+      ],
+      "note": "",
+      "image": "clairiere.png",
+      "etat": {
+        "signals": "_contexte/signals.md",
+        "roadmaps": [
+          "roadmap_dynamique.md",
+          "roadmap.md"
+        ],
+        "tests_manuels": "tests_manuels.md"
+      },
+      "retours": "%APPDATA%/Godot/app_userdata/Nuit Cendrée/retours.json"
+    },
+    {
+      "id": "nino_2d",
+      "nom": "Jeu pour Nino (2D)",
+      "dossier": "D:/ServOMorph/Jeu pour Nino",
+      "moteur": "Godot 4.5",
+      "lancer": [
+        "D:/tmp/godot45/Godot_v4.5-stable_win64.exe",
+        "--path",
+        "game"
+      ],
+      "tester": [
+        "D:/tmp/godot45/Godot_v4.5-stable_win64_console.exe",
+        "--headless",
+        "--path",
+        "game",
+        "-s",
+        "res://addons/gut/gut_cmdln.gd",
+        "-gdir=res://tests",
+        "-gexit"
+      ],
+      "note": "Lancement direct par Godot : run_game.py recopie game_art dans game avant de lancer.",
+      "image": "ruines.png",
+      "etat": {
+        "signals": "_contexte/signals.md",
+        "roadmaps": [
+          "roadmap_dynamique.md",
+          "roadmap.md"
+        ],
+        "tests_manuels": "tests_manuels.md"
+      }
+    },
+    {
+      "id": "coredive_3d",
+      "nom": "Jeu pour Nino (3D, CoreDive)",
+      "dossier": "D:/ServOMorph/studio_jeux/jeux/coredive_3d",
+      "moteur": "Godot 4.5",
+      "lancer": [
+        "python",
+        "../../run_coredive.py"
+      ],
+      "tester": [
+        "python",
+        "../../run_coredive.py",
+        "tests"
+      ],
+      "note": "",
+      "image": "clairiere.png",
+      "etat": {
+        "signals": "_contexte/signals.md",
+        "roadmaps": [
+          "roadmap_dynamique.md",
+          "roadmap.md"
+        ],
+        "tests_manuels": "../../tests_manuels.md",
+        "filtre_tests_manuels": "CoreDive"
+      }
+    },
+    {
+      "id": "ponganoid_v6",
+      "nom": "Ponganoid_v6",
+      "dossier": "D:/ServOMorph/Ponganoid_v6",
+      "moteur": "Python / Pygame",
+      "lancer": [
+        "python",
+        "main.py"
+      ],
+      "tester": [
+        "python",
+        "-m",
+        "pytest",
+        "tests",
+        "-v"
+      ],
+      "note": "",
+      "image": "ruines.png",
+      "etat": {
+        "signals": "_contexte/signals.md",
+        "roadmaps": [
+          "roadmap_dynamique.md",
+          "roadmap.md"
+        ],
+        "tests_manuels": "tests_manuels.md"
+      }
+    },
+    {
+      "id": "ia_life",
+      "nom": "IA_Life",
+      "dossier": "D:/ServOMorph/IA_Life",
+      "moteur": "Godot 4.5",
+      "lancer": [],
+      "tester": [],
+      "note": "Boutons désactivés : le projet sollicite un LLM local (Ollama) ; à contrôler au regard de la règle GPU avant activation. Commandes prévues : python run.py, python tools/run_manual_checks.py.",
+      "image": "clairiere.png",
+      "etat": {
+        "signals": "_contexte/signals.md",
+        "roadmaps": [
+          "roadmap_dynamique.md",
+          "roadmap.md"
+        ],
+        "tests_manuels": "tests_manuels.md"
+      }
+    },
+    {
+      "id": "jeux_2d_auto",
+      "nom": "Jeux_2D_Auto_Claude",
+      "dossier": "D:/ServOMorph/Jeux_2D_Auto_Claude",
+      "moteur": "Python / Pygame",
+      "lancer": [
+        "python",
+        "main.py"
+      ],
+      "tester": [
+        "python",
+        "-m",
+        "pytest",
+        "tests",
+        "-q"
+      ],
+      "note": "",
+      "image": "ruines.png",
+      "etat": {
+        "signals": "_contexte/signals.md",
+        "roadmaps": [
+          "roadmap_dynamique.md",
+          "roadmap.md"
+        ],
+        "tests_manuels": "tests_manuels.md"
+      }
+    },
+    {
+      "id": "loomkeeper_v3",
+      "nom": "LoomKeeper_v3",
+      "dossier": "D:/ServOMorph/LoomKeeper_v3",
+      "moteur": "",
+      "lancer": [],
+      "tester": [],
+      "note": "Aucune commande de jeu ni de test trouvée (seul editeur.py existe).",
+      "image": "clairiere.png",
+      "etat": {
+        "signals": "_contexte/signals.md",
+        "roadmaps": [
+          "roadmap_dynamique.md",
+          "roadmap.md"
+        ],
+        "tests_manuels": "tests_manuels.md"
+      }
+    },
+    {
+      "id": "pixelart",
+      "nom": "PixelArt_Jeux_Progressif",
+      "dossier": "D:/ServOMorph/PixelArt_Jeux_Progressif",
+      "moteur": "Python / Pygame",
+      "lancer": [
+        "python",
+        "run.py"
+      ],
+      "tester": [],
+      "note": "Aucune commande de tests trouvée.",
+      "image": "ruines.png",
+      "etat": {
+        "signals": "_contexte/signals.md",
+        "roadmaps": [
+          "roadmap_dynamique.md",
+          "roadmap.md"
+        ],
+        "tests_manuels": "tests_manuels.md"
+      }
+    }
+  ]
+}

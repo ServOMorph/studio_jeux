@@ -1,0 +1,82 @@
+:root{color-scheme:dark;--cream:#fadba4;--ink:#011a37;--gold:#f8b521}*{box-sizing:border-box}body{margin:0;background:#011a37;color:var(--cream);font-family:Georgia,serif}button,input,textarea{font:inherit}button{cursor:pointer}
+.app{min-height:calc(100vh - 24px);border:4px solid #e6bc76;border-radius:26px;margin:12px;background:repeating-linear-gradient(150deg,transparent 0 42px,#ffffff08 43px 47px,transparent 48px 80px),linear-gradient(135deg,#011a37,#07345e 48%,#011a37);box-shadow:inset 0 0 80px #000;overflow:hidden}
+.top{height:185px;display:flex;align-items:center;gap:35px;padding:12px 4%;border-bottom:2px solid #dfb86e66}
+.brand{display:flex;align-items:center;gap:20px;white-space:nowrap;font:bold italic 44px Georgia}
+.moon{font-size:105px;line-height:1;color:#fadba4;text-shadow:4px 4px #d89d32}
+.tabs{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.tab{border:0;background:none;color:var(--cream);font-size:30px;padding:16px 21px}
+.tab.active{background:#f8b521;color:#011a37;clip-path:polygon(5% 13%,97% 0,92% 84%,0 100%);font-weight:bold}
+.tab:hover{text-decoration:underline}
+.badge{margin-left:auto;font:14px Arial,sans-serif;border:1px solid #f8b521;padding:8px 12px;border-radius:20px;white-space:nowrap}
+.layout{display:flex;gap:22px;padding:25px 24px}
+.side{width:125px;flex:none;border:3px solid #d5a649;min-height:570px;align-self:flex-start;background:#011a3777;display:flex;flex-direction:column;align-items:stretch;padding:15px}
+.side button{color:var(--cream);background:none;border:0;border-bottom:1px solid #c99738;font-size:39px;padding:18px 0}
+.side button:last-child{border:0}
+.side button:hover{color:#f8b521}
+.content{flex:1;min-width:0}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+.card,.paper{color:var(--ink);background:repeating-linear-gradient(15deg,#ffffff12 0 2px,transparent 3px 14px),radial-gradient(ellipse at center,#ffe7b3,#e5b35c);border:7px double #704b22;outline:3px solid #e8c58a;box-shadow:7px 9px 0 #00132b;border-radius:13px;padding:22px 28px}
+.card h2{font-size:clamp(28px,3vw,46px);margin:0 0 14px}
+.art{height:clamp(190px,25vw,365px);background-size:cover;background-position:center;border:4px solid #674622}
+.launch{display:block;position:relative;margin:-42px auto 15px;min-width:65%;border:5px solid #2d260e;border-radius:45px;padding:10px 24px;color:#011a37;background:linear-gradient(#ffdc7f,#efaa24);font-size:32px;font-weight:bold;box-shadow:0 5px #895311}
+.launch:hover,.action:hover{filter:brightness(1.13)}
+.launch:active,.action:active{transform:translateY(2px)}
+.progress{display:flex;justify-content:space-between;gap:5px;text-align:center;margin:15px 0}
+.progress span{font-size:18px;flex:1}
+.progress span:before{content:'○';display:block;font-size:30px;color:#9a651b}
+.card p{margin:8px 0;font-size:17px}
+.link{border:0;background:none;color:#183f5d;text-decoration:underline;font-weight:bold;padding:4px}
+.paper{font-size:19px;max-width:1100px}
+.paper h1{font-size:42px;margin:0 0 12px}
+.paper h2{margin-bottom:8px}
+.paper p,.paper li{line-height:1.45}
+.paper button.action,.action{background:linear-gradient(#ffdc7f,#e9a226);color:#011a37;border:2px solid #60431c;border-radius:20px;padding:9px 20px;font-weight:bold;margin:4px}
+.back{background:none;border:0;color:#011a37;text-decoration:underline;padding:0 0 14px}
+.notice{padding:10px;background:#fff0c8;border-left:4px solid #d39a2e;margin:12px 0}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.box{background:#fff0c899;border:1px solid #bd8f47;padding:14px;border-radius:7px}textarea,input{background:#fff8e6;color:#011a37;border:1px solid #997338;border-radius:5px;padding:10px;width:100%}textarea{min-height:80px}
+.chat-toggle{position:fixed;right:26px;bottom:22px;background:#f8b521;color:#011a37;border:3px solid #704b22;border-radius:30px;padding:13px 22px;font-weight:bold;font-size:19px;box-shadow:0 4px 12px #0008}
+.chat{position:fixed;right:26px;bottom:82px;width:min(380px,calc(100vw - 52px));background:#f9db9f;color:#011a37;border:4px double #704b22;border-radius:12px;padding:16px;box-shadow:0 8px 25px #000a}
+.chat h2{margin:0 0 10px}
+.messages{height:150px;overflow:auto;background:#fff4d8;padding:10px;margin-bottom:8px}
+.chat .action{font-size:15px}
+.muted{font-size:14px}
+.hidden{display:none}@media(max-width:850px){.top{height:auto;gap:8px;flex-wrap:wrap}
+.brand{font-size:28px}
+.moon{font-size:65px}
+.tab{font-size:20px;padding:9px}
+.badge{margin-left:0}
+.layout{padding:15px;gap:12px}
+.side{width:60px;padding:4px;min-height:0}
+.side button{font-size:25px}
+.cards,.columns{grid-template-columns:1fr}
+.card{padding:18px}
+.paper h1{font-size:32px}}
+@media(min-width:1600px){.top{height:125px}
+.moon{font-size:76px}
+.layout{padding:18px}
+.cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.card{padding:14px 16px}
+.card h2{font-size:25px;min-height:62px;margin-bottom:8px}
+.art{height:165px}
+.launch{font-size:24px;margin:-30px auto 6px;padding:6px 18px}
+.progress{margin:6px 0}
+.progress span{font-size:14px}
+.progress span:before{font-size:20px}
+.card p{font-size:14px;margin:4px 0}}
+.result{font-size:21px}
+.launch:disabled,.action:disabled{filter:grayscale(1) opacity(.6);cursor:default;transform:none}
+.card{display:flex;flex-direction:column}
+.card .link{margin-top:auto;align-self:flex-start}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px Consolas,monospace;margin:8px 0;max-height:360px;overflow:auto}
+.paper h3{margin:14px 0 4px}
+.panneau-chat{width:340px;flex:none;align-self:flex-start;position:sticky;top:12px;background:#f9db9f;color:#011a37;border:4px double #704b22;border-radius:12px;padding:12px}
+.panneau-chat.replie{width:90px}.panneau-chat.replie #chat-corps{display:none}
+.replier{width:100%;background:none;border:0;color:#011a37;font-weight:bold;font-size:21px;text-align:left}
+.panneau-chat .messages{height:52vh;margin:8px 0;font:15px Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.panneau-chat .messages p{margin:0 0 10px}
+.onglets{display:flex;gap:8px;margin:12px 0}.onglets .action[aria-selected="true"]{outline:3px solid #011a37}
+.retour{margin:10px 0}.retour p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.paper input{margin-bottom:8px}
+.app{overflow:clip}
+@media(max-width:1100px){.layout{flex-wrap:wrap}.panneau-chat{width:100%;position:static}}

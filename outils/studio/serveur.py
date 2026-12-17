@@ -1,0 +1,154 @@
+import argparse
+import json
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from flask import Flask, abort, jsonify, request, send_from_directory
+
+from chat import Chat, ReponseEnCours
+from equipe import lire_equipe
+from etat import etat_projet
+from retours import FichierIllisible, Retours
+from taches import TacheEnCours, Taches
+
+ICI = Path(__file__).resolve().parent
+IMAGES = ICI.parents[1] / "DESIGN" / "appli_studio" / "maquette" / "img"
+PORT = 4100
+TEXTE_MAX = 8000
+
+
+def charger_registre(chemin: Path) -> dict[str, dict]:
+    projets = json.loads(chemin.read_text(encoding="utf-8"))["projets"]
+    return {p["id"]: p for p in projets}
+
+
+def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | None = None,
+              donnees: Path = ICI / "donnees", commande_chat: list[str] | None = None,
+              racine: Path = ICI.parents[1], port: int = PORT) -> Flask:
+    app = Flask(__name__, static_folder=None)
+    projets = charger_registre(Path(registre))
+    taches = Taches(dossier_sorties)
+    retours = Retours(donnees)
+    chat = Chat(donnees, racine, commande_chat)
+    hotes = {"127.0.0.1", "localhost", f"127.0.0.1:{port}", f"localhost:{port}"}
+    app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
+
+    @app.before_request
+    def refuser_origine_externe():
+        if request.headers.get("Host", "") not in hotes:
+            abort(403)
+        origine = request.headers.get("Origin")
+        if origine is not None and urlsplit(origine).netloc != request.headers["Host"]:
+            abort(403)
+
+    def trouver(identifiant: str) -> dict:
+        projet = projets.get(identifiant)
+        if projet is None:
+            abort(404)
+        return projet
+
+    def saisie(cle: str, obligatoire: bool = True) -> str:
+        corps = request.get_json(silent=True)
+        valeur = corps.get(cle, "") if isinstance(corps, dict) else None
+        if not isinstance(valeur, str) or len(valeur) > TEXTE_MAX or (obligatoire and not valeur.strip()):
+            abort(400)
+        return valeur.strip()
+
+    def fiche(projet: dict) -> dict:
+        return {
+            **{c: projet.get(c, "") for c in ("id", "nom", "dossier", "moteur", "note", "image")},
+            "peut_lancer": bool(projet.get("lancer")),
+            "peut_tester": bool(projet.get("tester")),
+            "etat": etat_projet(projet),
+        }
+
+    @app.get("/")
+    def accueil():
+        return send_from_directory(ICI / "web", "index.html")
+
+    @app.get("/web/<path:nom>")
+    def fichiers_web(nom):
+        return send_from_directory(ICI / "web", nom)
+
+    @app.get("/img/<path:nom>")
+    def images(nom):
+        return send_from_directory(IMAGES, nom)
+
+    @app.get("/api/projets")
+    def liste():
+        return jsonify([fiche(p) for p in projets.values()])
+
+    @app.get("/api/projets/<identifiant>")
+    def detail(identifiant):
+        return jsonify(fiche(trouver(identifiant)))
+
+    @app.post("/api/projets/<identifiant>/<any(lancer, tester):action>")
+    def executer(identifiant, action):
+        projet = trouver(identifiant)
+        commande = projet.get(action)
+        if not commande:
+            return jsonify(erreur="Aucune commande enregistrée pour ce projet."), 409
+        try:
+            tache = taches.demarrer(identifiant, action, commande, projet["dossier"])
+        except TacheEnCours:
+            return jsonify(erreur="Des tests sont déjà en cours pour ce projet."), 409
+        except OSError as erreur:
+            return jsonify(erreur=f"Démarrage impossible : {erreur}"), 500
+        return jsonify(tache=tache), 202
+
+    @app.get("/api/taches/<identifiant>")
+    def tache(identifiant):
+        etat = taches.etat(identifiant)
+        if etat is None:
+            abort(404)
+        return jsonify(etat)
+
+    @app.get("/api/projets/<identifiant>/retours")
+    def liste_retours(identifiant):
+        projet = trouver(identifiant)
+        try:
+            return jsonify(retours.lister(projet))
+        except FichierIllisible:
+            return jsonify(erreur="Le fichier des retours est illisible."), 409
+
+    @app.post("/api/projets/<identifiant>/retours")
+    def ajouter_retour(identifiant):
+        projet = trouver(identifiant)
+        titre, texte = saisie("titre", obligatoire=False), saisie("texte")
+        try:
+            return jsonify(id=retours.ajouter(projet, titre, texte)), 201
+        except FichierIllisible:
+            return jsonify(erreur="Le fichier des retours est illisible : rien n'a été écrit."), 409
+        except OSError as erreur:
+            return jsonify(erreur=f"Enregistrement impossible : {erreur}"), 500
+
+    @app.get("/api/chat")
+    def historique_chat():
+        return jsonify(chat.lire())
+
+    @app.post("/api/chat")
+    def envoyer_chat():
+        try:
+            return jsonify(id=chat.envoyer(saisie("message"))), 202
+        except ReponseEnCours:
+            return jsonify(erreur="Une réponse est déjà en cours."), 409
+
+    @app.get("/api/chat/<identifiant>")
+    def reponse_chat(identifiant):
+        reponse = chat.reponse(identifiant)
+        if reponse is None:
+            abort(404)
+        return jsonify(reponse)
+
+    @app.get("/api/equipe")
+    def equipe():
+        return jsonify(lire_equipe(racine, donnees))
+
+    return app
+
+
+if __name__ == "__main__":
+    analyseur = argparse.ArgumentParser()
+    analyseur.add_argument("--port", type=int, default=PORT)
+    port = analyseur.parse_args().port
+    creer_app(port=port).run(host="127.0.0.1", port=port, threaded=True)

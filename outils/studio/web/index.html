@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio Jeux</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/web/style.css">
+</head>
+<body>
+<div class="app">
+<header class="top">
+<div class="brand"><span class="moon">&#9790;</span> STUDIO JEUX</div>
+<nav class="tabs" aria-label="Navigation principale">
+<button class="tab" data-page="jeux">Jeux</button>
+<button class="tab" data-page="tests">Tests</button>
+<button class="tab" data-page="equipe">Équipe</button>
+</nav>
+</header>
+<div class="layout">
+<aside class="side" aria-label="Raccourcis">
+<button data-page="jeux" aria-label="Jeux">&#127918;</button>
+<button data-page="tests" aria-label="Tests">&#9879;</button>
+<button data-page="equipe" aria-label="Équipe">&#9823;</button>
+</aside>
+<main id="content" class="content"></main>
+<aside id="chat" class="panneau-chat" aria-label="Chat avec Claude">
+<button id="chat-replier" class="replier" aria-expanded="true">Chat</button>
+<div id="chat-corps">
+<p class="muted">Chaque message consomme l'abonnement Claude.</p>
+<div id="messages" class="messages" aria-live="polite"></div>
+<form id="chat-form">
+<label for="chat-input">Votre message</label>
+<textarea id="chat-input" required maxlength="8000"></textarea>
+<button id="chat-envoyer" class="action">Envoyer</button>
+</form>
+</div>
+</aside>
+</div>
+</div>
+<script src="/web/app.js"></script>
+<script src="/web/chat.js"></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+import os
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import uuid
+from pathlib import Path
+
+FIN_SORTIE = 8000
+DELAI_TESTS = 900
+
+
+class TacheEnCours(Exception):
+    pass
+
+
+class Taches:
+    def __init__(self, dossier_sorties: Path | None = None):
+        self.dossier = Path(dossier_sorties or Path(tempfile.gettempdir()) / "studio_jeux_taches")
+        self.dossier.mkdir(parents=True, exist_ok=True)
+        self.taches: dict[str, dict] = {}
+        self.verrou = threading.Lock()
+
+    def demarrer(self, projet_id: str, action: str, commande: list[str], cwd: str) -> str:
+        with self.verrou:
+            if action == "tester" and any(
+                t["projet"] == projet_id and t["action"] == action and t["processus"].poll() is None
+                for t in self.taches.values()
+            ):
+                raise TacheEnCours()
+            identifiant = uuid.uuid4().hex
+            fichier = self.dossier / f"{identifiant}.log"
+            arguments = [sys.executable if a == "python" else a for a in commande]
+            with fichier.open("wb") as sortie:
+                processus = subprocess.Popen(
+                    arguments, cwd=cwd, stdin=subprocess.DEVNULL, stdout=sortie, stderr=subprocess.STDOUT,
+                    env={**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1"},
+                )
+            self.taches[identifiant] = {
+                "projet": projet_id, "action": action, "processus": processus,
+                "fichier": fichier, "debut": time.monotonic(), "expiree": False,
+            }
+            return identifiant
+
+    def etat(self, identifiant: str) -> dict | None:
+        tache = self.taches.get(identifiant)
+        if tache is None:
+            return None
+        processus = tache["processus"]
+        code = processus.poll()
+        if code is None and tache["action"] == "tester" and time.monotonic() - tache["debut"] > DELAI_TESTS:
+            self._arreter(processus)
+            tache["expiree"] = True
+            code = processus.poll()
+        with tache["fichier"].open("rb") as f:
+            f.seek(0, os.SEEK_END)
+            taille = f.tell()
+            f.seek(max(0, taille - FIN_SORTIE))
+            sortie = f.read().decode("utf-8", errors="replace")
+        return {
+            "id": identifiant, "projet": tache["projet"], "action": tache["action"],
+            "etat": "en_cours" if code is None else "terminee",
+            "code_retour": code, "sortie": sortie,
+            "tronquee": taille > FIN_SORTIE, "expiree": tache["expiree"],
+        }
+
+    @staticmethod
+    def _arreter(processus: subprocess.Popen) -> None:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/PID", str(processus.pid), "/T", "/F"], capture_output=True, check=False)
+        else:
+            processus.kill()
+        processus.wait(timeout=10)

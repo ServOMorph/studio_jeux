@@ -185,3 +185,36 @@ html.ecran,html.ecran body{height:100%;overflow:hidden}
 .side .repli{display:none;font:bold 15px Georgia,serif;color:var(--cream)}
 .side .sans-icone img{display:none}.side .sans-icone .repli{display:inline}.side button.active .repli{color:#011a37}
 @media(max-width:850px){#titre-page{margin:0;padding:8px 20px;font-size:30px}.side .repli{font-size:11px}}
+/* Chat par ecran et captures. */
+.chat-ecran{margin:4px 0;font:bold 16px Arial,sans-serif;overflow-wrap:anywhere}
+.vignettes{display:flex;flex-wrap:wrap;gap:6px}
+.vignettes img{display:block;width:64px;height:48px;object-fit:cover;border:1px solid #997338;border-radius:4px;background:#fff4d8}
+.vignettes span{position:relative}
+.vignettes span button{position:absolute;top:-6px;right:-6px;width:20px;height:20px;padding:0;line-height:1;border-radius:50%;border:1px solid #60431c;background:#f8b521;color:#011a37;font-weight:bold}
+#chat-captures:not(:empty){margin:6px 0}
+.chat-boutons{display:flex;flex-wrap:wrap;gap:4px}.chat-boutons .action{padding:9px 14px}
+#capture-info:empty{display:none}
+.side button{position:relative}
+.side button.nouveau::after{content:attr(data-nouveau);position:absolute;top:2px;right:0;min-width:28px;height:28px;padding:0 6px;border-radius:14px;background:#d8321c;border:3px solid #fff4d8;color:#fff;font:bold 15px/22px Arial,sans-serif;text-align:center;box-shadow:0 0 0 2px #011a37,0 0 10px 3px #ff5a3c}
+/* Les resultats d'une carte se posent sur son image ; la sortie complete reste sur la fiche. */
+.visuel{position:relative;display:flex;flex-direction:column}
+.ecran .card .visuel{flex:1 0 110px}.ecran .card .visuel .art{flex:1;min-height:0}
+.card .suivi{position:absolute;left:6px;right:6px;top:6px;display:flex;flex-direction:column;gap:4px}
+.card .suivi .result{margin:0;padding:4px 8px;font-size:16px;line-height:1.2;opacity:.95}
+.card .suivi pre,.card .suivi .muted{display:none}
+/* Aucun texte sous 11 px a l'ecran, quelle que soit l'echelle. */
+.app{--mini:calc(11px * var(--inverse,1))}
+.app .version{font-size:max(13px,var(--mini))}
+.app .pastille{font-size:max(12px,var(--mini))}
+.app .muted{font-size:max(14px,var(--mini))}
+.app .card p,.app .ecran-mini{font-size:max(15px,var(--mini))}
+.app .statut,.app code{font-size:max(.9em,var(--mini))}
+.app .side .repli{font-size:max(15px,var(--mini))}
+.app pre{font-size:max(14px,var(--mini))}
+.app .panneau-chat .messages{font-size:max(15px,var(--mini))}
+.app .chat-ecran{font-size:max(16px,var(--mini))}
+.app .side button.nouveau::after{font-size:max(15px,var(--mini))}
+.app .arbre{font-size:max(16px,var(--mini))}
+.app .tableau table{font-size:max(15px,var(--mini))}
+.app .asset .vignette{font-size:max(13px,var(--mini))}
+.app .asset .extrait{font-size:max(14px,var(--mini))}

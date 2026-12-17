@@ -27,13 +27,19 @@
 <aside id="chat" class="panneau-chat" aria-label="Chat avec Claude">
 <button id="chat-replier" class="replier" aria-expanded="true">Chat</button>
 <div id="chat-corps">
+<p id="chat-ecran" class="chat-ecran"></p>
 <p class="muted">Chaque message consomme l'abonnement Claude.</p>
 <button id="chat-nouvelle" class="link" type="button">Nouvelle conversation</button>
 <div id="messages" class="messages" aria-live="polite"></div>
 <form id="chat-form">
 <label for="chat-input">Votre message</label>
-<textarea id="chat-input" required maxlength="8000"></textarea>
+<textarea id="chat-input" maxlength="8000"></textarea>
+<div id="chat-captures" class="vignettes"></div>
+<div id="chat-boutons" class="chat-boutons">
 <button id="chat-envoyer" class="action">Envoyer</button>
+<button id="chat-capture" class="action" type="button">Capture</button>
+</div>
+<p id="capture-info" class="muted" role="status"></p>
 </form>
 </div>
 </aside>

@@ -1,11 +1,13 @@
 import argparse
 import json
+import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
 from flask import Flask, abort, jsonify, request, send_from_directory
 
-from chat import Chat, ReponseEnCours
+from captures import PAR_MESSAGE, brancher_captures, dossier_captures, existe
+from chat import ACCUEIL, Chat, ReponseEnCours
 from equipe import lire_equipe
 from etat import etat_projet, version
 from retours import STATUTS, FichierIllisible, Retours, RetourInconnu
@@ -19,6 +21,9 @@ ICI = Path(__file__).resolve().parent
 IMAGES = ICI.parents[1] / "DESIGN" / "appli_studio" / "maquette" / "img"
 PORT = 4100
 TEXTE_MAX = 8000
+ECRAN_ID = re.compile(r"[a-z]{1,20}(/[A-Za-z0-9_.-]{1,64})?")
+PAGES = {"jeux": "Jeux", "tests": "Tests", "equipe": "Équipe", "studio": "Studio", "assets": "Assets",
+         "design": "Design"}
 
 
 def charger_registre(chemin: Path) -> dict[str, dict]:
@@ -61,6 +66,25 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
         if not isinstance(valeur, str) or len(valeur) > TEXTE_MAX or (obligatoire and not valeur.strip()):
             abort(400)
         return valeur.strip()
+
+    def ecran_valide(identifiant) -> str:
+        if not isinstance(identifiant, str) or not ECRAN_ID.fullmatch(identifiant):
+            abort(400)
+        if identifiant.split("/")[0] not in PAGES:
+            abort(400)
+        return identifiant
+
+    def ecran_recu(ecran) -> dict | None:
+        if ecran is None:
+            return None
+        if not isinstance(ecran, dict) or not isinstance(ecran.get("titre"), str):
+            abort(400)
+        return {"id": ecran_valide(ecran.get("id")), "titre": " ".join(ecran["titre"].split())[:120]}
+
+    def ecran_designe(identifiant) -> dict:
+        page, _, element = ecran_valide(identifiant).partition("/")
+        nom = projets.get(element, {}).get("nom", element)
+        return {"id": identifiant, "titre": f"{PAGES[page]} : {nom}" if element else PAGES[page]}
 
     def fiche(projet: dict) -> dict:
         return {
@@ -168,8 +192,10 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
 
     @app.post("/api/chat/nouvelle")
     def nouvelle_conversation():
+        corps = request.get_json(silent=True)
+        ecran = ecran_recu(corps.get("ecran") if isinstance(corps, dict) else None)
         try:
-            chat.nouvelle()
+            chat.nouvelle((ecran or ACCUEIL)["id"])
         except ReponseEnCours:
             return jsonify(erreur="Une réponse est en cours."), 409
         return jsonify(ok=True)
@@ -180,10 +206,28 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
 
     @app.post("/api/chat")
     def envoyer_chat():
+        corps = request.get_json(silent=True)
+        corps = corps if isinstance(corps, dict) else {}
+        captures = corps.get("captures", [])
+        dossier = dossier_captures(donnees)
+        if not isinstance(captures, list) or len(captures) > PAR_MESSAGE or not all(existe(dossier, n) for n in captures):
+            abort(400)
+        message = saisie("message", obligatoire=not captures)
         try:
-            return jsonify(id=chat.envoyer(saisie("message"))), 202
+            return jsonify(id=chat.envoyer(message, ecran_recu(corps.get("ecran")), captures)), 202
         except ReponseEnCours:
             return jsonify(erreur="Une réponse est déjà en cours."), 409
+
+    @app.post("/api/chat/ecrire")
+    def ecrire_chat():
+        texte = saisie("texte")
+        ecran = ecran_designe(request.get_json(silent=True).get("ecran"))
+        return jsonify(id=chat.ecrire(ecran, texte)), 201
+
+    @app.post("/api/chat/lu")
+    def lire_chat():
+        chat.marquer_lu(ecran_valide(saisie("ecran")))
+        return jsonify(ok=True)
 
     @app.get("/api/chat/attente")
     def attente_chat():
@@ -211,6 +255,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
         return jsonify(lire_equipe(racine, donnees))
 
     brancher(app, projets)
+    brancher_captures(app, donnees)
     brancher_assets(app, projets, donnees, Path(racine) / "jeux")
     brancher_documents(app, projets, racine)
     return app

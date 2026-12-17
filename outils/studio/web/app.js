@@ -72,12 +72,13 @@ function carte(p) {
     e.tests_manuels.length ? `Tests manuels : ${e.tests_manuels.length}` : '',
     e.dossier_present ? '' : 'Dossier introuvable'
   ].filter(Boolean).map(esc).join(' &#183; ');
-  return `<article class="card"><h2>${titre(p.nom)}</h2>`
+  const suivi = resultat(p.id);
+  return `<article class="card"><h2>${titre(p.nom)}</h2><div class="visuel">`
     + (p.image
       ? `<div class="art" role="img" aria-label="Capture du jeu" data-image="${esc(p.image)}"></div>`
       : '<div class="art sans-capture">Pas encore de capture</div>')
-    + ``
-    + `<div class="boutons">${boutons(p, 'launch')}</div>${resultat(p.id)}<p>${infos}</p><button class="link" data-detail="${esc(p.id)}">Voir la fiche &#8594;</button></article>`;
+    + (suivi ? `<div class="suivi">${suivi}</div>` : '')
+    + `</div><div class="boutons">${boutons(p, 'launch')}</div><p>${infos}</p><button class="link" data-detail="${esc(p.id)}">Voir la fiche &#8594;</button></article>`;
 }
 
 function ongletRetours(p) {
@@ -148,7 +149,7 @@ function haut() {
 }
 
 function ajuster() {
-  const grand = innerWidth >= 1200 && innerHeight >= 650;
+  const grand = innerWidth >= 1100 && innerHeight >= 560;
   const application = document.querySelector('.app');
   const echelle = Math.max(0.7, Math.min(innerWidth / 1920, innerHeight / 1080));
   document.documentElement.classList.toggle('ecran', grand);
@@ -168,7 +169,21 @@ document.querySelectorAll('.side img').forEach(image => {
   if (image.complete) verifier();
 });
 
+// Ecran designe au chat : onglet, puis projet ouvert s'il y en a un.
+function ecranCourant() {
+  const page = vue.page === 'fiche' ? 'jeux' : vue.page;
+  let element = vue.page === 'fiche' ? vue.id : '';
+  if (page === 'assets' && typeof etatAssets !== 'undefined') element = etatAssets.projet;
+  const nom = projets.find(p => p.id === element)?.nom || element;
+  return { id: element ? `${page}/${element}` : page, titre: element ? `${PAGES[page]} : ${nom}` : PAGES[page] };
+}
+
+function signalerEcran() {
+  window.dispatchEvent(new CustomEvent('ecran'));
+}
+
 function afficher() {
+  signalerEcran();
   const ecran = `${vue.page}|${vue.id}|${vue.onglet}`;
   const position = ecran === ecranAffiche ? panneauCentral()?.scrollTop : 0;
   ecranAffiche = ecran;

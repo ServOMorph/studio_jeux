@@ -101,6 +101,7 @@ function pageAssets() {
 
 function afficherAssets() {
   if (vue.page !== 'assets') return;
+  signalerEcran();
   const actif = document.activeElement?.id;
   const position = panneauCentral()?.id === 'assets-page' ? panneauCentral().scrollTop : 0;
   contenu.innerHTML = pageAssets();

@@ -1,13 +1,11 @@
 (() => {
   const formulaire = document.getElementById('chat-form');
   const champ = document.getElementById('chat-input');
-  const envoyer = document.getElementById('chat-envoyer');
   const micro = document.createElement('button');
   const lire = document.createElement('input');
   const etiquette = document.createElement('label');
   const info = document.createElement('p');
   let enregistreur = null;
-  let dernierLu = null;
 
   micro.type = 'button';
   micro.id = 'chat-micro';
@@ -22,7 +20,8 @@
   etiquette.className = 'lire';
   info.style.margin = '4px 0';
   document.getElementById('messages').style.height = '36vh';
-  formulaire.append(micro, etiquette, info);
+  document.getElementById('chat-boutons').append(micro);
+  formulaire.append(etiquette, info);
 
   async function enWav(blob) {
     const contexte = new AudioContext();
@@ -47,14 +46,13 @@
     return new Blob([vue.buffer], { type: 'audio/wav' });
   }
 
-  async function transcrire(blob) {
+  async function transcrire(blob, ecran) {
     micro.disabled = true;
     info.textContent = 'Transcription en cours...';
     try {
       const { texte } = await lireJson('/api/voix/transcrire', { method: 'POST', headers: { 'Content-Type': 'audio/wav' }, body: await enWav(blob) });
-      champ.value = `${champ.value} ${texte}`.trim();
       info.textContent = '';
-      if (!envoyer.disabled && champ.value) formulaire.requestSubmit();
+      window.dispatchEvent(new CustomEvent('chat:dicter', { detail: { ecran, texte } }));
     } catch (erreur) {
       info.textContent = `Voix indisponible : ${erreur.message}`;
     }
@@ -76,12 +74,13 @@
       const flux = await navigator.mediaDevices.getUserMedia({ audio: true });
       const morceaux = [];
       enregistreur = new MediaRecorder(flux);
+      const ecran = ecranCourant().id;
       enregistreur.ondataavailable = e => morceaux.push(e.data);
       enregistreur.onstop = () => {
         flux.getTracks().forEach(piste => piste.stop());
         enregistreur = null;
         micro.textContent = 'Micro';
-        transcrire(new Blob(morceaux));
+        transcrire(new Blob(morceaux), ecran);
       };
       enregistreur.start();
       micro.textContent = 'Arrêter';
@@ -104,10 +103,7 @@
     }
   }
 
-  window.addEventListener('chat:messages', e => {
-    const fini = e.detail.filter(m => m.role === 'assistant' && m.etat === 'terminee').at(-1);
-    const identifiant = fini ? fini.id : '';
-    if (dernierLu !== null && identifiant && identifiant !== dernierLu && lire.checked) dire(fini.texte);
-    dernierLu = identifiant;
+  window.addEventListener('chat:reponse', e => {
+    if (lire.checked) dire(e.detail.texte);
   });
 })();

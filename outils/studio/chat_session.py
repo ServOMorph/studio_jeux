@@ -32,5 +32,7 @@ if __name__ == "__main__":
         attendre()
     elif len(sys.argv) == 3 and sys.argv[1] == "repondre":
         appeler(f"{BASE}/{sys.argv[2]}/reponse", {"texte": sys.stdin.read()})
+    elif len(sys.argv) == 3 and sys.argv[1] == "ecrire":
+        appeler(f"{BASE}/ecrire", {"ecran": sys.argv[2], "texte": sys.stdin.read()})
     else:
-        sys.exit("usage : chat_session.py attendre | repondre <id>")
+        sys.exit("usage : chat_session.py attendre | repondre <id> | ecrire <ecran_id>")

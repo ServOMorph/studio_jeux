@@ -102,3 +102,20 @@ code{font:.9em Consolas,monospace;background:#fff4d8;padding:0 3px;border-radius
 @media(max-width:1100px){.panneau-chat,.panneau-chat.replie{width:100%}}
 .app{background:#022247 url('/img/fond.png') top center/100% auto repeat-y}
 .paper{border-image:url('/img/cadre-fiche.png') 80 / 26px stretch;background:radial-gradient(ellipse at center,#ffe7b3,#f3cf8a) padding-box}
+.action,.launch,.paper button.action{background-size:111% 136%;background-position:center;text-align:center}
+.version{margin-left:auto;font:13px Arial,sans-serif;opacity:.85}
+.case,#chat-lire{appearance:auto;color-scheme:light;width:18px;height:18px;padding:0;margin:0 4px 0 0;vertical-align:middle;accent-color:#011a37}
+.lire{display:block;margin:4px 0}
+.pastille{display:inline-block;font:bold 12px Arial,sans-serif;padding:2px 7px;border-radius:10px;background:#6b5a3a;color:#fff;vertical-align:middle}
+.pastille.p1{background:#9b2c1c}.pastille.p2{background:#9a5b00}
+.statut{font-size:.85em;font-style:italic;color:#5a4320}
+.cards{gap:14px}
+.card{border-width:20px;border-image-width:20px;padding:0 4px}
+.card h2{font-size:23px;line-height:1.15;min-height:0;margin:0 0 6px}
+.card .art{height:170px}
+.card .boutons{display:flex;justify-content:center;align-items:center;gap:6px;margin:-24px 0 4px;position:relative}
+.card .launch{display:inline-block;margin:0;min-width:0;font-size:21px;padding:9px 22px}
+.card .boutons .action{margin:0;padding:9px 16px}
+.card p{font-size:13px;margin:2px 0}
+.card pre{max-height:80px}
+li:has(>.case){list-style:none}

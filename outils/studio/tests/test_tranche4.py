@@ -7,7 +7,7 @@ from flask import Flask
 
 from phases import charger, modes_projet
 from routes_tranche4 import brancher
-from voix import Portail, texte_parle
+from voix import Portail, lisible, texte_parle
 
 WAV = b"RIFF\x00\x00\x00\x00WAVE" + b"\x00" * 40
 MESSAGE = '{"detail":{"motif_code":"session_inconnue","message":"Session inconnue."}}'
@@ -62,7 +62,9 @@ def test_refus_reprend_le_message_du_portail_sans_depot(studio):
     assert client.get("/api/voix/etat").get_json()["etat"] == "refusee"
     for reponse in (client.post("/api/voix/transcrire", data=WAV, content_type="audio/wav"),
                     client.post("/api/voix/lire", json={"texte": "salut"})):
-        assert reponse.status_code == 503 and reponse.get_json()["erreur"] == MESSAGE
+        erreur = reponse.get_json()["erreur"]
+        assert reponse.status_code == 503 and erreur.startswith("Session inconnue. Pour activer la voix")
+        assert "vram_lock.py" in erreur and "{" not in erreur
     assert not getattr(portail, "depose", False)
     portail.verrou.write_text('SESSIONS = {"studio_jeux"}\n', encoding="utf-8")
     etat = client.get("/api/voix/etat").get_json()
@@ -99,3 +101,10 @@ def test_modes_et_page_studio(studio):
     assert [m["valeur"] for m in modes_projet({})] == ["à définir"] * 4
     jeu = client.get("/api/studio").get_json()["jeux"][0]
     assert jeu["modes"][0]["valeur"] == "oui" and jeu["modes"][1]["valeur"] == "à définir"
+
+
+def test_message_lisible():
+    assert lisible("Portail VertIA arrêté.") == "Portail VertIA arrêté."
+    assert lisible("{abime") == "Le portail a refusé la demande."
+    assert lisible('{"detail": "introuvable"}') == "introuvable"
+    assert "lever la pause" in lisible("pause")

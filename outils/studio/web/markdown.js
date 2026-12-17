@@ -8,6 +8,25 @@ function enLigne(texte) {
     : echapper(morceau).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')).join('');
 }
 
+function marqueurs(texte) {
+  let reste = String(texte);
+  let debut = '';
+  const caseACocher = reste.match(/^\[([ xX])\]\s*/);
+  if (caseACocher) {
+    const cochee = caseACocher[1] !== ' ';
+    debut += `<input type="checkbox" class="case" disabled ${cochee ? 'checked' : ''} aria-label="${cochee ? 'fait' : 'à faire'}"> `;
+    reste = reste.slice(caseACocher[0].length);
+  }
+  const etiquette = reste.match(/^\[(P\d)((?:\|[^\]|]*)*)\]\s*/);
+  if (etiquette) {
+    debut += `<span class="pastille ${etiquette[1].toLowerCase()}">${etiquette[1]}</span> `;
+    const statuts = etiquette[2].split('|').filter(Boolean).map(x => x.startsWith('source=') ? `via ${x.slice(7)}` : x);
+    if (statuts.length) debut += `<span class="statut">${echapper(statuts.join(', '))}</span> `;
+    reste = reste.slice(etiquette[0].length);
+  }
+  return debut + enLigne(reste);
+}
+
 function markdown(texte) {
   const sortie = [];
   let paragraphe = [];
@@ -16,7 +35,7 @@ function markdown(texte) {
 
   function fermer() {
     if (paragraphe.length) sortie.push(`<p>${paragraphe.map(enLigne).join('<br>')}</p>`);
-    if (liste) sortie.push(`<${liste.type}>${liste.lignes.map(x => `<li>${enLigne(x)}</li>`).join('')}</${liste.type}>`);
+    if (liste) sortie.push(`<${liste.type}>${liste.lignes.map(x => `<li>${marqueurs(x)}</li>`).join('')}</${liste.type}>`);
     paragraphe = [];
     liste = null;
   }

@@ -52,6 +52,19 @@ def dernier_commit(dossier: Path) -> str:
     return sortie.stdout.strip() if sortie.returncode == 0 else ""
 
 
+def version(dossier: Path) -> dict:
+    try:
+        sortie = subprocess.run(
+            ["git", "-C", str(dossier), "log", "-1", "--format=%cI %h", "--", "."],
+            capture_output=True, text=True, timeout=10,
+            env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"},
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return {}
+    champs = sortie.stdout.split()
+    return {"date": champs[0], "commit": champs[1]} if sortie.returncode == 0 and len(champs) == 2 else {}
+
+
 def etat_projet(projet: dict) -> dict:
     dossier = Path(projet["dossier"])
     fichiers = projet.get("etat", {})

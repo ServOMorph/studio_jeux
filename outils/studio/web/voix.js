@@ -15,12 +15,11 @@
   micro.textContent = 'Micro';
   lire.type = 'checkbox';
   lire.id = 'chat-lire';
-  lire.style.width = 'auto';
   etiquette.append(lire, ' Lire les réponses');
   info.id = 'voix-info';
   info.className = 'muted';
   info.setAttribute('role', 'status');
-  etiquette.style.display = 'block';
+  etiquette.className = 'lire';
   info.style.margin = '4px 0';
   document.getElementById('messages').style.height = '36vh';
   formulaire.append(micro, etiquette, info);

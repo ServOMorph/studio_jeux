@@ -10,6 +10,13 @@ const esc = echapper;
 const STATUTS = { new: 'nouveau', in_analysis: 'en analyse', waiting_validation: 'à valider', resolved: 'résolu', blocked: 'bloqué' };
 const reponses = {};
 
+const LIBELLES = { termine: 'terminé', en_cours: 'en cours', en_attente: 'en attente' };
+
+function libelle(etat) {
+  const cle = String(etat || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s-]+/g, '_');
+  return LIBELLES[cle] || String(etat || '');
+}
+
 function titre(nom) {
   return esc(nom).replace(/_/g, '_<wbr>');
 }
@@ -24,7 +31,7 @@ function date(iso) {
 
 function liste(titre, elements) {
   if (!elements.length) return '';
-  return `<section class="box"><h2>${titre} (${elements.length})</h2><ul>${elements.map(x => `<li>${enLigne(x)}</li>`).join('')}</ul></section>`;
+  return `<section class="box"><h2>${titre} (${elements.length})</h2><ul>${elements.map(x => `<li>${marqueurs(x)}</li>`).join('')}</ul></section>`;
 }
 
 function manuels(sections) {
@@ -62,9 +69,9 @@ function carte(p) {
     e.actions.length ? `Actions ouvertes : ${e.actions.length}` : '',
     e.tests_manuels.length ? `Tests manuels : ${e.tests_manuels.length}` : '',
     e.dossier_present ? '' : 'Dossier introuvable'
-  ].filter(Boolean).map(x => `<p>${esc(x)}</p>`).join('');
+  ].filter(Boolean).map(esc).join(' &#183; ');
   return `<article class="card"><h2>${titre(p.nom)}</h2><div class="art" role="img" aria-label="Illustration d'ambiance" data-image="${esc(p.image)}"></div>`
-    + `<div>${boutons(p, 'launch')}</div>${resultat(p.id)}${infos}<button class="link" data-detail="${esc(p.id)}">Voir la fiche &#8594;</button></article>`;
+    + `<div class="boutons">${boutons(p, 'launch')}</div>${resultat(p.id)}<p>${infos}</p><button class="link" data-detail="${esc(p.id)}">Voir la fiche &#8594;</button></article>`;
 }
 
 function ongletRetours(p) {
@@ -89,10 +96,10 @@ function pageEquipe() {
   if (!equipe) return '<article class="paper"><h1>Équipe</h1><p>Lecture en cours.</p></article>';
   const blocs = equipe.map(a => {
     const activite = a.activite
-      ? `<p><strong>${esc(a.activite.etat || '')}</strong> : ${esc(a.activite.tache || '')} <span class="muted">(depuis ${esc(a.activite.depuis || '')})</span></p>`
+      ? `<p><strong>${esc(libelle(a.activite.etat))}</strong> : ${esc(a.activite.tache || '')} <span class="muted">(depuis ${esc(a.activite.depuis || '')})</span></p>`
       : '<p>Aucune activité déclarée.</p>';
     return `<section class="box"><h2>${esc(a.agent.toUpperCase())}</h2>${markdown(a.role)}<h3>Tâche déclarée</h3>${activite}`
-      + (a.actions.length ? `<h3>Actions ouvertes (${a.actions.length})</h3><ul>${a.actions.map(x => `<li>${enLigne(x)}</li>`).join('')}</ul>` : '')
+      + (a.actions.length ? `<h3>Actions ouvertes (${a.actions.length})</h3><ul>${a.actions.map(x => `<li>${marqueurs(x)}</li>`).join('')}</ul>` : '')
       + '</section>';
   });
   return `<article class="paper"><h1>Équipe</h1><div class="columns">${blocs.join('')}</div></article>`;
@@ -301,4 +308,14 @@ document.addEventListener('click', e => {
   window.scrollTo(0, 0);
 });
 
+async function afficherVersion() {
+  try {
+    const v = await lireJson('/api/version');
+    if (v.commit) document.getElementById('version').textContent = `Version du ${date(v.date)} (${v.commit})`;
+  } catch (erreur) {
+    console.error(erreur);
+  }
+}
+
+afficherVersion();
 charger().then(reprendreTaches);

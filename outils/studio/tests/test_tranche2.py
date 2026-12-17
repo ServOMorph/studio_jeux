@@ -194,3 +194,12 @@ def test_lancement_suivi_tant_que_le_jeu_tourne(tmp_path):
             break
         time.sleep(0.1)
     assert etat["etat"] == "terminee" and etat["code_retour"] == 0
+
+
+def test_version(tmp_path):
+    from etat import version
+    assert version(tmp_path / "absent") == {}
+    lu = version(ICI)
+    assert set(lu) == {"date", "commit"}
+    client = creer_app(donnees=tmp_path, dossier_sorties=tmp_path).test_client()
+    assert client.get("/api/version", headers={"Host": "localhost"}).get_json() == lu

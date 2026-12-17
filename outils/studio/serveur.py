@@ -7,7 +7,7 @@ from flask import Flask, abort, jsonify, request, send_from_directory
 
 from chat import Chat, ReponseEnCours
 from equipe import lire_equipe
-from etat import etat_projet
+from etat import etat_projet, version
 from retours import STATUTS, FichierIllisible, Retours, RetourInconnu
 from phases import modes_projet
 from routes_tranche4 import brancher
@@ -77,6 +77,10 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
     @app.get("/img/<path:nom>")
     def images(nom):
         return send_from_directory(IMAGES, nom)
+
+    @app.get("/api/version")
+    def version_studio():
+        return jsonify(version(ICI))
 
     @app.get("/api/projets")
     def liste():

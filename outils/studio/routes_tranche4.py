@@ -1,7 +1,7 @@
 from flask import Blueprint, Flask, Response, abort, jsonify, request
 
 from phases import charger, modes_projet
-from voix import TEXTE_MAX, Portail, VoixIndisponible, VoixOccupee
+from voix import TEXTE_MAX, Portail, VoixIndisponible, VoixOccupee, lisible
 
 SON_MAX = 10 * 1024 * 1024
 LECTURE_MAX = 64 * 1024
@@ -18,7 +18,7 @@ def brancher(app: Flask, projets: dict, portail: Portail | None = None) -> None:
         except VoixOccupee as erreur:
             return jsonify(erreur=str(erreur)), 409
         except VoixIndisponible as erreur:
-            return jsonify(erreur=str(erreur)), 503
+            return jsonify(erreur=lisible(str(erreur))), 503
 
     @routes.get("/api/voix/etat")
     def etat_voix():

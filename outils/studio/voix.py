@@ -43,6 +43,26 @@ def lire_transcription(chemins: list[Path]) -> str:
     raise VoixIndisponible("Le portail n'a rendu aucune transcription.")
 
 
+def lisible(message: str) -> str:
+    """Message destine a l'ecran : jamais de JSON brut, avec la marche a suivre pour un refus connu."""
+    texte, code = message.strip(), ""
+    if texte.startswith(("{", "[")):
+        try:
+            detail = json.loads(texte)
+            detail = detail.get("detail", detail)
+            if isinstance(detail, dict):
+                code = str(detail.get("motif_code", ""))
+                texte = str(detail.get("message") or code or "Le portail a refusé la demande.")
+            else:
+                texte = detail if isinstance(detail, str) else "Le portail a refusé la demande."
+        except (ValueError, AttributeError):
+            texte = "Le portail a refusé la demande."
+    if code == "session_inconnue" or "non déclarée" in texte or "pause" in (code + texte).lower():
+        texte += (f" Pour activer la voix : déclarer {SESSION} dans vram_lock.py de VertIA"
+                  " et lever la pause.")
+    return texte
+
+
 class Portail:
     def __init__(self, commande: list[str] | None = None, adresse: str = ADRESSE,
                  verrou: Path = VERTIA / "_orchestration" / "vram_lock.py"):
@@ -71,7 +91,7 @@ class Portail:
             return {"etat": "arrete", "raison": "Portail VertIA arrêté.", "bloquant": True}
         if self.session_declaree() is False:
             return {"etat": "refusee", "bloquant": True,
-                    "raison": f"Session « {SESSION} » non déclarée dans le verrou VertIA (vram_lock.py)."}
+                    "raison": lisible(f"Session « {SESSION} » non déclarée.")}
         return self.dernier or {"etat": "inconnu", "raison": "Aucun appel effectué depuis le démarrage."}
 
     def _appeler(self, capacite: str, *arguments: str) -> list[Path]:
@@ -90,7 +110,7 @@ class Portail:
             message = message or f"Code de retour {resultat.returncode}"
             if resultat.returncode == 5:
                 self._annuler(resultat.stderr)
-            self.dernier = {"etat": "refusee", "raison": message}
+            self.dernier = {"etat": "refusee", "raison": lisible(message)}
             raise VoixIndisponible(message)
         self.dernier = {"etat": "acceptee", "raison": "Dernier appel réussi."}
         return [Path(l.strip()) for l in resultat.stdout.splitlines() if l.strip()]

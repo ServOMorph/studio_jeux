@@ -1,7 +1,88 @@
 // Trois niveaux : ensemble, detail d'un element, document source. Chaque niveau est demande au clic.
-const orchestrateur = { ensemble: null, ouvert: null, detail: null, source: null, demande: 0 };
+const orchestrateur = { ensemble: null, ouvert: null, detail: null, source: null, demande: 0,
+  quotas: null, consigne: 'normal', quotasOuvert: false, quotasDate: 0, rythmeEnvoi: false, rythmeErreur: '', demandeQuotas: 0 };
 
 const nonDisponible = '<p class="muted">non disponible</p>';
+
+const RYTHMES = [
+  ['stop', 'Stop', "Finir l'étape en cours et attendre."],
+  ['ralenti', 'Ralentir', 'Un seul codeur, pas de contrôle réel coûteux.'],
+  ['normal', 'Accélérer', 'Rythme normal, consigne par défaut.'],
+  ['boost', 'Booster', 'Parallélisme maximal permis.']
+];
+const SERVICES_QUOTAS = [['claude', 'Claude'], ['opencode', 'opencode'], ['codex', 'Codex']];
+const MESURES_QUOTAS = [['5h', '5 h'], ['semaine', 'Semaine'], ['fable', 'Fable'], ['mois', 'Mois']];
+
+function trouveRythme(valeur) {
+  return RYTHMES.find(r => r[0] === valeur);
+}
+
+function textePourcent(valeur) {
+  return typeof valeur === 'number' && Number.isFinite(valeur) ? `${valeur} %` : 'inconnu';
+}
+
+function texteRemise(valeur) {
+  return typeof valeur === 'string' && valeur.length ? valeur : 'inconnu';
+}
+
+function texteReleve(quotas) {
+  const releve = quotas?.releve;
+  if (typeof releve === 'string' && releve.trim()) {
+    const date = new Date(releve);
+    if (!Number.isNaN(date.getTime())) return date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    return releve;
+  }
+  if (typeof releve === 'number' && Number.isFinite(releve)) {
+    const date = new Date(releve < 1e12 ? releve * 1000 : releve);
+    if (!Number.isNaN(date.getTime())) return date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  }
+  if (typeof quotas?.ageSecondes === 'number' && Number.isFinite(quotas.ageSecondes)) {
+    return `il y a ${Math.round(quotas.ageSecondes)} s`;
+  }
+  return 'inconnu';
+}
+
+function blocQuota(service) {
+  const nom = service?.nom || 'inconnu';
+  const niveau = typeof service?.niveau === 'string' && service.niveau.trim() ? service.niveau : 'inconnu';
+  const erreur = service?.erreur ? `<span class="orc-quota-erreur">${echapper(service.erreur)}</span>` : '';
+  const echec = niveau.toUpperCase() === 'ECHEC';
+  const mesures = echec ? '' : `<span class="orc-quotas-mesures">${MESURES_QUOTAS.map(([cle, libelle]) => {
+    const mesure = service?.mesures?.[cle];
+    const pourcent = textePourcent(mesure?.pourcent);
+    const remise = texteRemise(mesure?.remise_a_zero);
+    return `<span class="orc-mesure"><strong>${echapper(libelle)}</strong> : ${echapper(pourcent)} (remise à zéro : ${echapper(remise)})</span>`;
+  }).join('')}</span>`;
+  return `<div class="orc-quotas-service"><strong>${echapper(nom)}</strong><span class="pastille orc-niveau">${echapper(niveau)}</span>${erreur}${mesures}</div>`;
+}
+
+function contenuQuotas() {
+  const q = orchestrateur.quotas;
+  if (!q) return '<p class="muted orc-quotas-info">Lecture des quotas en cours.</p>';
+  if (q.erreur) return '<p class="muted orc-quotas-info">Quotas indisponibles.</p>';
+  const courant = trouveRythme(orchestrateur.consigne);
+  const boutons = RYTHMES.map(([valeur, libelle, sens]) => {
+    const actif = valeur === orchestrateur.consigne;
+    return `<button class="action orc-rythme" data-orc="rythme" data-valeur="${valeur}" aria-pressed="${actif}" title="${echapper(sens)}" ${orchestrateur.rythmeEnvoi ? 'disabled' : ''}>${libelle}</button>`;
+  }).join('');
+  const parNom = Object.fromEntries((q.services || []).map(s => [s.nom, s]));
+  const lignes = SERVICES_QUOTAS.map(([cle, nom]) => blocQuota({ ...(parNom[cle] || { nom }), nom }));
+  const perime = q.perime ? ' <strong class="orc-perime">(périmé)</strong>' : '';
+  const erreur = orchestrateur.rythmeErreur ? `<p class="orc-quota-erreur" role="alert">${echapper(orchestrateur.rythmeErreur)}</p>` : '';
+  return `<div class="orc-quotas-corps"><div class="orc-rythme-boutons">${boutons}</div>`
+    + `<p class="orc-quotas-info">Consigne : <strong>${courant ? echapper(courant[1]) : 'inconnu'}</strong> — ${echapper(courant ? courant[2] : 'Consigne inconnue.')}</p>`
+    + `<p class="orc-quotas-info">Dernier relevé : ${echapper(texteReleve(q))}${perime}</p>${erreur}`
+    + `${lignes.join('')}</div>`;
+}
+
+function panneauQuotas() {
+  const ouvert = orchestrateur.quotasOuvert;
+  const q = orchestrateur.quotas;
+  const resume = q && !q.erreur ? `Relevé ${texteReleve(q)}${q.perime ? ' (périmé)' : ''}` : '';
+  return `<section class="orc-quotas"><button class="orc-ligne orc-quotas-tete" data-orc="quotas" aria-expanded="${ouvert}">`
+    + `<strong>Quotas</strong><span class="orc-texte">${echapper(resume || 'Claude, opencode, Codex')} — consigne : ${echapper((trouveRythme(orchestrateur.consigne) || ['', 'inconnu'])[1])}</span>`
+    + `<span class="orc-etat">${ouvert ? 'Replier' : 'Déplier'}</span></button>${ouvert ? contenuQuotas() : ''}</section>`;
+}
 
 function tableauElements(liste, vide) {
   if (!liste) return nonDisponible;
@@ -26,7 +107,7 @@ function ensembleOrchestrateur(e) {
     ? e.tranches.map(t => `<button class="orc-ligne" data-orc="tranche" data-cle="${t.numero}"><strong>${t.numero}</strong>`
       + `<span class="orc-texte">${echapper(t.titre)}</span><span class="orc-statut orc-${t.statut}">${t.libelle}</span></button>`).join('')
     : nonDisponible;
-  return `<h2>Tâche en cours</h2>${tache}<div class="orc-colonnes"><div class="orc-cadre"><h2>Agents</h2>${agents}`
+  return `<h2>Tâche en cours</h2>${tache}${panneauQuotas()}<div class="orc-colonnes"><div class="orc-cadre"><h2>Agents</h2>${agents}`
     + `<h2>Ce qui vous attend</h2>${attente}</div><div class="orc-cadre" id="orc-tranches"><h2>Tranches</h2>${tranches}</div></div>`;
 }
 
@@ -95,6 +176,7 @@ async function chargerOrchestrateur() {
   const change = JSON.stringify(ensemble) !== JSON.stringify(orchestrateur.ensemble);
   orchestrateur.ensemble = ensemble;
   if (change && !orchestrateur.ouvert) redessinerOrchestrateur();
+  if (!orchestrateur.ouvert && Date.now() - orchestrateur.quotasDate > 30000) chargerQuotas();
 }
 
 async function lireNiveau(url) {
@@ -105,10 +187,53 @@ async function lireNiveau(url) {
   }
 }
 
+async function chargerQuotas() {
+  const demande = ++orchestrateur.demandeQuotas;
+  orchestrateur.quotasDate = Date.now();
+  const [quotas, rythme] = await Promise.all([lireNiveau('/api/quotas'), lireNiveau('/api/rythme')]);
+  if (demande !== orchestrateur.demandeQuotas) return;
+  const consigne = rythme && !rythme.erreur && trouveRythme(rythme.consigne) ? rythme.consigne : null;
+  const change = JSON.stringify(quotas) !== JSON.stringify(orchestrateur.quotas)
+    || (consigne !== null && consigne !== orchestrateur.consigne);
+  orchestrateur.quotas = quotas;
+  if (consigne !== null) orchestrateur.consigne = consigne;
+  if (change && vue.page === 'orchestrateur') redessinerOrchestrateur();
+}
+
+async function choisirRythme(valeur) {
+  if (orchestrateur.rythmeEnvoi || !trouveRythme(valeur)) return;
+  orchestrateur.rythmeEnvoi = true;
+  orchestrateur.rythmeErreur = '';
+  redessinerOrchestrateur();
+  try {
+    const reponse = await lireJson('/api/rythme', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ consigne: valeur })
+    });
+    orchestrateur.consigne = trouveRythme(reponse.consigne) ? reponse.consigne : valeur;
+  } catch (erreur) {
+    orchestrateur.rythmeErreur = erreur.message;
+  } finally {
+    orchestrateur.rythmeEnvoi = false;
+    redessinerOrchestrateur();
+  }
+}
+
 contenu.addEventListener('click', async e => {
   const cible = e.target.closest('[data-orc]');
-  if (!cible) return;
+  if (!cible || cible.disabled) return;
   const { orc, cle } = cible.dataset;
+  if (orc === 'quotas') {
+    orchestrateur.quotasOuvert = !orchestrateur.quotasOuvert;
+    redessinerOrchestrateur();
+    if (orchestrateur.quotasOuvert) chargerQuotas();
+    return;
+  }
+  if (orc === 'rythme') {
+    choisirRythme(cible.dataset.valeur);
+    return;
+  }
   const demande = ++orchestrateur.demande;
   if (orc === 'ensemble') Object.assign(orchestrateur, { ouvert: null, detail: null, source: null });
   else if (orc === 'detail') orchestrateur.source = null;

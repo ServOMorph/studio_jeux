@@ -238,6 +238,21 @@ html.ecran,html.ecran body{height:100%;overflow:hidden}
 .orc-en_cours{background:#9a5b00}.orc-livree{background:#1f5f7a}.orc-integree{background:#2f6b32}.orc-controlee{background:#1d4a22}
 .orc-fil{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
 .ecran .paper.orc .page-doc{max-height:none}
+/* Quotas et consigne de rythme dans l'Orchestrateur. */
+.orc-quotas{margin:0 0 8px}
+.orc-quotas-tete{margin:0}
+.orc-quotas-corps{margin-top:4px;padding:6px 8px;border:1px solid #bd8f47;border-radius:7px;background:#fff0c899}
+.orc-rythme-boutons{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 2px}
+.orc-rythme-boutons .action{font-size:max(15px,var(--mini));padding:7px 14px;margin:0}
+.orc-rythme-boutons .action[aria-pressed=true]{outline:3px solid #011a37;background:#f8b521;color:#011a37}
+.orc-quotas-info{font-size:max(14px,var(--mini));margin:3px 0;line-height:1.3}
+.orc-quotas-service{display:flex;gap:6px 10px;align-items:baseline;flex-wrap:wrap;padding:4px 0;border-top:1px solid #bd8f4766;font-size:max(14px,var(--mini));line-height:1.3}
+.orc-quotas-service>strong{flex:none;min-width:70px}
+.orc-niveau{flex:none}
+.orc-quotas-mesures{display:flex;flex-wrap:wrap;gap:2px 12px;flex:1;min-width:0}
+.orc-mesure{overflow-wrap:anywhere}
+.orc-quota-erreur{color:#9b2c1c;font-weight:bold;overflow-wrap:anywhere}
+.orc-perime{color:#9b2c1c}
 /* Manette : cadre de selection, bandeau, aide. */
 #manette-cadre{position:fixed;z-index:30;pointer-events:none;border:4px solid #ffc531;border-radius:10px;box-shadow:0 0 0 2px #011a37,0 0 14px 4px #ffb000aa}
 #manette-cadre.edition{border-style:dashed;border-color:#fff}

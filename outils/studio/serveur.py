@@ -16,6 +16,7 @@ from monde import brancher_monde
 from orchestrateur import brancher_orchestrateur, detail_tranche, vue_ensemble
 from retours import STATUTS, FichierIllisible, Retours, RetourInconnu
 from phases import modes_projet
+from quotas import brancher_quotas
 from routes_tranche4 import brancher
 from routes_assets import brancher_assets
 from atelier import brancher_atelier
@@ -24,7 +25,17 @@ from videos import brancher_videos
 from taches import TacheEnCours, Taches
 
 ICI = Path(__file__).resolve().parent
-IMAGES = ICI.parents[1] / "DESIGN" / "appli_studio" / "maquette" / "img"
+
+
+def _dossier_images(ici: Path) -> Path:
+    for parent in (ici.parents[1], *ici.parents):
+        candidat = parent / "DESIGN" / "appli_studio" / "maquette" / "img"
+        if candidat.is_dir():
+            return candidat
+    return ici.parents[1] / "DESIGN" / "appli_studio" / "maquette" / "img"
+
+
+IMAGES = _dossier_images(ICI)
 PORT = 4100
 TEXTE_MAX = 8000
 ECRAN_ID = re.compile(r"[a-z]{1,20}(/[A-Za-z0-9_.-]{1,64})?")
@@ -43,7 +54,8 @@ def image_presente(nom: str) -> str:
 
 def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | None = None,
               donnees: Path = ICI / "donnees", commande_chat: list[str] | None = None,
-              racine: Path = ICI.parents[1], port: int = PORT) -> Flask:
+              racine: Path = ICI.parents[1], port: int = PORT, quotas_url: str | None = None,
+              quotas_chemin: Path | str | None = None) -> Flask:
     app = Flask(__name__, static_folder=None)
     projets = charger_registre(Path(registre))
     taches = Taches(dossier_sorties)
@@ -299,6 +311,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
         return jsonify(lire_equipe(racine, donnees))
 
     brancher(app, projets)
+    brancher_quotas(app, donnees, quotas_url, quotas_chemin)
     brancher_captures(app, donnees)
     brancher_manette(app, donnees)
     brancher_videos(app, racine)

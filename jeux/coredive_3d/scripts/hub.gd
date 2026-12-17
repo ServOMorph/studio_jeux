@@ -10,7 +10,7 @@ var config := {}
 
 func _ready() -> void:
 	config = Donnees.dico("hub")
-	var theme := {"sol": "#3a3644", "sol2": "#22202a", "mur": "#34303e", "accent": "#ffb070", "brouillard": "#12101c", "densite": 0.022, "ambiante": "#6a6a90", "energie_ambiante": 0.55, "soleil": "#c8d6ff", "energie_soleil": 0.7, "ciel": "#07060c", "plafond": true}
+	var theme := {"sol": "#3a3644", "sol2": "#22202a", "mur": "#34303e", "accent": "#ffb070", "brouillard": "#12101c", "densite": 0.022, "ambiante": "#6a6a90", "energie_ambiante": 0.8, "soleil": "#c8d6ff", "energie_soleil": 1.0, "ciel": "#241c52", "plafond": false}
 	add_child(Fabrique.environnement(theme))
 	var rayon := float(config.get("rayon", 15.0))
 	var sol := Fabrique.materiau_roche(Color("#4a4458"), Color("#221f2c"), 0.14)

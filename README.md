@@ -14,7 +14,9 @@ Voir `ARCHITECTURE.md` : `DESIGN/` (design des jeux), `jeux/` (projets Godot), `
 `python run.py aide`
 
 ## État actuel
-Architecture du studio posée. Premier jeu `jeux/duel_clairiere` : duel PvP 3D à 2 joueurs, joué de
-bout en bout par des robots sur une seule machine (59 tests de règles, exécutable Windows).
-Non constaté : duel entre deux machines distantes, jeu au clavier et à la souris, voix du test commenté.
+Deux jeux :
+- `jeux/duel_clairiere` : duel PvP 3D à 2 joueurs, joué par des robots sur une seule machine ; duel distant non constaté.
+- `jeux/coredive_3d` : jeu solo en 3D (`python run_coredive.py aide`). Run complet joué par un robot avec aides de test ;
+  jamais essayé par un humain, pas équilibré, graphismes simples.
+
 Suivi : `roadmap_dynamique.md`, `tests_manuels.md`. Base de connaissances : `DOCUMENTATION/INDEX.md`.

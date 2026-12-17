@@ -4,7 +4,7 @@ var _pivot: Node3D
 var _temps := 0.0
 
 func _ready() -> void:
-	var theme := {"sol": "#2a2430", "mur": "#2a2430", "accent": "#7fd6ff", "brouillard": "#141022", "densite": 0.03, "ambiante": "#5a5a80", "energie_ambiante": 0.5, "soleil": "#bfd6ff", "energie_soleil": 0.6, "ciel": "#07060c", "plafond": true}
+	var theme := {"sol": "#2a2430", "mur": "#2a2430", "accent": "#7fd6ff", "brouillard": "#141022", "densite": 0.03, "ambiante": "#5a5a80", "energie_ambiante": 0.5, "soleil": "#bfd6ff", "energie_soleil": 0.6, "ciel": "#241c52", "plafond": false}
 	add_child(Fabrique.environnement(theme))
 	_pivot = Node3D.new()
 	add_child(_pivot)

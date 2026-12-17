@@ -53,7 +53,7 @@ Les dossiers « prévu » ne sont pas créés : ils le seront au premier besoin 
 | Projet | Demande | Statut |
 |---|---|---|
 | `jeux/duel_clairiere` | MVP : duel PvP 3D en ligne à 2 joueurs | jouable en automatique, à valider par deux humains distants |
-| `jeux/coredive_3d` | CoreDive Challenge en 3D (jeu solo, d'après `D:\ServOMorph\Jeu pour Nino`) | run complet joué par le robot avec aides de test ; jamais joué par un humain, pas d'exécutable |
+| `jeux/coredive_3d` | CoreDive Challenge en 3D (jeu solo, d'après `D:\ServOMorph\Jeu pour Nino`) | run complet joué par le robot avec aides de test ; jamais joué par un humain ; exécutable construit, jamais lancé |
 | `D:\ServOMorph\Jeux_Claude` | à intégrer au studio | système de test porté (`commun/`, `outils/playtest`) ; le jeu lui-même n'est pas déplacé |
 | `D:\ServOMorph\Ponganoid_v6` | à refaire et modifier | prévu, non analysé |
 | `D:\ServOMorph\Jeux_2D_Auto_Claude` | à revoir et intégrer | prévu, non analysé |

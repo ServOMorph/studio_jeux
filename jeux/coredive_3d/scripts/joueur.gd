@@ -63,8 +63,8 @@ func _ready() -> void:
 	if not skin.construire(String(config.get("modele", "paladin")), 1.8):
 		skin.add_child(Fabrique.piece("c", Vector3(0, 0.9, 0), Vector3(0.76, 1.8, 0.76), Fabrique.materiau(Color("#c8ccd8"), 0.5)))
 		skin.add_child(Fabrique.piece("b", Vector3(0, 1.5, -0.36), Vector3(0.4, 0.14, 0.1), Fabrique.materiau(Color("#52d6ff"), 0.3, 3.0)))
-	_lumiere = Fabrique.lueur(Color("#fff0d8"), 6.0, 0.55)
-	_lumiere.position = Vector3(0, 2.2, 0)
+	_lumiere = Fabrique.lueur(Color("#fff0d8"), 9.0, 1.3)
+	_lumiere.position = Vector3(0, 2.6, 1.2)
 	add_child(_lumiere)
 	_torche = Fabrique.lueur(Color("#ffb060"), float(Donnees.dico("outils")["torche"]["lumiere"]), 2.6, true)
 	_torche.position = Vector3(0.4, 2.0, -0.3)

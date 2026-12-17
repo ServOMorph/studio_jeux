@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.3 — 2026-12-17
+
+### Ajouté
+- Jeu `jeux/coredive_3d` (Godot 4.5) : HUB, 4 biomes, 4 boss, fabrication, Arène du Voile, cicatrices, Miroir du Noyau, menus, sons CC0, robot de parcours ; lanceur `run_coredive.py`.
+- Composants communs `commun/godot/addons/studio_monde3d`.
+- Design `DESIGN/coredive_3d/`, compte rendu de mission, commande `/lancement_fable`.
+
+### Modifié
+- Éclairage des scènes retouché après relecture des captures.
+
 ## v0.2 — 2026-12-16
 
 ### Ajouté

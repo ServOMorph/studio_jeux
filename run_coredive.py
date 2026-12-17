@@ -48,9 +48,11 @@ def main() -> int:
         binaire = console if console.exists() else EXE
         return subprocess.call([binaire.as_posix(), "--headless", "--", *(reste or ROBOT)])
     if commande == "captures":
-        dossier = reste[0] if reste else (RACINE / "_docs" / "captures_coredive_3d").as_posix()
+        libre = bool(reste) and not reste[0].startswith("--")
+        dossier = Path(reste[0]).resolve().as_posix() if libre else (RACINE / "_docs" / "captures_coredive_3d").as_posix()
+        reste = reste[1:] if libre else reste
         Path(dossier).mkdir(parents=True, exist_ok=True)
-        return subprocess.call([GODOT, "--path", JEU.as_posix(), "--", "--robot=captures", "--sans-sauvegarde", "--capture=" + dossier, *reste[1:]])
+        return subprocess.call([GODOT, "--path", JEU.as_posix(), "--", "--robot=captures", "--sans-sauvegarde", "--capture=" + dossier, *reste])
     if commande == "export":
         (JEU / "build").mkdir(exist_ok=True)
         godot("--headless", "--import")

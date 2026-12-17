@@ -10,7 +10,7 @@ var rayon := 17.0
 
 func _ready() -> void:
 	var voile := mode == "voile"
-	var theme := {"sol": "#2c2c3a", "sol2": "#15151c", "mur": "#30303c", "accent": "#b9c6ff" if voile else "#ff9a4a", "brouillard": "#0a0a14" if voile else "#1c0a06", "densite": 0.012, "ambiante": "#7a84b0" if voile else "#a06a50", "energie_ambiante": 0.6, "soleil": "#c8d0ff" if voile else "#ffb080", "energie_soleil": 0.8, "ciel": "#04040a" if voile else "#0a0302", "plafond": true}
+	var theme := {"sol": "#2c2c3a", "sol2": "#15151c", "mur": "#30303c", "accent": "#b9c6ff" if voile else "#ff9a4a", "brouillard": "#0a0a14" if voile else "#1c0a06", "densite": 0.012, "ambiante": "#7a84b0" if voile else "#a06a50", "energie_ambiante": 0.6, "soleil": "#c8d0ff" if voile else "#ffb080", "energie_soleil": 0.8, "ciel": "#1c2248" if voile else "#3a1408", "plafond": false}
 	add_child(Fabrique.environnement(theme))
 	var sol := Fabrique.materiau_roche(Color(String(theme["sol"])), Color(String(theme["sol2"])), 0.14)
 	var corps := StaticBody3D.new()

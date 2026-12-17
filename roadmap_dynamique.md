@@ -21,7 +21,7 @@ deux tâches), puis retirées d'ici.
 - (vide)
 
 ## En cours
-- (aucune — reprendre la première tâche faisable de « À faire ».)
+- (aucune) — CoreDive 3D en pause sur « stop jusqu'à la réinitialisation des quotas » (voir « En attente de moi »).
 
 ## À faire (par priorité)
 Chaque ligne : tâche · critère de fin · tests.
@@ -39,7 +39,12 @@ Décisions :
 - Adopter ou non les outils de `_docs/veille_github.md` (GUT, netfox, gdtoolkit, assets CC0) : aucun n'est installé.
 - Déclarer la session `studio_jeux` dans `vram_lock.py` (VertIA) pour la voix du test commenté.
 
+- CoreDive 3D : donner le signal de reprise après la réinitialisation des quotas (tranches F et G ; réserve de -5 levée). Compte rendu : `_docs/compte_rendu_mission_coredive_3d.md`.
+- CoreDive 3D : arrêter le suivi du Tableau de bord (`POST http://127.0.0.1:4000/api/pilotage/mission/arreter`, à lancer toi-même).
+- Valider ou corriger les 13 points « à valider » de `DESIGN/coredive_3d/gdd.md`.
+
 Essais / validations :
+- Les 7 contrôles « CoreDive 3D » de `tests_manuels.md` (jamais joué par un humain).
 - Les 6 contrôles de `tests_manuels.md`, dont le duel entre deux machines distantes (critère de réussite).
 
 Demandes d'autres sessions (jamais un accord, en attente de toi) :

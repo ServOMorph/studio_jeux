@@ -513,6 +513,14 @@ static func environnement(theme: Dictionary) -> Node3D:
 		soleil.directional_shadow_max_distance = 90.0
 		soleil.light_volumetric_fog_energy = 2.0
 		racine.add_child(soleil)
+	var appoint_energie := float(theme.get("energie_appoint", 0.3))
+	if appoint_energie > 0.0:
+		var appoint := DirectionalLight3D.new()
+		appoint.light_color = Color(String(theme.get("ambiante", "#808080"))).lightened(0.3)
+		appoint.light_energy = appoint_energie
+		appoint.rotation_degrees = Vector3(-28, 140, 0)
+		appoint.shadow_enabled = false
+		racine.add_child(appoint)
 	return racine
 
 static func teinter(noeud: Node, teinte: Color, spectral: bool) -> void:

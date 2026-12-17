@@ -13,3 +13,9 @@ jeux/*/.godot/
 jeux/*/build/
 jeux/*/assets/mixamo/
 *.fbx
+__pycache__/
+outils/bureau/donnees/
+CODEUR/atelier*/
+CODEUR/livraison_*/
+CODEUR/captures_*/
+TESTEUR/captures/

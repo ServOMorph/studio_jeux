@@ -18,6 +18,7 @@ from retours import STATUTS, FichierIllisible, Retours, RetourInconnu
 from phases import modes_projet
 from routes_tranche4 import brancher
 from routes_assets import brancher_assets
+from atelier import brancher_atelier
 from routes_documents import brancher_documents
 from videos import brancher_videos
 from taches import TacheEnCours, Taches
@@ -304,6 +305,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
     brancher_orchestrateur(app, racine, donnees)
     brancher_monde(app, racine, donnees, chat)
     brancher_assets(app, projets, donnees, Path(racine) / "jeux")
+    brancher_atelier(app, projets, donnees)
     brancher_documents(app, projets, racine)
     return app
 

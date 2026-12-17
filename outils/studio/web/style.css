@@ -431,3 +431,18 @@ html.manette:not(.ecran) body{padding-bottom:24px}
 .ecran .paper.consoles .consoles-corps{min-height:0}
 @media(max-width:900px){.consoles{grid-template-columns:1fr}}
 .titrage-cartes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
+.prompts-grille{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:16px;align-items:start}
+.prompts-modeles-liste{display:flex;flex-direction:column;gap:8px}
+.prompts-carte{display:flex;flex-direction:column;gap:2px;text-align:left;background:#fff0c899;border:1px solid #bd8f47;border-radius:8px;padding:8px 10px;color:#011a37;font-size:max(16px,var(--mini))}
+.prompts-carte[aria-pressed=true]{outline:3px solid #011a37;background:#fff8e6}
+.prompts-carte .muted{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prompts-champ{margin:8px 0}
+.prompts-champ textarea{min-height:64px}
+.prompts-apercu{max-height:240px;overflow:auto;background:#fff8e6;border:1px solid #997338;border-radius:5px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.prompts-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.prompts-actions .action.prompts-copier{font-size:max(20px,var(--mini));padding:12px 28px}
+.prompts-historique-liste{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.prompts-historique-item{text-align:left;background:#fff0c899;border:1px solid #bd8f47;border-radius:6px;padding:6px 8px;color:#011a37;font:inherit;font-size:max(15px,var(--mini))}
+.prompts-historique-item span{display:block}
+.prompts-editeur label{display:block;margin-top:6px}
+@media(max-width:900px){.prompts-grille{grid-template-columns:1fr}}

@@ -16,7 +16,8 @@ Suivre `_contexte/on_start.md`, section « Post-synthèse » : agents actifs du 
 
 ## lancer <quoi>
 1. **Choisir l'exécutant**, dans cet ordre, et l'annoncer en une ligne :
-   - tâche de code bornée, sans décision de conception : agent délégué opencode (ne coûte pas de quota Claude) ;
+   - texte court et répétitif sans donnée sensible (message de commit, résumé de journal, tri de messages, données de test) : LLM local par le portail VertIA, `python D:\ServOMorph\VertIA_v3\vertia_gen.py capacites` pour lire la capacité de texte disponible, puis `python D:\ServOMorph\VertIA_v3\vertia_gen.py <capacité> --session <session déclarée dans vram_lock.py> --prompt "<texte>"` ; 20 appels ou plus : un seul jeton GPU pour le lot. Jamais d'Ollama lancé hors portail. Si le portail ne répond pas, si la session n'est pas déclarée ou si une génération d'image ou de musique attend : passer à l'exécutant suivant et le dire ;
+   - tâche de code bornée, sans décision de conception : agent délégué opencode (ne coûte pas de quota Claude). Ses permissions (`opencode.json`) ne lui laissent lancer que `pytest`, `node --check` et `py_compile` : tout serveur d'essai, script ou contrôle Playwright demandé dans le brief reste à lancer par la session ;
    - agent permanent du registre : `python run_agents.py --seulement <id>` ;
    - tâche qui demande du jugement ou plusieurs lots : session Claude en fenêtre, modèle `sonnet` par défaut ; `opus` ou un autre modèle seulement si l'utilisateur le nomme.
 2. **Écrire le brief** dans `CODEUR/brief_<sujet>.md` (jamais un nom déjà pris : vérifier avec `ls` avant d'écrire). Il contient : la demande de l'utilisateur mot pour mot, le dossier d'écriture unique, les fichiers à lire d'abord, ce qui est à livrer, les tests, les interdits (commit, push, installation, réseau, arrêt de l'appli, `CLAUDE.md`, réglages), le rapport attendu et la commande de déclaration d'activité.

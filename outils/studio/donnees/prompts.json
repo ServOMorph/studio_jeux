@@ -1,0 +1,190 @@
+{
+	"modeles": [
+		{
+			"id": "claude-plan-implementation",
+			"nom": "Concevoir avec Claude, puis plan d'implémentation",
+			"destinataire": "Une conversation Claude",
+			"description": "Faire préciser le besoin, valider des choix, puis obtenir un plan d'implémentation autonome.",
+			"champs": [
+				{
+					"cle": "sujet",
+					"libelle": "Sujet",
+					"aide": "Ce que vous voulez concevoir ou réaliser, en une ou deux phrases.",
+					"defaut": "",
+					"long": false
+				},
+				{
+					"cle": "application",
+					"libelle": "Description de l'application",
+					"aide": "Contexte, publics, technologies et contraintes déjà connues.",
+					"defaut": "",
+					"long": true
+				},
+				{
+					"cle": "regles",
+					"libelle": "Règles à respecter",
+					"aide": "Habitudes, interdits, style et conventions de code.",
+					"defaut": "",
+					"long": true
+				},
+				{
+					"cle": "deroule",
+					"libelle": "Déroulé de travail",
+					"aide": "Comment vous voulez avancer avec l'assistant.",
+					"defaut": "Poser les questions une par une, attendre ma réponse, puis me proposer une liste de choix à valider point par point.",
+					"long": true
+				},
+				{
+					"cle": "livrable",
+					"libelle": "Contenu du livrable final",
+					"aide": "Ce que la conversation doit produire à la fin.",
+					"defaut": "Un plan d'implémentation autonome en Markdown, prêt à être confié à un agent de code, avec des emplacements « À RENSEIGNER » pour ce qui reste à préciser.",
+					"long": true
+				}
+			],
+			"gabarit": "Tu es mon partenaire de conception pour le projet suivant.\n\nSujet : {{sujet}}\n\nDescription de l'application :\n{{application}}\n\nRègles à respecter :\n{{regles}}\n\nDéroulé de travail demandé :\n{{deroule}}\n\nMéthode attendue :\n1. Avant de proposer quoi que ce soit, pose-moi tes questions une par une. Attends ma réponse avant de passer à la suivante.\n2. Quand le besoin est clair, présente-moi une liste de propositions numérotées à valider ou à ajuster. Ne commence pas la rédaction avant mon accord.\n3. Après validation, rédige le livrable final.\n\nLivrable final attendu :\n{{livrable}}\n\nLe livrable doit être autonome : il ne doit pas dépendre de notre conversation et doit contenir tous les éléments nécessaires pour être exécuté tel quel. Signale clairement chaque zone incertaine par un emplacement « À RENSEIGNER » plutôt que d'inventer une information."
+		},
+		{
+			"id": "images-4-propositions",
+			"nom": "Images de référence : 4 propositions numérotées",
+			"destinataire": "Générateur d'images",
+			"description": "Grille 2 × 2 de quatre propositions numérotées sur la capture jointe, dans le style de l'application.",
+			"champs": [
+				{
+					"cle": "element",
+					"libelle": "Élément à représenter",
+					"aide": "Objet, personnage, icône ou décor à décliner en quatre propositions.",
+					"defaut": "",
+					"long": false
+				},
+				{
+					"cle": "textes",
+					"libelle": "Textes à faire figurer",
+					"aide": "Mots ou libellés exacts à afficher, séparés par des virgules. Laisser vide si aucun.",
+					"defaut": "",
+					"long": false
+				}
+			],
+			"gabarit": "À partir de la capture d'écran jointe, crée une image de référence contenant une grille 2 × 2 de quatre propositions numérotées pour l'élément suivant : {{element}}.\n\nTextes à faire figurer exactement, sans faute : {{textes}}\n\nContraintes :\n- Une seule image divisée en quatre cases égales, sur une grille 2 × 2 lisible.\n- Numérote les cases de 1 à 4 : 1 en haut à gauche, 2 en haut à droite, 3 en bas à gauche, 4 en bas à droite. Chaque chiffre doit être grand, net et placé dans un coin de sa case.\n- Les quatre propositions doivent être distinctes et montrer des variantes du même élément.\n- Respecte scrupuleusement le style de l'application visible sur la capture : palette, matière, épaisseur des traits, éclairage et niveau de détail.\n- Pas de texte décoratif en dehors des textes demandés et des numéros.\n- Si un texte n'est pas fourni, n'en invente pas."
+		},
+		{
+			"id": "images-decliner",
+			"nom": "Images de référence : décliner la proposition choisie",
+			"destinataire": "Générateur d'images",
+			"description": "Reprendre la proposition retenue sur la grille et en produire des variantes ciblées.",
+			"champs": [
+				{
+					"cle": "numero",
+					"libelle": "Numéro de la proposition choisie",
+					"aide": "Chiffre de 1 à 4 correspondant à la proposition retenue sur la grille.",
+					"defaut": "1",
+					"long": false
+				},
+				{
+					"cle": "variations",
+					"libelle": "Aspects à faire varier",
+					"aide": "Ce qui doit changer entre les variantes : posture, matière, cadrage, palette...",
+					"defaut": "",
+					"long": true
+				}
+			],
+			"gabarit": "Reprends la proposition numéro {{numero}} de la grille de référence jointe et décline-la en plusieurs variantes cohérentes.\n\nAspects à faire varier : {{variations}}\n\nContraintes :\n- Conserve fidèlement le style de l'application et l'élément principal de la proposition choisie.\n- Fais varier uniquement les aspects demandés ; tout le reste garde la même direction artistique.\n- Présente les variantes sur une grille lisible, numérotées dans l'ordre de lecture.\n- Aucun texte en dehors de ceux déjà présents dans la proposition de départ, sauf demande contraire.\n- Si la capture ou le numéro choisi ne permet pas d'identifier la proposition, signale-le au lieu de deviner."
+		},
+		{
+			"id": "brief-agent-code",
+			"nom": "Brief pour un agent de code",
+			"destinataire": "Agent de code",
+			"description": "Brief complet et délimité à confier à un agent de code, avec tests et rapport attendus.",
+			"champs": [
+				{
+					"cle": "objectif",
+					"libelle": "Objectif",
+					"aide": "Résultat concret attendu, formulé en une ou deux phrases.",
+					"defaut": "",
+					"long": false
+				},
+				{
+					"cle": "dossier",
+					"libelle": "Dossier de travail",
+					"aide": "Chemin du dossier où l'agent doit travailler.",
+					"defaut": "",
+					"long": false
+				},
+				{
+					"cle": "fichiers",
+					"libelle": "Fichiers à toucher",
+					"aide": "Liste des fichiers autorisés. L'agent ne doit rien modifier ailleurs.",
+					"defaut": "",
+					"long": true
+				},
+				{
+					"cle": "livrable",
+					"libelle": "À livrer",
+					"aide": "Fonctionnalités, corrections ou fichiers attendus.",
+					"defaut": "",
+					"long": true
+				},
+				{
+					"cle": "tests",
+					"libelle": "Tests attendus",
+					"aide": "Commandes ou vérifications à lancer, et résultat attendu.",
+					"defaut": "",
+					"long": true
+				},
+				{
+					"cle": "interdits",
+					"libelle": "Interdits",
+					"aide": "Ce que l'agent ne doit pas faire : dépendances, commits, écritures hors périmètre...",
+					"defaut": "Aucun commit, aucun push, aucune nouvelle dépendance, aucune modification hors des fichiers listés.",
+					"long": true
+				},
+				{
+					"cle": "rapport",
+					"libelle": "Rapport attendu",
+					"aide": "Format et contenu du compte rendu final.",
+					"defaut": "Un rapport court : fichiers modifiés, vérifications lancées avec leur résultat, points ouverts.",
+					"long": true
+				}
+			],
+			"gabarit": "Tu interviens comme agent de code sur le projet situé dans : {{dossier}}\n\nObjectif :\n{{objectif}}\n\nFichiers que tu es autorisé à toucher :\n{{fichiers}}\n\nÀ livrer :\n{{livrable}}\n\nTests et vérifications attendus :\n{{tests}}\n\nInterdits :\n{{interdits}}\n\nMéthode :\n- Lis d'abord le code existant et respecte ses conventions et son style.\n- Ne modifie que les fichiers autorisés. Si une modification hors périmètre est nécessaire, signale-la sans y toucher.\n- N'affirme un résultat que si une commande l'établit. Distingue les faits vérifiés des hypothèses.\n\nRapport attendu à la fin :\n{{rapport}}"
+		},
+		{
+			"id": "recherche-documentaire",
+			"nom": "Recherche documentaire",
+			"destinataire": "Agent de recherche",
+			"description": "Poser une question documentée, avec périmètre et livrable clairs et des sources citées.",
+			"champs": [
+				{
+					"cle": "question",
+					"libelle": "Question",
+					"aide": "Question précise à instruire.",
+					"defaut": "",
+					"long": true
+				},
+				{
+					"cle": "perimetre",
+					"libelle": "Périmètre",
+					"aide": "Période, zone géographique, domaines et sources à privilégier ou à exclure.",
+					"defaut": "",
+					"long": true
+				},
+				{
+					"cle": "format",
+					"libelle": "Format du livrable",
+					"aide": "Structure et longueur attendues du document final.",
+					"defaut": "Une synthèse structurée en Markdown : réponse courte, développement par thèmes, puis liste des sources.",
+					"long": true
+				},
+				{
+					"cle": "exigences",
+					"libelle": "Exigences de sourcing",
+					"aide": "Règles sur les sources citées et la distinction entre faits et hypothèses.",
+					"defaut": "Chaque affirmation factuelle doit citer sa source précise (titre, auteur ou organisme, date, lien). Isole les hypothèses et les interprétations dans une partie dédiée, clairement distinguées des faits établis. Signale « À RENSEIGNER » quand l'information manque.",
+					"long": true
+				}
+			],
+			"gabarit": "Question à instruire :\n{{question}}\n\nPérimètre de la recherche :\n{{perimetre}}\n\nFormat du livrable attendu :\n{{format}}\n\nExigences de sourcing :\n{{exigences}}\n\nConsignes :\n- Isole les faits établis des hypothèses ou interprétations.\n- Cite les sources de façon vérifiable pour chaque fait important.\n- Si un point du périmètre est inaccessible ou incertain, indique-le explicitement.\n- Ne complète jamais une information manquante par une supposition présentée comme un fait."
+		}
+	],
+	"historique": []
+}

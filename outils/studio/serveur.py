@@ -27,6 +27,7 @@ from atelier import brancher_atelier
 from routes_documents import brancher_documents
 from ecrans import brancher_ecrans
 from videos import brancher_videos
+from prompts import brancher_prompts
 from titrages import brancher_titrages
 from vitesses import brancher_vitesses
 from taches import TacheEnCours, Taches
@@ -48,7 +49,7 @@ TEXTE_MAX = 8000
 ECRAN_ID = re.compile(r"[a-z]{1,20}(/[A-Za-z0-9_.-]{1,64})?")
 PAGES = {"jeux": "Jeux", "tests": "Tests", "equipe": "Équipe", "studio": "Studio", "assets": "Assets",
          "design": "Design", "orchestrateur": "Orchestrateur", "manette": "Manette", "videos": "Vidéos",
-         "rd": "R&D", "consoles": "Consoles", "titrage": "Titrage"}
+         "rd": "R&D", "consoles": "Consoles", "titrage": "Titrage", "prompts": "Prompts"}
 
 
 def charger_registre(chemin: Path) -> dict[str, dict]:
@@ -358,6 +359,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
     brancher_manette(app, donnees)
     brancher_videos(app, racine)
     brancher_titrages(app, donnees)
+    brancher_prompts(app, donnees)
     brancher_ecrans(app, donnees)
     brancher_orchestrateur(app, racine, donnees)
     brancher_permanents(app, donnees, racine)

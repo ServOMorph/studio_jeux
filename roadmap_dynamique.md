@@ -85,7 +85,7 @@ Décision de l'utilisateur du 2026-12-17. Toute la roadmap est ordonnée pour ce
 - 17 au 23/12 : présentation prioritaire (gel le 21 à 20 h) ; planning lisible dans C-Studio.
 - 24/12 au 05/01 : `duel_clairiere` et `coredive_3d` avancés puis livrés le 05/01 — ces deux dossiers restent intouchables pour cette session tant que l'utilisateur n'a pas levé l'interdit.
 - 06 au 10/01 : ajustements ; 11/01 : la surprise. VibeObs (« épicier ») teste et distribue les outils ; l'utilisateur gère quotas et vitesse.
-- Non décidé : relance des agents au démarrage de Windows (réglage machine, attend l'utilisateur).
+- Relance au démarrage de Windows : raccourci inscrit le 2026-12-17 (`run_demarrage.py`, ouvre la seule session « Studio Jeux »), essai réel à faire (`tests_manuels.md`). Jeu surprise du 11/01 : à la charge de Studio Jeux.
 
 ## À faire (par jour, puis par priorité)
 Chaque ligne : tâche · critère de fin · tests. P = pilote, S = session « Studio Jeux », U = utilisateur.

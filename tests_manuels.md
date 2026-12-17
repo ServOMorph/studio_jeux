@@ -64,3 +64,74 @@ Vérifié à ce jour : rien. Le robot ne réussit qu'avec invulnérabilité et d
 Fabriquer la corde, utiliser le grappin sur une ancre ; trouver une salle secrète ; vaincre un porteur ; utiliser un établi de biome.
 Attendu : chaque système fonctionne comme dans le design v3.
 Vérifié à ce jour : règles testées (tests automatiques) ; jamais utilisés en jeu par le robot (0 salle secrète visitée).
+
+## Application Studio Jeux — premier essai
+`python run_studio.py`. Ouvrir la fiche Nuit Cendrée, cliquer sur Lancer, jouer puis quitter ; envoyer un message dans le Chat, puis un second qui renvoie au premier.
+Attendu : fenêtre lisible sur l'écran principal, le jeu passe au premier plan, le second message garde le fil de la conversation.
+Vérifié à ce jour : lancement du jeu (menu affiché), un message au chat avec réponse ; premier plan et reprise de conversation non contrôlés.
+
+## Application Studio Jeux — retour vu depuis le jeu
+Dans Nuit Cendrée, menu pause, ouvrir les retours.
+Attendu : le retour « Essai Studio Jeux (à supprimer) » y figure.
+Vérifié à ce jour : visible par `tools/retours.py list` ; jamais regardé dans le jeu.
+
+## Application Studio Jeux — chat écrit depuis la fenêtre (critère 4)
+`python run_studio.py`. Dans le panneau Chat, envoyer une question sur le studio, puis une seconde qui renvoie à la première ; essayer « Nouvelle conversation ». Chaque message consomme l'abonnement.
+Attendu : réponses reçues et utiles, le fil est gardé, la nouvelle conversation repart de zéro.
+Vérifié à ce jour : un message et sa réponse (navigateur automatisé) ; la reprise au second message n'a jamais été essayée.
+
+## Application Studio Jeux — voix (critère 5)
+Préalables, à votre main : déclarer `studio_jeux` dans `vram_lock.py` et lever la pause VertIA. Puis bouton Micro, parler, « Arrêter » ; cocher « Lire les réponses ».
+Attendu : phrase transcrite et envoyée, réponse de Claude entendue.
+Vérifié à ce jour : seul le refus (session non déclarée) est affiché ; enregistrement, transcription et lecture jamais essayés en réel.
+
+## Application Studio Jeux — page Équipe (critère 6)
+Ouvrir Équipe pendant que des sessions travaillent.
+Attendu : on comprend qui travaille et sur quoi, et la page est jugée utile.
+Vérifié à ce jour : activités déclarées affichées ; utilité non jugée. La page montre ce qui a été déclaré, pas les sessions réellement ouvertes.
+
+## Application Studio Jeux — habillage et lisibilité
+Parcourir Jeux, une fiche, Tests, Équipe, Studio et le Chat sur votre écran principal ; relire la page Studio (proposition à valider).
+Attendu : texte lisible sur chaque cadre, habillage à votre goût, phases et métiers validés ou corrigés.
+Vérifié à ce jour : rien de coupé en 1920 de large ; goût et confort de lecture non jugés.
+
+## Application Studio Jeux — visionneuse 3D (confort)
+`python run_studio.py`, onglet Assets, « Voir en 3D » sur un modèle, puis un animé. Tourner à la souris, molette, lire une animation, changer l'échelle, fil de fer.
+Attendu : manipulation à la souris confortable, panneau lisible et peu gênant.
+Vérifié à ce jour : commandes actionnées par événements simulés seulement ; défauts connus dans `TESTEUR/bilan_tranche6.md`.
+
+## Application Studio Jeux — utilité de l'inventaire d'assets
+Onglet Assets : chercher un modèle dont vous avez besoin avec le filtre, regarder sa vignette et sa pastille de licence.
+Attendu : l'inventaire fait gagner du temps ; les mentions de licence sont comprises (« licence trouvée » ne veut pas dire libre d'usage).
+Vérifié à ce jour : liste, filtre et vignette fonctionnent ; utilité non jugée.
+
+## Application Studio Jeux — images et sons
+Onglet Assets, « 2D » : ouvrir une planche de sprites, saisir colonnes et images par seconde, « Jouer ». « Sons » : écouter un morceau.
+Attendu : animation correcte et lisible, son audible, licences comprises.
+Vérifié à ce jour : découpage et lecture constatés par navigateur automatisé ; rien écouté, confort non jugé.
+
+## Application Studio Jeux — lire les documents
+Fiche d'un jeu, onglet Documents, puis page Design : retrouver un document précis, suivre un renvoi « réf: », ouvrir la maquette.
+Attendu : texte agréable à lire, on trouve sans passer par l'explorateur de fichiers.
+Vérifié à ce jour : fonctionnement constaté par navigateur automatisé ; confort et utilité non jugés.
+
+## Application C-Studio — lisibilité et deux lancements
+Réduire la fenêtre vers 1280x720 et lire les cartes et les pastilles. Puis lancer `python run_studio.py` alors que la fenêtre est déjà ouverte.
+Attendu : petit texte lisible sans effort ; au second lancement, comportement qui vous convient.
+Vérifié à ce jour : tailles mesurées seulement (8 à 9 px pour le plus petit texte) ; second lancement jamais essayé.
+
+## Application C-Studio — bouton Capture et second lancement
+Dans le chat, « Capture », sélectionner une zone, revenir à la fenêtre. Puis lancer `python run_studio.py` alors qu'elle est ouverte.
+Attendu : la vignette apparaît dans le message ; le second lancement ramène la fenêtre existante sans en ouvrir une autre.
+Vérifié à ce jour : collage d'image simulé seulement ; bouton et second lancement jamais essayés.
+
+## Application C-Studio — manette réelle
+Brancher la manette, cliquer dans la fenêtre de C-Studio, naviguer entre les onglets, ouvrir une fiche, valider et revenir ; lancer un jeu et vérifier que l'application ne bouge plus.
+Attendu : boutons reconnus (sinon apprentissage dans l'onglet Manette), noms affichés justes, vitesse de répétition confortable, cadre de sélection visible.
+Vérifié à ce jour : fausse manette seulement.
+
+## Relance du studio à l'ouverture de Windows (2026-12-17)
+- Fermer puis rouvrir la session Windows (ou redémarrer le PC).
+- Attendu : environ 90 secondes après l'ouverture, une fenêtre PowerShell lance la session « Studio Jeux » en Fable, qui exécute `/start`.
+- Contrôle : une ligne « relance de la session » datée dans `_contexte/demarrage.log`.
+- Pour désactiver : supprimer le raccourci « C-Studio - relance du studio » du dossier Démarrage (`shell:startup`).

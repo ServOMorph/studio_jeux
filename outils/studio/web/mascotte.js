@@ -50,7 +50,7 @@ const BIENVENUE={
  publication:['Casque de pilote, contact... envol !','Fumée, décollage, tout va bien.','Cap sur la lune, moteur chaud !'],
  equipe:['Coucou l\'équipe ! Pancarte levée !','Grand coucou à tout le monde !','Je salue mes collègues, pancarte en main.'],
  parametres:['Grosse clé en main, un boulon à serrer !','Étincelles garanties, attention aux doigts !','Un quart de tour de plus...'],
- autre:['Je me promène par ici...','Oh, un onglet inconnu !','Je flâne, tranquillement.']
+ autre:['Je me promène par ici...','Je regarde ce que tu fais.','Je flâne, tranquillement.']
 };
 const GENERIQUES=['Aïe, mon antenne !','Encore un clic ?','Oh, ça picote !','Clic ! Clic ! Je suis réveillé.','Tu aimes les boutons, hein ?','Je rebondis à chaque clic !','Petit saut de surprise !','Ça fait du bien de cliquer.'];
 const LANCE=['C\'est parti ! Décollage !','Lancement ! Je saute de joie !','Trois, deux, un... jouez !','Grand saut activé !'];
@@ -98,18 +98,22 @@ const pick=list=>{
  return t;
 };
 
-const modeDeOnglet=t=>{
- if(t==='jeux'||t==='fiche')return 'jeux';
- if(t==='design'||t==='tests'||t==='publication'||t==='equipe'||t==='parametres')return t;
- return 'autre';
-};
+const MODES_APPLI={jeux:'jeux',fiche:'jeux',consoles:'jeux',manette:'jeux',tests:'tests',design:'design',assets:'design',titrage:'design',videos:'design',
+ equipe:'equipe',orchestrateur:'equipe',rd:'equipe',prompts:'equipe',studio:'parametres',planning:'parametres',miseenpage:'parametres',publication:'publication',parametres:'parametres'};
+const TITRES_APPLI={'jeux':'jeux','tests':'tests','equipe':'equipe','studio':'studio','assets':'assets','design':'design','videos':'videos','orchestrateur':'orchestrateur',
+ 'planning':'planning','agent r&d':'rd','r&d':'rd','consoles':'consoles','titrage':'titrage','prompts':'prompts','mise en page':'miseenpage','manette':'manette'};
+const modeDeOnglet=t=>MODES_APPLI[t]||'autre';
 
 const ongletCourant=()=>{
  let t=null;
  try{if(typeof current==='string'&&current)t=current}catch(e){}
  if(!t){
-  const b=document.querySelector('.side button.active');
+  const b=document.querySelector('[data-page].active,[data-page][aria-selected="true"]');
   if(b)t=b.dataset.page||null;
+ }
+ if(!t){
+  const titre=(document.getElementById('titre-page')?.textContent||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  t=TITRES_APPLI[titre]||null;
  }
  return t||'autre';
 };

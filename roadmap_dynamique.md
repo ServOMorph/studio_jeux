@@ -19,7 +19,7 @@ Format : `AAAA-MM-JJ · origine (moi / <session>) · demande · destination`.
 Les entrées sont triées dans « À faire », « En attente de moi » ou « Terminé » au plus vite (entre
 deux tâches), puis retirées d'ici.
 
-- 2026-12-17 · utilisateur (20:30, capture du menu) : trop d'onglets au premier niveau (15), les réorganiser en sous-onglets — choix « 5 groupes » fait, tranche 31 lancée chez opencode (20:53).
+- 2026-12-17 · utilisateur (20:30, capture du menu) : trop d'onglets au premier niveau (15), les réorganiser en sous-onglets — fait (7dcb8ff) : 5 groupes, 15 pages en sous-onglets, parcours automatique 30 passages sans accroc ; en ligne sans redémarrage.
 - 2026-12-17 · VibeObs (20:20, demande de l'utilisateur chez elle, confirmée ici à 20:25) : VibeObs et ses agents en direct dans le Monde (fichier d'état écrit chez elle), pont « Com SV » nommé — fait (34838b0, 08c3988), en ligne.
 - 2026-12-17 · utilisateur (20:02, capture) : déplacer la mascotte dans l'en-tête, à droite du titre d'onglet — fait (`outils/studio/web/mascotte.css`), capture vue sur Jeux et Orchestrateur.
 - 2026-12-17 · utilisateur (19:52) : arrêter les sessions Sonnet, ne garder que Fable — arrêt envoyé aux 6 sessions (pilote, DESIGN, maintenance, R&D, Nuit Cendrée, IA_Life) ; cette session reprend leurs tâches (P devient S) et délègue à opencode et Codex.
@@ -42,7 +42,7 @@ Décision de l'utilisateur du 2026-12-17. Toute la roadmap est ordonnée pour ce
 - Plan des réinitialisations (proposition, l'utilisateur déclenche) : n° 2 quand Fable ou la semaine bloque entre le 19 à 17 h et le gel du 21 (jamais dans les heures qui précèdent un samedi 17 h, la remise à zéro gratuite arrive) ; n° 3 entre le 26 à 17 h et le 31/12 pour le sprint Com SV. D'ici samedi 17 h : consommer Fable sans retenue (gratuit à la remise à zéro), Sonnet au rythme du repère. Avant chaque limite : instantané `reprise.py`, commit, puis attente.
 
 ## En cours
-- 20:55 (S) : tranche 31, menu en 5 groupes avec sous-onglets (choix de l'utilisateur ; opencode Go, `CODEUR/atelier_sous_onglets/`, brief `CODEUR/brief_tranche31_sous_onglets.md`, base 08c3988). Critère : 5 groupes au menu, 15 pages atteignables, aucun défilement. Tests : pytest, navigateur, parcours automatique (sélecteur à adapter). Ensuite : bulle « onglet inconnu » de la mascotte, rendus `doc_cstudio` et `fonds_cartes_integration`, `menu_titres.css` de DESIGN, tranche 29 lots 3 et 4, E8 à E12 (reprises du pilote).
+- 21:20 (S) : reprises du pilote, dans l'ordre : `menu_titres.css` et fonds de cartes de DESIGN (rendu opencode `fonds_cartes_integration`), guides `doc_cstudio` à relire, tranche 29 lots 3 et 4 (opencode), E8 à E12. Critère de chaque intégration : pytest, navigateur, parcours automatique sans accroc. À faire au prochain redémarrage accepté : rien d'autre que relancer le serveur (objet « sous-onglets » du catalogue de mise en page).
 
 ## Com SV (cadrage confirmé par l'utilisateur le 2026-12-17 à 19:12, planning commun : `D:\ServOMorph\VibeObs\_docs\com_sv\planning.md`)
 - 17 au 23/12 : présentation prioritaire (gel le 21 à 20 h) ; planning lisible dans C-Studio.

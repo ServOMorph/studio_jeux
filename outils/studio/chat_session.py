@@ -3,6 +3,8 @@ import sys
 import time
 import urllib.request
 
+from vitesses import DONNEES, lire_vitesse
+
 BASE = "http://127.0.0.1:4100/api/chat"
 
 
@@ -25,6 +27,13 @@ def attendre() -> None:
         time.sleep(1)
 
 
+def main(arguments: list[str], donnees=DONNEES) -> int:
+    if len(arguments) == 2 and arguments[0] == "vitesse":
+        print(lire_vitesse(donnees, arguments[1].strip().lower()))
+        return 0
+    sys.exit("usage : chat_session.py attendre | demandes | repondre <id> | ecrire <ecran_id> | vitesse <agent>")
+
+
 if __name__ == "__main__":
     sys.stdin.reconfigure(encoding="utf-8")
     sys.stdout.reconfigure(encoding="utf-8")
@@ -37,4 +46,4 @@ if __name__ == "__main__":
     elif len(sys.argv) == 3 and sys.argv[1] == "ecrire":
         appeler(f"{BASE}/ecrire", {"ecran": sys.argv[2], "texte": sys.stdin.read()})
     else:
-        sys.exit("usage : chat_session.py attendre | demandes | repondre <id> | ecrire <ecran_id>")
+        sys.exit(main(sys.argv[1:]))

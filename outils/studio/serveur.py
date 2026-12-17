@@ -23,6 +23,7 @@ from atelier import brancher_atelier
 from routes_documents import brancher_documents
 from ecrans import brancher_ecrans
 from videos import brancher_videos
+from vitesses import brancher_vitesses
 from taches import TacheEnCours, Taches
 
 ICI = Path(__file__).resolve().parent
@@ -320,6 +321,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
 
     brancher(app, projets)
     brancher_quotas(app, donnees, quotas_url, quotas_chemin)
+    brancher_vitesses(app, donnees)
     brancher_captures(app, donnees)
     brancher_manette(app, donnees)
     brancher_videos(app, racine)

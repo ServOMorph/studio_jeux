@@ -1,9 +1,17 @@
 // Trois niveaux : ensemble, detail d'un element, document source. Chaque niveau est demande au clic.
 const orchestrateur = { ensemble: null, ouvert: null, detail: null, source: null, demande: 0,
-  quotas: null, consigne: 'normal', quotasOuvert: false, quotasDate: 0, rythmeEnvoi: false, rythmeErreur: '', demandeQuotas: 0 };
+  quotas: null, consigne: 'normal', quotasOuvert: false, quotasDate: 0, demandeQuotas: 0,
+  vitesses: null, vitessesOuvert: false, vitessesDate: 0, vitessesErreur: '', vitesseEnvoi: false,
+  demandeVitesses: 0, groupesOuverts: {} };
 
 const nonDisponible = '<p class="muted">non disponible</p>';
 
+const VITESSES = [
+  ['stop', 'Stop'],
+  ['ralenti', 'Ralenti'],
+  ['normal', 'Normal'],
+  ['boost', 'Boost']
+];
 const RYTHMES = [
   ['stop', 'Stop', "Finir l'étape en cours et attendre."],
   ['ralenti', 'Ralentir', 'Un seul codeur, pas de contrôle réel coûteux.'],
@@ -61,17 +69,12 @@ function contenuQuotas() {
   if (!q) return '<p class="muted orc-quotas-info">Lecture des quotas en cours.</p>';
   if (q.erreur) return '<p class="muted orc-quotas-info">Quotas indisponibles.</p>';
   const courant = trouveRythme(orchestrateur.consigne);
-  const boutons = RYTHMES.map(([valeur, libelle, sens]) => {
-    const actif = valeur === orchestrateur.consigne;
-    return `<button class="action orc-rythme" data-orc="rythme" data-valeur="${valeur}" aria-pressed="${actif}" title="${echapper(sens)}" ${orchestrateur.rythmeEnvoi ? 'disabled' : ''}>${libelle}</button>`;
-  }).join('');
   const parNom = Object.fromEntries((q.services || []).map(s => [s.nom, s]));
   const lignes = SERVICES_QUOTAS.map(([cle, nom]) => blocQuota({ ...(parNom[cle] || { nom }), nom }));
   const perime = q.perime ? ' <strong class="orc-perime">(périmé)</strong>' : '';
-  const erreur = orchestrateur.rythmeErreur ? `<p class="orc-quota-erreur" role="alert">${echapper(orchestrateur.rythmeErreur)}</p>` : '';
-  return `<div class="orc-quotas-corps"><div class="orc-rythme-boutons">${boutons}</div>`
-    + `<p class="orc-quotas-info">Consigne : <strong>${courant ? echapper(courant[1]) : 'inconnu'}</strong> — ${echapper(courant ? courant[2] : 'Consigne inconnue.')}</p>`
-    + `<p class="orc-quotas-info">Dernier relevé : ${echapper(texteReleve(q))}${perime}</p>${erreur}`
+  return `<div class="orc-quotas-corps">`
+    + `<p class="orc-quotas-info">Consigne générale : <strong>${courant ? echapper(courant[1]) : 'inconnu'}</strong> — ${echapper(courant ? courant[2] : 'Consigne inconnue.')}</p>`
+    + `<p class="orc-quotas-info">Dernier relevé : ${echapper(texteReleve(q))}${perime}</p>`
     + `${lignes.join('')}</div>`;
 }
 
@@ -82,6 +85,87 @@ function panneauQuotas() {
   return `<section class="orc-quotas"><button class="orc-ligne orc-quotas-tete" data-orc="quotas" aria-expanded="${ouvert}">`
     + `<strong>Quotas</strong><span class="orc-texte">${echapper(resume || 'Claude, opencode, Codex')} — consigne : ${echapper((trouveRythme(orchestrateur.consigne) || ['', 'inconnu'])[1])}</span>`
     + `<span class="orc-etat">${ouvert ? 'Replier' : 'Déplier'}</span></button>${ouvert ? contenuQuotas() : ''}</section>`;
+}
+
+function libelleVitesse(valeur) {
+  return (VITESSES.find(v => v[0] === valeur) || ['', 'inconnu'])[1];
+}
+
+function boutonsVitesses(propre, cible, cle, avecHerite) {
+  const attributs = cle ? ` data-cle="${echapper(cle)}"` : '';
+  const boutons = VITESSES.map(([valeur, libelle]) => {
+    const actif = propre === valeur;
+    return `<button class="action orc-vitesse orc-v-${valeur}" data-orc="vitesse" data-cible="${cible}"${attributs} data-valeur="${valeur}" aria-pressed="${actif}" ${orchestrateur.vitesseEnvoi ? 'disabled' : ''}>${libelle}</button>`;
+  }).join('');
+  const herite = avecHerite
+    ? `<button class="action orc-vitesse orc-v-herite" data-orc="vitesse" data-cible="${cible}"${attributs} data-valeur="herite" aria-pressed="${propre === 'herite'}" ${orchestrateur.vitesseEnvoi ? 'disabled' : ''}>hérite</button>`
+    : '';
+  return `<span class="orc-vitesses-boutons">${boutons}${herite}</span>`;
+}
+
+function ligneGeneralVitesses(v) {
+  return `<div class="orc-vit-ligne orc-vit-general"><strong>Tout le studio</strong>`
+    + boutonsVitesses(v.general, 'general', '', false) + '</div>';
+}
+
+function ligneAgentVitesse(a, groupes) {
+  const nomGroupe = groupes.find(g => g.id === a.groupe)?.nom || '';
+  const origine = a.origine === 'groupe' ? `groupe ${nomGroupe}` : a.origine;
+  const effectif = `<span class="orc-vit-heritee orc-v-${a.consigne}">Effectif : <strong>${libelleVitesse(a.consigne)}</strong> (${echapper(origine)})</span>`;
+  const options = ['<option value="">Aucun groupe</option>'].concat(groupes.map(g =>
+    `<option value="${echapper(g.id)}"${a.groupe === g.id ? ' selected' : ''}>${echapper(g.nom)}</option>`)).join('');
+  const menu = `<select class="orc-vit-menu" data-orc="vitdeplacer" data-cle="${a.alias}" aria-label="Groupe de ${echapper(a.nom)}">${options}</select>`;
+  return `<div class="orc-vit-agent"><strong>${echapper(a.nom)}</strong>`
+    + boutonsVitesses(a.propre, 'agent', a.alias, true) + effectif + menu + '</div>';
+}
+
+function carteGroupeVitesses(v, g) {
+  const ouvert = Boolean(orchestrateur.groupesOuverts[g.id]);
+  const propre = g.consigne;
+  const effectif = propre === 'herite' ? v.general : propre;
+  const herite = propre === 'herite'
+    ? `<span class="orc-vit-heritee orc-v-${effectif}">Hérite du général : <strong>${libelleVitesse(effectif)}</strong></span>` : '';
+  const membres = g.agents.map(alias => v.agents.find(a => a.alias === alias)).filter(Boolean);
+  const lignes = membres.length
+    ? membres.map(a => ligneAgentVitesse(a, v.groupes)).join('')
+    : '<p class="muted orc-vit-vide">Aucun agent.</p>';
+  return `<section class="orc-vit-groupe"><div class="orc-vit-groupe-tete">`
+    + `<button class="link orc-vit-plier" data-orc="vitgroupe" data-cle="${echapper(g.id)}" aria-expanded="${ouvert}">${ouvert ? '▾' : '▸'} ${echapper(g.nom)}</button>`
+    + boutonsVitesses(propre, 'groupe', g.id, true) + herite + '</div>'
+    + (ouvert ? `<div class="orc-vit-membres">${lignes}`
+      + `<div class="orc-vit-actions"><button class="link" data-orc="vitrenommer" data-cle="${echapper(g.id)}">Renommer</button>`
+      + `<button class="link" data-orc="vitsupprimer" data-cle="${echapper(g.id)}">Supprimer</button></div></div>` : '')
+    + '</section>';
+}
+
+function carteSansGroupe(v) {
+  const groupes = new Set(v.groupes.flatMap(g => g.agents));
+  const libres = v.agents.filter(a => !groupes.has(a.alias));
+  if (!libres.length) return '';
+  return `<section class="orc-vit-groupe"><div class="orc-vit-groupe-tete"><strong class="orc-vit-sans">Sans groupe</strong></div>`
+    + libres.map(a => ligneAgentVitesse(a, v.groupes)).join('') + '</section>';
+}
+
+function contenuVitesses() {
+  const v = orchestrateur.vitesses;
+  if (!v) return '<p class="muted orc-quotas-info">Lecture des vitesses en cours.</p>';
+  if (v.erreur) return nonDisponible;
+  const erreur = orchestrateur.vitessesErreur
+    ? `<p class="orc-quota-erreur" role="alert">${echapper(orchestrateur.vitessesErreur)}</p>` : '';
+  return `<div class="orc-vitesses-corps"><p class="orc-vit-aide">Un clic règle la vitesse ; « hérite » suit le groupe ou le studio.</p>`
+    + ligneGeneralVitesses(v)
+    + `<div class="orc-vit-cartes">${v.groupes.map(g => carteGroupeVitesses(v, g)).join('')}${carteSansGroupe(v)}</div>`
+    + `<p class="orc-vit-creation"><button class="action orc-vit-creer" data-orc="vitcreer" ${orchestrateur.vitesseEnvoi ? 'disabled' : ''}>+ groupe</button></p>`
+    + `${erreur}</div>`;
+}
+
+function panneauVitesses() {
+  const ouvert = orchestrateur.vitessesOuvert;
+  const v = orchestrateur.vitesses;
+  const resume = v && !v.erreur ? `Général : ${libelleVitesse(v.general)}` : 'Par groupe et par agent';
+  return `<section class="orc-vitesses"><button class="orc-ligne orc-vitesses-tete" data-orc="vitesses" aria-expanded="${ouvert}">`
+    + `<strong>Vitesses</strong><span class="orc-texte">${echapper(resume)}</span>`
+    + `<span class="orc-etat">${ouvert ? 'Replier' : 'Déplier'}</span></button>${ouvert ? contenuVitesses() : ''}</section>`;
 }
 
 function tableauElements(liste, vide) {
@@ -111,7 +195,7 @@ function ensembleOrchestrateur(e) {
   const demandes = d
     ? `<button class="orc-ligne" data-orc="demandes"><strong>${d.total} demande(s)</strong><span class="orc-texte">${d.urgentes} urgente(s), ${d.rangees} rangée(s)</span></button>`
     : nonDisponible;
-  return `<section><h2>Tâche en cours</h2>${tache}</section>${panneauQuotas()}<div class="orc-colonnes"><div class="orc-cadre"><h2>Agents</h2>${agents}`
+  return `<section><h2>Tâche en cours</h2>${tache}</section>${panneauVitesses()}${panneauQuotas()}<div class="orc-colonnes"><div class="orc-cadre"><h2>Agents</h2>${agents}`
     + `<h2>Ce qui vous attend</h2>${attente}<h2>Demandes en attente</h2>${demandes}</div><div class="orc-cadre" id="orc-tranches"><h2>Tranches</h2>${tranches}</div></div>`;
 }
 
@@ -185,6 +269,7 @@ async function chargerOrchestrateur() {
   orchestrateur.ensemble = ensemble;
   if (change && !orchestrateur.ouvert) redessinerOrchestrateur();
   if (!orchestrateur.ouvert && Date.now() - orchestrateur.quotasDate > 30000) chargerQuotas();
+  if (!orchestrateur.ouvert && Date.now() - orchestrateur.vitessesDate > 30000) chargerVitesses();
 }
 
 async function lireNiveau(url) {
@@ -208,25 +293,63 @@ async function chargerQuotas() {
   if (change && vue.page === 'orchestrateur') redessinerOrchestrateur();
 }
 
-async function choisirRythme(valeur) {
-  if (orchestrateur.rythmeEnvoi || !trouveRythme(valeur)) return;
-  orchestrateur.rythmeEnvoi = true;
-  orchestrateur.rythmeErreur = '';
+async function chargerVitesses() {
+  const demande = ++orchestrateur.demandeVitesses;
+  orchestrateur.vitessesDate = Date.now();
+  const vitesses = await lireNiveau('/api/vitesses');
+  if (demande !== orchestrateur.demandeVitesses) return;
+  const change = JSON.stringify(vitesses) !== JSON.stringify(orchestrateur.vitesses);
+  orchestrateur.vitesses = vitesses;
+  if (vitesses && !vitesses.erreur && trouveRythme(vitesses.general)) orchestrateur.consigne = vitesses.general;
+  if (change && vue.page === 'orchestrateur') redessinerOrchestrateur();
+}
+
+async function envoyerVitesse(url, corps) {
+  if (orchestrateur.vitesseEnvoi) return;
+  orchestrateur.vitesseEnvoi = true;
+  orchestrateur.vitessesErreur = '';
   redessinerOrchestrateur();
   try {
-    const reponse = await lireJson('/api/rythme', {
+    await lireJson(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ consigne: valeur })
+      body: JSON.stringify(corps)
     });
-    orchestrateur.consigne = trouveRythme(reponse.consigne) ? reponse.consigne : valeur;
+    orchestrateur.vitessesDate = 0;
   } catch (erreur) {
-    orchestrateur.rythmeErreur = erreur.message;
+    orchestrateur.vitessesErreur = erreur.message;
   } finally {
-    orchestrateur.rythmeEnvoi = false;
+    orchestrateur.vitesseEnvoi = false;
+    await chargerVitesses();
     redessinerOrchestrateur();
   }
 }
+
+async function creerGroupeVitesses() {
+  const nom = window.prompt('Nom du nouveau groupe');
+  if (!nom || !nom.trim()) return;
+  await envoyerVitesse('/api/vitesses/groupes', { nom: nom.trim() });
+}
+
+async function renommerGroupeVitesses(identifiant) {
+  const groupe = orchestrateur.vitesses?.groupes.find(g => g.id === identifiant);
+  const nom = window.prompt('Nouveau nom du groupe', groupe?.nom || '');
+  if (!nom || !nom.trim()) return;
+  await envoyerVitesse(`/api/vitesses/groupes/${encodeURIComponent(identifiant)}/renommer`, { nom: nom.trim() });
+}
+
+async function supprimerGroupeVitesses(identifiant) {
+  const groupe = orchestrateur.vitesses?.groupes.find(g => g.id === identifiant);
+  if (!window.confirm(`Supprimer le groupe « ${groupe?.nom || identifiant} » ?`)) return;
+  delete orchestrateur.groupesOuverts[identifiant];
+  await envoyerVitesse(`/api/vitesses/groupes/${encodeURIComponent(identifiant)}/supprimer`, {});
+}
+
+contenu.addEventListener('change', e => {
+  const menu = e.target.closest('[data-orc="vitdeplacer"]');
+  if (!menu) return;
+  envoyerVitesse(`/api/vitesses/agents/${encodeURIComponent(menu.dataset.cle)}/groupe`, { groupe: menu.value || null });
+});
 
 contenu.addEventListener('click', async e => {
   const cible = e.target.closest('[data-orc]');
@@ -238,10 +361,38 @@ contenu.addEventListener('click', async e => {
     if (orchestrateur.quotasOuvert) chargerQuotas();
     return;
   }
-  if (orc === 'rythme') {
-    choisirRythme(cible.dataset.valeur);
+  if (orc === 'vitesses') {
+    orchestrateur.vitessesOuvert = !orchestrateur.vitessesOuvert;
+    redessinerOrchestrateur();
+    if (orchestrateur.vitessesOuvert) chargerVitesses();
     return;
   }
+  if (orc === 'vitgroupe') {
+    orchestrateur.groupesOuverts[cle] = !orchestrateur.groupesOuverts[cle];
+    redessinerOrchestrateur();
+    return;
+  }
+  if (orc === 'vitesse') {
+    const valeur = cible.dataset.valeur;
+    const cibleVitesse = cible.dataset.cible;
+    if (cibleVitesse === 'general') await envoyerVitesse('/api/vitesses/general', { consigne: valeur });
+    else if (cibleVitesse === 'groupe') await envoyerVitesse(`/api/vitesses/groupes/${encodeURIComponent(cle)}/consigne`, { consigne: valeur });
+    else if (cibleVitesse === 'agent') await envoyerVitesse(`/api/vitesses/agents/${encodeURIComponent(cle)}`, { consigne: valeur });
+    return;
+  }
+  if (orc === 'vitcreer') {
+    await creerGroupeVitesses();
+    return;
+  }
+  if (orc === 'vitrenommer') {
+    await renommerGroupeVitesses(cle);
+    return;
+  }
+  if (orc === 'vitsupprimer') {
+    await supprimerGroupeVitesses(cle);
+    return;
+  }
+  if (orc === 'vitdeplacer') return;
   const demande = ++orchestrateur.demande;
   if (orc === 'ensemble') Object.assign(orchestrateur, { ouvert: null, detail: null, source: null });
   else if (orc === 'detail') orchestrateur.source = null;

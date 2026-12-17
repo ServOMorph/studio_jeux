@@ -253,6 +253,36 @@ html.ecran,html.ecran body{height:100%;overflow:hidden}
 .orc-mesure{overflow-wrap:anywhere}
 .orc-quota-erreur{color:#9b2c1c;font-weight:bold;overflow-wrap:anywhere}
 .orc-perime{color:#9b2c1c}
+/* Vitesses par groupe et par agent. */
+.orc-vitesses{margin:0 0 8px}
+.orc-vitesses-tete{margin:0}
+.orc-vitesses-corps{margin-top:4px;padding:6px 8px;border:1px solid #bd8f47;border-radius:7px;background:#fff0c899}
+.orc-vit-aide{font-size:max(13px,var(--mini));margin:2px 0 5px;line-height:1.25}
+.orc-vit-ligne{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 6px;border:1px solid #bd8f47;border-radius:7px;background:#fff8e6aa;margin:0 0 6px}
+.orc-vit-general>strong{flex:none;min-width:120px;font-size:max(16px,var(--mini))}
+.orc-vit-cartes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.orc-vit-groupe{border:1px solid #bd8f47;border-radius:7px;background:#fff8e6aa;padding:5px 8px;min-width:0}
+.orc-vit-groupe-tete{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.orc-vit-plier{font-size:max(15px,var(--mini));padding:2px 4px;flex:none;text-align:left}
+.orc-vit-sans{font-size:max(16px,var(--mini))}
+.orc-vit-vide{margin:4px 0;font-size:max(13px,var(--mini))}
+.orc-vit-heritee{font-size:max(13px,var(--mini));font-style:italic;opacity:.7;border:1px dashed currentColor;border-radius:8px;padding:1px 6px;color:#011a37;white-space:nowrap}
+.orc-vit-heritee.orc-v-stop{color:#9b2c1c}.orc-vit-heritee.orc-v-ralenti{color:#9a5b00}
+.orc-vit-heritee.orc-v-normal{color:#4a4030}.orc-vit-heritee.orc-v-boost{color:#1d5a22}
+.orc-vit-agent{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:5px 0;border-top:1px solid #bd8f4766}
+.orc-vit-agent>strong{flex:none;min-width:92px;font-size:max(15px,var(--mini))}
+.orc-vit-actions{display:flex;gap:8px;flex-wrap:wrap;padding-top:3px;border-top:1px solid #bd8f4766}
+.orc-vit-actions .link{font-size:max(13px,var(--mini));padding:2px 4px}
+.orc-vit-creation{margin:6px 0 0}
+.orc-vit-menu{font-size:max(13px,var(--mini));padding:2px 4px;margin:0;max-width:150px;width:auto}
+.orc-vitesses-boutons{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center}
+.orc-vitesse{padding:5px 10px!important;margin:0!important;min-width:0;font-size:max(14px,var(--mini))!important;border:2px solid #60431c!important;line-height:1.15}
+.paper .orc-v-stop[aria-pressed=true]{background:#9b2c1c;color:#fff}
+.paper .orc-v-ralenti[aria-pressed=true]{background:#c46a00;color:#fff}
+.paper .orc-v-normal[aria-pressed=true]{background:#e8d9b5;color:#011a37;outline:2px solid #60431c}
+.paper .orc-v-boost[aria-pressed=true]{background:#2f6b32;color:#fff}
+.paper .orc-v-herite[aria-pressed=true]{background:#8c7a5b;color:#fff}
+.orc-vit-creer{font-size:max(14px,var(--mini));padding:6px 14px}
 /* Manette : cadre de selection, bandeau, aide. */
 #manette-cadre{position:fixed;z-index:30;pointer-events:none;border:4px solid #ffc531;border-radius:10px;box-shadow:0 0 0 2px #011a37,0 0 14px 4px #ffb000aa}
 #manette-cadre.edition{border-style:dashed;border-color:#fff}

@@ -1,6 +1,15 @@
-# Point de reprise de l'équipe — 2026-12-17 18:06
+# Point de reprise de l'équipe — 2026-12-17 18:28
 
 Sauvegarde dynamique : réécrite par la session « Studio Jeux » à chaque étape importante ; chaque agent tient la sienne dans son propre journal (ligne « REPRISE »). Pour repartir : `/start`, lire ce fichier, puis `python run_agents.py --liste` et `python run_agents.py --sauf <présents>`.
+
+## Mise à jour de 18:28
+- Décisions de l'utilisateur : aller jusqu'à la limite des quotas, /close après sa réinitialisation (elle vaut pour Fable) ; sessions Sonnet en PAUSE (pilote, DESIGN, maintenance, R&D, Nuit Cendrée, IA_Life, Sonnet tranche 29), reprise sur mon message « reprise » ; la session Studio Jeux (Fable) intègre et commite ; déléguer au maximum à opencode (8 en parallèle au plus).
+- Quotas 18:26 : Claude 5 h 53 %, semaine 94 %, Fable 95 %.
+- Commits de cette session : 1b5a059 (overlays, lanceur, briefs), 5d40962 (tranche 27 Prompts, intégrée, 279 tests ; visible après redémarrage de l'appli).
+- Tranche 29 : lot 1 écrit par Sonnet et contrôlé par moi (305 tests, navigateur) dans `CODEUR/atelier_editeur_ui/studio`, NON intégré ; lot 2 chez opencode (brief `CODEUR/brief_tranche29_lot2.md`) dans le même atelier ; à intégrer ensemble par fusion à trois (base : commit 3fb2862 pour cet atelier, à vérifier), puis lots 3 et 4.
+- opencode en cours (rapports dans `_codex/runs/20261217_18*`) : reprise_auto, tranche29_lot2, parcours_auto, prevol_jeux, doc_cstudio, fonds_cartes_integration, monde_gaming (DESIGN). opencode ne peut lancer que pytest, node --check, py_compile : les scripts, serveurs d'essai et contrôles Playwright des briefs sont à lancer par la session.
+- Méthode d'intégration : `git merge-file -p <appli> <base git show> <atelier>` fichier par fichier, pytest dans `outils/studio`, serveur d'essai sur un port libre (4133), capture, commit.
+- Portail VertIA saturé par le lot de DESIGN (réponses intermittentes) ; `studio_jeux` sera déclarée après ce lot (décision de l'utilisateur chez VertIA).
 
 ## Quotas au relevé de 18:04
 Claude 5 h 45 %, semaine 93 %, Fable 94 % (seuil d'arrêt convenu), niveau RESERVE ; Codex 5 %/43 % ; opencode 0 %.

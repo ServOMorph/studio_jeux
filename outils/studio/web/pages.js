@@ -127,7 +127,10 @@ const pages = (() => {
     observateurs.forEach(o => o.disconnect());
     effacer();
     if (document.documentElement.classList.contains('ecran')) {
+      // Les decalages de la mise en page ne comptent pas dans le debordement.
+      document.documentElement.classList.add('mep-mesure');
       document.querySelectorAll(CADRES).forEach(paginer);
+      document.documentElement.classList.remove('mep-mesure');
     }
     observer();
   }

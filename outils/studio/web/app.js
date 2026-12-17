@@ -7,7 +7,7 @@ let projets = [];
 let vue = { page: 'jeux', id: null };
 
 const esc = echapper;
-const PAGES = { jeux: 'Jeux', tests: 'Tests', equipe: 'Équipe', studio: 'Studio', assets: 'Assets', design: 'Design', orchestrateur: 'Orchestrateur', manette: 'Manette', videos: 'Vidéos', rd: 'R&D', consoles: 'Consoles', titrage: 'Titrage', prompts: 'Prompts' };
+const PAGES = { jeux: 'Jeux', tests: 'Tests', equipe: 'Équipe', studio: 'Studio', assets: 'Assets', design: 'Design', orchestrateur: 'Orchestrateur', manette: 'Manette', videos: 'Vidéos', rd: 'R&D', consoles: 'Consoles', titrage: 'Titrage', prompts: 'Prompts', miseenpage: 'Mise en page' };
 const STATUTS = { new: 'nouveau', in_analysis: 'en analyse', waiting_validation: 'à valider', resolved: 'résolu', blocked: 'bloqué' };
 const reponses = {};
 
@@ -101,7 +101,7 @@ function ongletRetours(p) {
 }
 
 function pageEquipe() {
-  if (!equipe) return '<article class="paper"><h1>Équipe</h1><p>Lecture en cours.</p></article>';
+  if (!equipe) return '<article class="paper" data-ui="panneau"><h1>Équipe</h1><p>Lecture en cours.</p></article>';
   const blocs = equipe.map(a => {
     const activite = a.activite
       ? `<p><strong>${esc(libelle(a.activite.etat))}</strong> : ${esc(a.activite.tache || '')} <span class="muted">(depuis ${esc(a.activite.depuis || '')})</span></p>`
@@ -110,7 +110,7 @@ function pageEquipe() {
       + (a.actions.length ? `<h3 data-pli-replie>Actions ouvertes (${a.actions.length})</h3><ul>${a.actions.map(x => `<li>${marqueurs(x)}</li>`).join('')}</ul>` : '')
       + '</section>';
   });
-  return `<article class="paper equipe"><h1>Équipe</h1><div class="columns">${blocs.join('')}</div></article>`;
+  return `<article class="paper equipe" data-ui="panneau"><h1>Équipe</h1><div class="columns" data-ui="colonnes">${blocs.join('')}</div></article>`;
 }
 
 function fiche(p) {
@@ -134,7 +134,7 @@ function tests() {
   const blocs = projets.filter(p => p.etat.tests_manuels.length || p.peut_tester).map(p =>
     `<h2>${titre(p.nom)}</h2><p>${boutonTester(p)}`
     + `<button class="link" data-detail="${esc(p.id)}">Voir la fiche &#8594;</button></p>${resultat(p.id)}${manuels(p.etat.tests_manuels)}`);
-  return `<article class="paper"><h1>Tests</h1>${blocs.join('')}</article>`;
+  return `<article class="paper" data-ui="panneau"><h1>Tests</h1>${blocs.join('')}</article>`;
 }
 
 // Le panneau central defile a la place de la page : un nouveau rendu du meme ecran garde sa position.
@@ -212,12 +212,13 @@ function afficher() {
   else if (vue.page === 'consoles') { if (!document.getElementById('consoles-page')) { contenu.innerHTML = pageConsoles(); dessinerConsoles(); } }
   else if (vue.page === 'titrage') { if (!document.getElementById('titrage-page')) { contenu.innerHTML = pageTitrage(); dessinerTitrage(); } }
   else if (vue.page === 'prompts') { if (!document.getElementById('prompts-page')) { contenu.innerHTML = pagePrompts(); dessinerPrompts(); } }
+  else if (vue.page === 'miseenpage') { if (!document.getElementById('mep-page')) { contenu.innerHTML = pageMiseEnPage(); dessinerMiseEnPage(); } }
   else if (vue.page === 'manette') contenu.innerHTML = typeof pad !== 'undefined' ? pad.pageReglage() : '';
   else if (vue.page === 'assets') { if (!document.getElementById('assets-page')) contenu.innerHTML = pageAssets(); }
   else {
     const filtre = localStorage.getItem('en_dev') === '1';
-    contenu.innerHTML = `<p class="filtre-jeux"><button type="button" data-filtre-dev aria-pressed="${filtre}">En cours de dev</button></p>`
-      + `<div class="cards">${projets.filter(p => !filtre || p.en_dev).map(carte).join('')}</div>`;
+    contenu.innerHTML = `<p class="filtre-jeux" data-ui="filtre"><button type="button" data-filtre-dev aria-pressed="${filtre}">En cours de dev</button></p>`
+      + `<div class="cards" data-ui="cartes">${projets.filter(p => !filtre || p.en_dev).map(carte).join('')}</div>`;
   }
   contenu.querySelectorAll('[data-image]').forEach(n => { n.style.backgroundImage = `url("/img/${encodeURIComponent(n.dataset.image)}")`; });
   if (actif) document.getElementById(actif)?.focus();
@@ -404,6 +405,7 @@ document.addEventListener('click', e => {
   if (vue.page === 'consoles') chargerConsoles();
   if (vue.page === 'titrage') chargerTitrage();
   if (vue.page === 'prompts') chargerPrompts();
+  if (vue.page === 'miseenpage') chargerMiseEnPage();
   haut();
 });
 

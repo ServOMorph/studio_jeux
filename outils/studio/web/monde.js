@@ -26,17 +26,18 @@ const monde = (() => {
 
   const racine = document.createElement('article');
   racine.className = 'paper monde';
+  racine.dataset.ui = 'monde';
   racine.dataset.repere = 'monde';
-  racine.innerHTML = `<div class="monde-barre"><h1>Monde des agents</h1>
+  racine.innerHTML = `<div class="monde-barre" data-ui="monde-barre"><h1>Monde des agents</h1>
 <button type="button" class="action" data-monde="zoom-moins" aria-label="Dézoomer">-</button>
 <button type="button" class="action" data-monde="zoom-plus" aria-label="Zoomer">+</button>
 <button type="button" class="action" data-monde="centrer">Recentrer</button>
 <button type="button" class="action" data-monde="classique">Tranches et attente</button></div>
 <div class="monde-corps">
-<section class="monde-plan" data-panneau="plan"><button type="button" class="monde-titre" data-monde="plier" aria-expanded="true">Plan</button>
+<section class="monde-plan" data-ui="monde-plan" data-panneau="plan"><button type="button" class="monde-titre" data-monde="plier" aria-expanded="true">Plan</button>
 <div class="monde-contenu"><canvas aria-label="Plan des agents : glisser ou flèches pour se déplacer, molette pour zoomer"></canvas>
 <p class="monde-legende">Trait plein : zone parente. Pointillé : tâches confiées par le PILOTE. Flèches, ZQSD ou stick droit : se déplacer ; gâchettes : zoom.</p></div></section>
-<div class="monde-cote">
+<div class="monde-cote" data-ui="monde-cote">
 <section data-panneau="liste"><button type="button" class="monde-titre" data-monde="plier" aria-expanded="true">Répertoire</button><div class="monde-contenu" id="monde-liste"></div></section>
 <section data-panneau="fiche" hidden><button type="button" class="monde-titre" data-monde="plier" aria-expanded="true">Fiche</button><div class="monde-contenu" id="monde-fiche">
 <div id="monde-infos"></div>

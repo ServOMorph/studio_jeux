@@ -11,7 +11,7 @@ const prompts = {
 };
 
 function pagePrompts() {
-  return '<article class="paper prompts" id="prompts-page"><h1>Prompts</h1>'
+  return '<article class="paper prompts" id="prompts-page" data-ui="panneau"><h1>Prompts</h1>'
     + '<div class="prompts-grille">'
     + '<section class="prompts-modeles"><h2>Modèles</h2>'
     + '<div id="prompts-modeles" class="prompts-modeles-liste">Lecture en cours.</div></section>'

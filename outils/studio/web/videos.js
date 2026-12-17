@@ -10,10 +10,10 @@ function dureeLisible(secondes) {
 const adresseVideo = v => `/api/videos/${encodeURIComponent(v.nom)}`;
 
 function pageVideos() {
-  return '<article class="paper large" id="videos-page" data-repere="videos-page"><h1>Vidéos</h1>'
+  return '<article class="paper large" id="videos-page" data-ui="panneau" data-repere="videos-page"><h1>Vidéos</h1>'
     + '<p><button class="link" data-video-actualiser>Actualiser</button></p>'
-    + '<div class="videos"><section data-pli-bloc="Clips" class="videos-clips"><strong>Clips</strong><div id="videos-liste" class="videos-liste"></div></section>'
-    + '<div class="videos-lecteur"><video id="video" controls preload="metadata" playsinline hidden></video></div></div></article>';
+    + '<div class="videos"><section data-pli-bloc="Clips" class="videos-clips" data-ui="videos-liste"><strong>Clips</strong><div id="videos-liste" class="videos-liste"></div></section>'
+    + '<div class="videos-lecteur" data-ui="videos-lecteur"><video id="video" controls preload="metadata" playsinline hidden></video></div></div></article>';
 }
 
 function dessinerVideos() {

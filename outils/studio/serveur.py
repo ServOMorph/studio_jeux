@@ -13,6 +13,7 @@ from contexte import assembler, bloc_projet
 from equipe import lire_equipe
 from etat import etat_projet, version
 from manette import brancher_manette
+from mise_en_page import brancher_mise_en_page
 from monde import brancher_monde
 from nouveautes import brancher_nouveautes
 from orchestrateur import brancher_orchestrateur, detail_tranche, vue_ensemble
@@ -49,7 +50,7 @@ TEXTE_MAX = 8000
 ECRAN_ID = re.compile(r"[a-z]{1,20}(/[A-Za-z0-9_.-]{1,64})?")
 PAGES = {"jeux": "Jeux", "tests": "Tests", "equipe": "Équipe", "studio": "Studio", "assets": "Assets",
          "design": "Design", "orchestrateur": "Orchestrateur", "manette": "Manette", "videos": "Vidéos",
-         "rd": "R&D", "consoles": "Consoles", "titrage": "Titrage", "prompts": "Prompts"}
+         "rd": "R&D", "consoles": "Consoles", "titrage": "Titrage", "prompts": "Prompts", "miseenpage": "Mise en page"}
 
 
 def charger_registre(chemin: Path) -> dict[str, dict]:
@@ -360,6 +361,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
     brancher_videos(app, racine)
     brancher_titrages(app, donnees)
     brancher_prompts(app, donnees)
+    brancher_mise_en_page(app, donnees)
     brancher_ecrans(app, donnees)
     brancher_orchestrateur(app, racine, donnees)
     brancher_permanents(app, donnees, racine)

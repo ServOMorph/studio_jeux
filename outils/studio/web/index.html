@@ -8,16 +8,17 @@
 <link rel="stylesheet" href="/web/style.css">
   <link rel="stylesheet" href="/web/atelier.css">
   <link rel="stylesheet" href="/web/monde.css">
+  <link rel="stylesheet" href="/web/mise_en_page.css">
 </head>
 <body>
 <div class="app">
-<header class="top">
-<div class="brand"><img class="logo-officiel" src="/img/logo-officiel.png" width="390" height="140" alt="C-Studio"></div>
-<h1 id="titre-page">Jeux</h1>
-<div id="ecrans" class="ecrans" role="group" aria-label="Écran d'affichage"></div>
+<header class="top" data-ui="entete">
+<div class="brand" data-ui="logo"><img class="logo-officiel" src="/img/logo-officiel.png" width="390" height="140" alt="C-Studio"></div>
+<h1 id="titre-page" data-ui="titre">Jeux</h1>
+<div id="ecrans" class="ecrans" data-ui="ecrans" role="group" aria-label="Écran d'affichage"></div>
 </header>
 <div class="layout">
-<aside class="side" aria-label="Navigation principale">
+<aside class="side" data-ui="barre" aria-label="Navigation principale">
 <button data-page="jeux" title="Jeux" aria-label="Jeux"><img src="/img/manette.png" alt=""><span class="repli" aria-hidden="true">Jeux</span></button>
 <button data-page="tests" title="Tests" aria-label="Tests"><img src="/img/fiole.png" alt=""><span class="repli" aria-hidden="true">Tests</span></button>
 <button data-page="equipe" title="Équipe" aria-label="Équipe"><img src="/img/equipe.png" alt=""><span class="repli" aria-hidden="true">Équipe</span></button>
@@ -30,11 +31,12 @@
 <button data-page="consoles" class="sans-icone" title="Consoles" aria-label="Consoles"><span class="repli" aria-hidden="true">Consoles</span></button>
 <button data-page="titrage" class="sans-icone" title="Titrage" aria-label="Titrage"><span class="repli" aria-hidden="true">Titrage</span></button>
 <button data-page="prompts" class="sans-icone" title="Prompts" aria-label="Prompts"><span class="repli" aria-hidden="true">Prompts</span></button>
+<button data-page="miseenpage" class="sans-icone" title="Mise en page" aria-label="Mise en page"><span class="repli" aria-hidden="true">Mise en page</span></button>
 <button data-page="manette" class="sans-icone" title="Manette" aria-label="Manette"><span class="repli" aria-hidden="true">Manette</span></button>
 </aside>
-<main id="content" class="content"></main>
-<span id="version" class="version"></span>
-<aside id="chat" class="panneau-chat" aria-label="Chat avec Claude">
+<main id="content" class="content" data-ui="contenu"></main>
+<span id="version" class="version" data-ui="version"></span>
+<aside id="chat" class="panneau-chat" data-ui="chat" aria-label="Chat avec Claude">
 <button id="chat-replier" class="replier" aria-expanded="true">Chat</button>
 <div id="chat-corps">
 <p id="chat-ecran" class="chat-ecran"></p>
@@ -44,7 +46,7 @@
 <label for="chat-input">Votre message</label>
 <textarea id="chat-input" maxlength="8000"></textarea>
 <div id="chat-captures" class="vignettes"></div>
-<div id="chat-boutons" class="chat-boutons">
+<div id="chat-boutons" class="chat-boutons" data-ui="chat-boutons">
 <button id="chat-envoyer" class="action">Envoyer</button>
 <button id="chat-urgent" class="action" type="button" title="Remise immédiate à la session">Urgent</button>
 <button id="chat-session" class="action" type="button" disabled>Demander à la session</button>
@@ -78,5 +80,6 @@
 <script src="/web/manette.js"></script>
   <script src="/web/monde.js"></script>
   <script src="/web/nouveautes.js"></script>
+  <script src="/web/mise_en_page.js"></script>
 </body>
 </html>

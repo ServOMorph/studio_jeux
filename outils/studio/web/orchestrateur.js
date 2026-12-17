@@ -261,7 +261,7 @@ function ensembleOrchestrateur(e) {
   const demandes = d
     ? `<button class="orc-ligne" data-orc="demandes"><strong>${d.total} demande(s)</strong><span class="orc-texte">${d.urgentes} urgente(s), ${d.rangees} rangée(s)</span></button>`
     : nonDisponible;
-  return `<section><h2>Tâche en cours</h2>${tache}</section>${panneauVitesses()}${panneauQuotas()}${panneauPermanents()}<div class="orc-colonnes"><div class="orc-cadre"><h2>Agents</h2>${agents}`
+  return `<section><h2>Tâche en cours</h2>${tache}</section>${panneauVitesses()}${panneauQuotas()}${panneauPermanents()}<div class="orc-colonnes" data-ui="orc-colonnes"><div class="orc-cadre"><h2>Agents</h2>${agents}`
     + `<h2>Ce qui vous attend</h2>${attente}<h2>Demandes en attente</h2>${demandes}</div><div class="orc-cadre" id="orc-tranches"><h2>Tranches</h2>${tranches}</div></div>`;
 }
 
@@ -305,7 +305,7 @@ function pageOrchestrateur() {
   const { ensemble, ouvert, source } = orchestrateur;
   const titrePage = '<h1 class="orc-titre">Orchestrateur</h1>';
   if (!ouvert) {
-    return `<article class="paper large orc">${titrePage}${ensemble ? (ensemble.erreur ? nonDisponible : ensembleOrchestrateur(ensemble)) : '<p>Lecture en cours.</p>'}</article>`;
+    return `<article class="paper large orc" data-ui="orc-panneau">${titrePage}${ensemble ? (ensemble.erreur ? nonDisponible : ensembleOrchestrateur(ensemble)) : '<p>Lecture en cours.</p>'}</article>`;
   }
   const fil = '<nav class="orc-fil" aria-label="Fil d\'Ariane"><button class="link" data-orc="ensemble">Vue d\'ensemble</button>'
     + (source ? `<span>›</span><button class="link" data-orc="detail">${echapper(nomOuvert())}</button><span>›</span><span>${echapper(source.titre || 'Document')}</span>`
@@ -314,7 +314,7 @@ function pageOrchestrateur() {
     : source.erreur ? nonDisponible
       : source.texte === undefined ? '<p>Lecture en cours.</p>'
         : `<div class="page-doc">${markdown(source.texte, { cibles: {} })}</div>`;
-  return `<article class="paper large orc">${fil}${corps}</article>`;
+  return `<article class="paper large orc" data-ui="orc-panneau">${fil}${corps}</article>`;
 }
 
 function redessinerOrchestrateur() {

@@ -15,7 +15,7 @@ const TITRAGE_TYPES = {
 const TITRAGE_ETATS_POLICE = { a_valider: 'à valider', validee: 'validée', invalidee: 'invalidée' };
 
 function pageTitrage() {
-  return '<article class="paper titrage" id="titrage-page"><h1>Titrage</h1>'
+  return '<article class="paper titrage" id="titrage-page" data-ui="panneau"><h1>Titrage</h1>'
     + '<div id="titrage-corps" class="titrage-corps">Lecture en cours.</div></article>';
 }
 

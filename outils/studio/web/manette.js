@@ -115,6 +115,8 @@ const pad = (() => {
   }
 
   function deplacer(sens) {
+    // En mode mise en page, la manette ne clique pas sous le calque.
+    if (typeof miseEnPage !== 'undefined' && miseEnPage.actif()) return;
     if (!aide.hidden) return;
     if (edition) { modifier(sens === 'haut' || sens === 'droite' ? 1 : -1); return; }
     if (!selection) return;
@@ -206,6 +208,8 @@ const pad = (() => {
   }
 
   function agir(role) {
+    // En mode mise en page, la manette ne clique pas sous le calque.
+    if (typeof miseEnPage !== 'undefined' && miseEnPage.actif()) return;
     // L'aide ouverte capte tout, sauf Select et B qui la ferment.
     if (!aide.hidden && role !== 'select' && role !== 'face_droite') return;
     if (role === 'face_bas') valider();
@@ -277,7 +281,7 @@ const pad = (() => {
 
   function pageReglage() {
     const m = manetteActive();
-    const tete = '<article class="paper"><h1>Manette</h1>';
+    const tete = '<article class="paper" data-ui="panneau"><h1>Manette</h1>';
     if (apprentissage) {
       const [, consigne] = Manette.EMPLACEMENTS[apprentissage.etape] || ['', ''];
       return `${tete}<p>Étape ${apprentissage.etape + 1} sur ${Manette.EMPLACEMENTS.length}</p><p class="notice" id="pad-consigne">${echapper(consigne)}</p>`

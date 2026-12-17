@@ -19,7 +19,7 @@ const bouton = (action, texte, plus = '') => `<button type="button" class="actio
 const option = (valeur, texte, choisie) => `<option value="${echapper(valeur)}" ${valeur === choisie ? 'selected' : ''}>${echapper(texte)}</option>`;
 
 function pageAssets() {
-  return '<article class="paper" id="assets-page"><p>Lecture des fichiers en cours.</p></article>';
+  return '<article class="paper" id="assets-page" data-ui="panneau"><p>Lecture des fichiers en cours.</p></article>';
 }
 
 // Miniatures 3D : un seul contexte hors ecran, un modele a la fois.

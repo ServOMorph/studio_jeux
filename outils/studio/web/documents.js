@@ -67,7 +67,7 @@ function vueDocuments(projet) {
 }
 
 function pageDesign() {
-  return `<article class="paper large"><h1>Design</h1>${vueDocuments('design')}</article>`;
+  return `<article class="paper large" data-ui="panneau"><h1>Design</h1>${vueDocuments('design')}</article>`;
 }
 
 function redessiner(projet, ancre) {

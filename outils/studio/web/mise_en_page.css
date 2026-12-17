@@ -1,0 +1,48 @@
+/* Mode edition de la mise en page : calque hors de .app (non mis a l'echelle) et panneau lateral. */
+#mep-calque{position:fixed;inset:0;z-index:40;overflow:hidden;touch-action:none;user-select:none}
+.mep-cadre{position:absolute;border:2px dashed #ffc531;box-shadow:0 0 0 1px #011a37;cursor:move}
+.mep-cadre span{display:none;position:absolute;left:0;top:0;background:#011a37;color:#fadba4;font:13px/18px Arial,sans-serif;padding:0 6px;white-space:nowrap}
+.mep-cadre:hover{background:#ffc53122}
+.mep-cadre:hover span,.mep-cadre.choisi span{display:block}
+.mep-cadre.choisi{border:3px solid #fff;box-shadow:0 0 0 2px #011a37,0 0 12px 3px #ffb000aa}
+#mep-poignees{position:absolute;z-index:200;pointer-events:none}
+.mep-poignee{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;background:#f8b521;border:2px solid #011a37;border-radius:3px;pointer-events:auto}
+.mep-n{left:50%;top:0;cursor:ns-resize}.mep-s{left:50%;top:100%;cursor:ns-resize}
+.mep-e{left:100%;top:50%;cursor:ew-resize}.mep-o{left:0;top:50%;cursor:ew-resize}
+.mep-no{left:0;top:0;cursor:nwse-resize}.mep-se{left:100%;top:100%;cursor:nwse-resize}
+.mep-ne{left:100%;top:0;cursor:nesw-resize}.mep-so{left:0;top:100%;cursor:nesw-resize}
+#mep-poignees[hidden],.mep-cadre[hidden]{display:none}
+.mep-guide{position:absolute;z-index:150;pointer-events:none;background:#ff2d55;box-shadow:0 0 0 1px #ffffffaa}
+.mep-guide[hidden]{display:none}
+.mep-guide-v{width:1px}
+.mep-guide-h{height:1px}
+#mep-panneau{position:fixed;z-index:41;right:8px;top:8px;width:340px;background:#f9db9f;color:#011a37;border:4px double #704b22;border-radius:14px;padding:10px 12px;font:15px Arial,sans-serif;box-shadow:0 10px 40px #000c}
+#mep-panneau.a-gauche{right:auto;left:8px}
+#mep-panneau h2{margin:0 0 4px;font:bold 22px Georgia,serif}
+#mep-panneau p{margin:4px 0}
+#mep-panneau button{background:#fff0c8;color:#011a37;border:2px solid #60431c;border-radius:10px;padding:4px 8px;font-size:15px}
+#mep-panneau button:disabled{opacity:.45;cursor:default}
+#mep-panneau button:focus-visible,#mep-panneau input:focus-visible{outline:3px solid #011a37;outline-offset:1px}
+#mep-panneau button[aria-pressed=true]{background:#f8b521}
+#mep-panneau button.absent{opacity:.45;border-style:dashed}
+.mep-etat{font-style:italic}
+.mep-ecran{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:4px 0}
+.mep-ecran select{font:15px Arial,sans-serif;background:#fff8e6;color:#011a37;border:1px solid #997338;border-radius:5px;padding:3px 6px}
+.mep-objet-reglages{display:flex;flex-direction:column;gap:4px;border-top:1px solid #c99738;border-bottom:1px solid #c99738;padding:6px 0;margin:0 0 6px}
+.mep-objet-reglages label,.mep-magnetisme label{display:flex;align-items:center;gap:5px}
+.mep-pile{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.mep-pile input{width:62px;font:15px Arial,sans-serif;background:#fff8e6;color:#011a37;border:1px solid #997338;border-radius:5px;padding:3px 5px}
+.mep-magnetisme{margin:0 0 6px;font-size:14px}
+.mep-message{min-height:20px;font-weight:bold;color:#9b2c1c}
+.mep-objets{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:4px 0 8px}
+.mep-champs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px}
+.mep-champs label{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.mep-champs input{width:88px;font:15px Arial,sans-serif;background:#fff8e6;color:#011a37;border:1px solid #997338;border-radius:5px;padding:4px}
+.mep-actions{display:flex;flex-wrap:wrap;gap:4px}
+.mep-sortie{border:2px solid #9b2c1c;border-radius:8px;padding:6px 8px;margin:4px 0}
+.mep-sortie button{margin:2px 4px 2px 0}
+.mep-aide{font-size:13px;line-height:1.3}
+/* Un onglet de plus : la barre tient encore a 1920 x 1080. */
+.ecran .side button{padding:6px 0}
+/* Le libelle « Mise en page » tient sur une ligne dans le bouton etroit. */
+.side button[data-page=miseenpage] .repli{font-size:max(11px,calc(var(--mini) * .72));letter-spacing:-.4px;line-height:1.15;white-space:nowrap}

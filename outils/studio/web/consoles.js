@@ -12,11 +12,11 @@ const SCHEMA = {
 };
 
 function pageConsoles() {
-  return '<article class="paper consoles" id="consoles-page"><h1>Consoles</h1>'
+  return '<article class="paper consoles" id="consoles-page" data-ui="panneau"><h1>Consoles</h1>'
     + '<p class="consoles-outils"><button type="button" class="link" data-consoles-actualiser>Actualiser</button></p>'
-    + '<div class="consoles"><section class="consoles-liste"><h2>Vos consoles</h2>'
+    + '<div class="consoles"><section class="consoles-liste" data-ui="consoles-liste"><h2>Vos consoles</h2>'
     + '<div id="consoles-consoles" class="consoles-consoles">Lecture en cours.</div></section>'
-    + '<section class="consoles-parcours"><h2 id="consoles-titre">Parcours en cours</h2>'
+    + '<section class="consoles-parcours" data-ui="consoles-parcours"><h2 id="consoles-titre">Parcours en cours</h2>'
     + '<div id="consoles-corps" class="consoles-corps">Lecture en cours.</div></section></div></article>';
 }
 

@@ -8,11 +8,11 @@ const RD_ETATS = {
 };
 
 function pageRd() {
-  return `<article class="paper rd" id="rd-page"><h1>Agent R&amp;D</h1>`
+  return `<article class="paper rd" id="rd-page" data-ui="panneau"><h1>Agent R&amp;D</h1>`
     + '<p class="rd-outils"><button type="button" class="link" data-rd-actualiser>Actualiser</button></p>'
-    + '<section><h2>File R&amp;D</h2><div id="rd-file" class="rd-file">Lecture en cours.</div></section>'
+    + '<section><h2>File R&amp;D</h2><div id="rd-file" class="rd-file" data-ui="rd-file">Lecture en cours.</div></section>'
     + '<section><h2>Chat direct</h2><p id="rd-etat" class="muted">Lecture en cours.</p>'
-    + '<div id="rd-messages" class="rd-messages" aria-live="polite">Lecture en cours.</div>'
+    + '<div id="rd-messages" class="rd-messages" data-ui="rd-messages" aria-live="polite">Lecture en cours.</div>'
     + '<form id="rd-form"><label for="rd-input">Votre message à l\'agent R&amp;D</label>'
     + '<textarea id="rd-input" maxlength="8000"></textarea>'
     + '<p class="rd-outils"><button type="submit" id="rd-envoyer" class="action">Envoyer</button></p></form>'

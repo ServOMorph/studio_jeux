@@ -44,7 +44,7 @@ def envoyer(client, agent="codeur", texte="Corriger le duel", **options):
 def test_repertoire(studio):
     client, _ = studio
     lus = agents(client)
-    assert set(lus) == {"studio_jeux", "orchestrateur", "codeur", "design", "claude_rapide", "codeur/tests", "scout"}
+    assert set(lus) == {"studio_jeux", "orchestrateur", "codeur", "design", "claude_rapide", "codeur/tests", "scout", "vibeobs"}
     assert lus["codeur"]["etat"] == "travaille" and lus["codeur"]["parent"] == "studio_jeux"
     assert lus["codeur"]["role"] == "Code." and lus["codeur"]["equipe_pilote"]
     assert lus["design"]["etat"] == "inconnu" and lus["design"]["tache"] == ""

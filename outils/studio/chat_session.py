@@ -40,6 +40,14 @@ def consoles_ecrire(chemin: str) -> None:
     appeler(f"{RACINE}/consoles/parcours", corps)
 
 
+def titrages_demandes() -> None:
+    print(json.dumps(appeler(f"{RACINE}/titrages/demandes"), ensure_ascii=False))
+
+
+def titrages_etat(identifiant: str, etat: str) -> None:
+    appeler(f"{RACINE}/titrages/demande/etat", {"id": identifiant, "etat": etat})
+
+
 def main(arguments: list[str], donnees=DONNEES) -> int:
     if len(arguments) == 2 and arguments[0] == "vitesse":
         print(lire_vitesse(donnees, arguments[1].strip().lower()))
@@ -50,8 +58,15 @@ def main(arguments: list[str], donnees=DONNEES) -> int:
     if len(arguments) == 3 and arguments[0] == "consoles" and arguments[1] == "ecrire":
         consoles_ecrire(arguments[2])
         return 0
+    if arguments == ["titrages", "demandes"]:
+        titrages_demandes()
+        return 0
+    if len(arguments) == 4 and arguments[0] == "titrages" and arguments[1] == "etat":
+        titrages_etat(arguments[2], arguments[3])
+        return 0
     sys.exit("usage : chat_session.py attendre | demandes | repondre <id> | ecrire <ecran_id> | vitesse <agent>"
              " | rd liste | rd etat <id> <etat> | consoles lire | consoles ecrire <fichier.json>"
+             " | titrages demandes | titrages etat <id> <etat>"
              " | attendre --agent recherche | attendre --agent consoles")
 
 

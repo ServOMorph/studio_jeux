@@ -109,13 +109,16 @@ function exemplesPolice(police) {
     zone.append(noeudTitrage('span', 'muted', 'Aucune image disponible'));
     return zone;
   }
-  for (const titre of presents) {
-    const image = imageTitre(titre, 80);
+  for (const titre of presents.slice(0, 3)) {
+    const image = imageTitre(titre, 64);
     image.style.border = '1px solid #bd8f47';
     image.style.borderRadius = '4px';
     image.style.background = titrage.fond === 'sombre' ? '#10151c' : '#f6f0e2';
     image.title = titre.texte || titre.cle;
     zone.append(image);
+  }
+  if (presents.length > 3) {
+    zone.append(noeudTitrage('span', 'muted', `+ ${presents.length - 3} autres titres`));
   }
   return zone;
 }
@@ -214,7 +217,7 @@ function sectionAValiderTitrage() {
   if (!aValider.length) {
     details.append(noeudTitrage('p', 'muted', 'Aucune police à valider.'));
   } else {
-    const cartes = noeudTitrage('div', 'cards');
+    const cartes = noeudTitrage('div', 'titrage-cartes');
     for (const police of aValider) cartes.append(carteValidation(police));
     details.append(cartes);
   }
@@ -229,7 +232,7 @@ function sectionRepertoireTitrage() {
     section.append(noeudTitrage('p', 'muted', 'Aucune police validée.'));
     return section;
   }
-  const cartes = noeudTitrage('div', 'cards');
+  const cartes = noeudTitrage('div', 'titrage-cartes');
   for (const police of validees) cartes.append(carteRepertoire(police));
   section.append(cartes);
   return section;

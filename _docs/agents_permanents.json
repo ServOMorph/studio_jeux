@@ -7,7 +7,7 @@
    "role": "Session principale en Fable (mission Com SV) : tient la roadmap, écrit les briefs, délègue à opencode et Codex, contrôle et intègre les rendus, commite.",
    "dossier": "D:\\ServOMorph\\studio_jeux",
    "modele": "claude-fable-5-2",
-   "consigne": "/start puis lis D:\\ServOMorph\\studio_jeux\\_contexte\\reprise_equipe.md et D:\\ServOMorph\\studio_jeux\\_contexte\\reprises\\derniere.md, et reprends la tache En cours de roadmap_dynamique.md.",
+   "consigne": "Execute la commande /start (sans argument), puis lis D:\\ServOMorph\\studio_jeux\\_contexte\\reprise_equipe.md et D:\\ServOMorph\\studio_jeux\\_contexte\\reprises\\derniere.md, et reprends la tache En cours de roadmap_dynamique.md.",
    "actif": true
   },
   {

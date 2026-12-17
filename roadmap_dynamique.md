@@ -15,6 +15,7 @@ Seule source des tâches. Les tâches finies partent dans `_docs/archives/roadma
 - `/compact` : la session le propose à l'utilisateur après chaque tranche intégrée et commitée, et au plus tard toutes les trois tâches terminées ; elle attend sa réponse avant une nouvelle tranche.
 
 ## Boîte d'entrée
+- 2026-12-17 · utilisateur (19:16, texte d'origine de la mission Com SV collé ici) : agents permanents au lancement de Windows, vitesse réglable dans l'appli, jeu surprise le 11/01 réalisé par Studio Jeux — `run_demarrage.py` écrit et essayé à blanc ; inscription au démarrage de Windows en attente de son accord.
 - 2026-12-17 · utilisateur (19:12) : cadrage « Com SV » confirmé ici pour la roadmap et l'agent Fable — section « Com SV » créée, agent `fable` ajouté au registre, tranche 30 lancée.
 - 2026-12-17 · session VibeObs (19:10) : mission « Com SV » (Fable jusqu'au 11/01/2027, studio_jeux avancé au maximum, outils versés au kit, planning et vitesse dans l'appli, agents relancés au démarrage de Windows) — analyse rendue à VibeObs, aucune action ; attend la validation de l'utilisateur.
 - 2026-12-17 · utilisateur (18:53, urgent, capture) : limites de la réinitialisation Fable (3 disponibles jusqu'au 9 mars 2027 ; recharge 5 h + Fable, rend la part Fable de la semaine, pas le reste) — système adapté : mémoire projet, point de reprise, hook de démarrage.

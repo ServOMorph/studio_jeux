@@ -98,7 +98,7 @@ def test_chat_reprise_et_historique(studio):
     second = attendre(client, client.post("/api/chat", json={"message": "suite"}).get_json()["id"])
     assert second["texte"] == "recu suite reprise s1"
     assert len(client.get("/api/chat").get_json()) == 4
-    assert json.loads((donnees / "chat.json").read_text(encoding="utf-8"))["session_id"] == "s1"
+    assert json.loads((donnees / "chat.json").read_text(encoding="utf-8"))["permanents"] == {"jeux": "s1"}
 
 
 def test_chat_une_reponse_a_la_fois_et_erreur(studio):

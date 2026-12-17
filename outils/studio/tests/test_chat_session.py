@@ -11,7 +11,8 @@ def client(tmp_path):
 def test_message_confie_a_la_session(tmp_path):
     c = client(tmp_path)
     assert c.get("/api/chat/attente", base_url="http://127.0.0.1:4100").json == []
-    identifiant = c.post("/api/chat", json={"message": "Bonjour"}, base_url="http://127.0.0.1:4100").json["id"]
+    message = {"message": "Bonjour", "session": True}
+    identifiant = c.post("/api/chat", json=message, base_url="http://127.0.0.1:4100").json["id"]
     attente = c.get("/api/chat/attente", base_url="http://127.0.0.1:4100").json
     assert [(m["id"], m["texte"]) for m in attente] == [(identifiant, "Bonjour")]
     url = f"/api/chat/{identifiant}/reponse"

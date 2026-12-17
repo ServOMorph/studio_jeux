@@ -218,3 +218,6 @@ html.ecran,html.ecran body{height:100%;overflow:hidden}
 .app .tableau table{font-size:max(15px,var(--mini))}
 .app .asset .vignette{font-size:max(13px,var(--mini))}
 .app .asset .extrait{font-size:max(14px,var(--mini))}
+/* Duree de reponse et aiguillage vers la session. */
+.message .duree{display:block;font-size:max(11px,var(--mini));opacity:.65}
+#session-info{margin:2px 0}

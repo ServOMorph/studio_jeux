@@ -87,9 +87,10 @@ def test_une_conversation_par_ecran_et_attente(studio):
     client = creer()
     client.get("/api/chat/attente")
     nom = envoyer_png(client).get_json()["nom"]
-    assert client.post("/api/chat", json={"message": "", "ecran": NINO, "captures": [nom]}).status_code == 202
+    corps = {"message": "", "ecran": NINO, "captures": [nom], "session": True}
+    assert client.post("/api/chat", json=corps).status_code == 202
     assert client.post("/api/chat", json={"message": "encore", "ecran": NINO}).status_code == 409
-    assert client.post("/api/chat", json={"message": "ailleurs", "ecran": TESTS}).status_code == 202
+    assert client.post("/api/chat", json={"message": "ailleurs", "ecran": TESTS, "session": True}).status_code == 202
     attente = client.get("/api/chat/attente").get_json()
     assert [(m["ecran"], m["texte"], m["captures"]) for m in attente] == [
         (NINO, "", [str((donnees / "captures" / nom).resolve())]), (TESTS, "ailleurs", [])]
@@ -166,10 +167,10 @@ def test_repli_une_session_par_ecran_avec_entete(studio):
     assert ailleurs["texte"].endswith("reprise aucune")
     suite = finir(client, client.post("/api/chat", json={"message": "deux", "ecran": NINO}).get_json()["id"])
     assert suite["texte"].endswith("reprise s1")
-    assert json.loads((donnees / "chat.json").read_text(encoding="utf-8"))["sessions"] == {"jeux/nino_2d": "s1", "tests": "s1"}
+    assert json.loads((donnees / "chat.json").read_text(encoding="utf-8"))["permanents"] == {"jeux/nino_2d": "s1", "tests": "s1"}
 
 
-def test_anciens_messages_restent_a_l_accueil(studio):
+def test_anciens_messages_restent_a_l_accueil_sans_reprise(studio):
     creer, donnees = studio
     donnees.mkdir()
     anciens = [{"role": "user", "date": "2026-12-17T10:00:00", "texte": "avant"},
@@ -180,4 +181,4 @@ def test_anciens_messages_restent_a_l_accueil(studio):
     assert client.get("/api/chat").get_json() == anciens
     accueil = {"id": "jeux", "titre": "Jeux"}
     reponse = finir(client, client.post("/api/chat", json={"message": "suite", "ecran": accueil}).get_json()["id"])
-    assert reponse["texte"].endswith("reprise ancienne")
+    assert reponse["texte"].endswith("reprise aucune")

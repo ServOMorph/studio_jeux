@@ -7,6 +7,8 @@
   const vignettes = document.getElementById('chat-captures');
   const boutonCapture = document.getElementById('chat-capture');
   const infoCapture = document.getElementById('capture-info');
+  const boutonSession = document.getElementById('chat-session');
+  const infoSession = document.getElementById('session-info');
   const PAR_MESSAGE = 4;
   const brouillons = {};
   const envois = new Set();
@@ -17,6 +19,7 @@
   let minuterie = null;
   let guet = null;
   let panne = false;
+  let ecoute = false;
 
   const brouillon = id => brouillons[id] ||= { texte: '', captures: [], erreur: '' };
   const ecranDe = m => m.ecran?.id || 'jeux';
@@ -37,7 +40,7 @@
   function dessinerMessages() {
     const liste = messages.filter(m => ecranDe(m) === ecran.id);
     const erreur = panne ? 'Le chat ne répond pas.' : brouillon(ecran.id).erreur;
-    const etat = JSON.stringify([ecran.id, liste.map(m => [m.role, m.texte, m.etat, m.via, m.captures]), erreur]);
+    const etat = JSON.stringify([ecran.id, liste.map(m => [m.role, m.texte, m.etat, m.via, m.captures, m.mesure?.duree]), erreur]);
     if (etat === affiche) return;
     affiche = etat;
     boite.textContent = '';
@@ -45,7 +48,13 @@
       const bloc = document.createElement('div');
       bloc.className = 'message';
       bloc.innerHTML = `<strong>${m.role === 'user' ? 'Vous' : m.via === 'session' ? 'Claude (session)' : 'Claude'} :</strong>`
-        + markdown(m.etat === 'en_cours' ? 'réponse en cours...' : m.texte);
+        + markdown(m.texte || (m.etat === 'en_cours' ? 'réponse en cours...' : ''));
+      if (m.mesure?.duree) {
+        const duree = document.createElement('small');
+        duree.className = 'duree';
+        duree.textContent = `${m.mesure.duree.toFixed(1).replace('.', ',')} s`;
+        bloc.append(duree);
+      }
       if (m.captures?.length) {
         const rang = document.createElement('div');
         rang.className = 'vignettes';
@@ -105,11 +114,18 @@
     }).catch(erreur => console.error(erreur));
   }
 
+  function activer() {
+    bouton.disabled = envois.has(ecran.id) || enAttente(ecran.id);
+    boutonSession.disabled = bouton.disabled || !ecoute;
+    infoSession.hidden = ecoute;
+    boutonSession.title = ecoute ? 'Envoyer à la session Claude Code' : infoSession.textContent;
+  }
+
   function dessiner() {
     marquerLu();
     pastilles();
     document.getElementById('chat-ecran').textContent = `Écran : ${ecran.titre}`;
-    bouton.disabled = envois.has(ecran.id) || enAttente(ecran.id);
+    activer();
     dessinerMessages();
     dessinerCaptures();
   }
@@ -131,7 +147,8 @@
   async function actualiser() {
     clearTimeout(minuterie);
     try {
-      const liste = await lireJson('/api/chat');
+      const [liste, etat] = await Promise.all([lireJson('/api/chat'), lireJson('/api/chat/etat')]);
+      ecoute = etat.session;
       panne = false;
       recevoir(liste);
     } catch (e) {
@@ -139,7 +156,9 @@
     }
     dessiner();
     clearTimeout(minuterie);
-    minuterie = setTimeout(actualiser, messages.some(m => m.etat === 'en_cours') ? 1500 : 4000);
+    const enCours = messages.filter(m => m.etat === 'en_cours');
+    const delai = enCours.some(m => m.via !== 'session') ? 400 : enCours.length ? 1500 : 4000;
+    minuterie = setTimeout(actualiser, delai);
   }
 
   async function joindre(image, id) {
@@ -222,20 +241,20 @@
     images.reduce((suite, image) => suite.then(() => joindre(image, id)), Promise.resolve());
   });
 
-  async function envoyer() {
+  async function envoyer(session = false) {
     const cible = ecran;
     const saisie = brouillon(cible.id);
     const message = champ.value.trim();
     const captures = [...saisie.captures];
     if ((!message && !captures.length) || envois.has(cible.id) || enAttente(cible.id)) return;
     envois.add(cible.id);
-    bouton.disabled = true;
+    activer();
     saisie.erreur = '';
     try {
       await lireJson('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message, ecran: cible, captures })
+        body: JSON.stringify({ message, ecran: cible, captures, session })
       });
       saisie.captures.splice(0, captures.length);
       if (ecran.id !== cible.id) saisie.texte = '';
@@ -251,6 +270,8 @@
     e.preventDefault();
     envoyer();
   });
+
+  boutonSession.addEventListener('click', () => envoyer(true));
 
   champ.addEventListener('keydown', e => {
     if (e.key === 'Enter' && !e.shiftKey) {

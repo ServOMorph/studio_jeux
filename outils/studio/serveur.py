@@ -7,7 +7,8 @@ from urllib.parse import urlsplit
 from flask import Flask, abort, jsonify, request, send_from_directory
 
 from captures import PAR_MESSAGE, brancher_captures, dossier_captures, existe
-from chat import ACCUEIL, Chat, ReponseEnCours
+from chat import ACCUEIL, Chat, ReponseEnCours, SessionAbsente
+from contexte import assembler, bloc_projet
 from equipe import lire_equipe
 from etat import etat_projet, version
 from retours import STATUTS, FichierIllisible, Retours, RetourInconnu
@@ -42,7 +43,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
     projets = charger_registre(Path(registre))
     taches = Taches(dossier_sorties)
     retours = Retours(donnees)
-    chat = Chat(donnees, racine, commande_chat)
+    chat = Chat(donnees, racine, commande_chat, contexte=lambda ecran: contexte_ecran(ecran))
     hotes = {"127.0.0.1", "localhost", f"127.0.0.1:{port}", f"localhost:{port}"}
     app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
 
@@ -96,6 +97,16 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
             "modes": modes_projet(projet),
             "etat": etat_projet(projet),
         }
+
+    def contexte_ecran(ecran: dict) -> str:
+        page, _, element = ecran["id"].partition("/")
+        if element in projets:
+            recentes = [t for t in taches.recentes() if t["projet"] == element]
+            return assembler(ecran, bloc_projet(fiche(projets[element]), recentes))
+        lignes = []
+        if page in ("jeux", "tests") and not element:
+            lignes = [f"- {p.get('nom', i)} : {p.get('dossier', '')}" for i, p in projets.items()]
+        return assembler(ecran, lignes)
 
     @app.get("/")
     def accueil():
@@ -214,7 +225,10 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
             abort(400)
         message = saisie("message", obligatoire=not captures)
         try:
-            return jsonify(id=chat.envoyer(message, ecran_recu(corps.get("ecran")), captures)), 202
+            return jsonify(id=chat.envoyer(message, ecran_recu(corps.get("ecran")), captures,
+                                           corps.get("session") is True)), 202
+        except SessionAbsente:
+            return jsonify(erreur="La session Claude Code n'écoute pas."), 409
         except ReponseEnCours:
             return jsonify(erreur="Une réponse est déjà en cours."), 409
 
@@ -228,6 +242,14 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
     def lire_chat():
         chat.marquer_lu(ecran_valide(saisie("ecran")))
         return jsonify(ok=True)
+
+    @app.get("/api/chat/etat")
+    def etat_chat():
+        return jsonify(session=chat.session_a_l_ecoute())
+
+    @app.get("/api/chat/mesures")
+    def mesures_chat():
+        return jsonify(chat.mesures())
 
     @app.get("/api/chat/attente")
     def attente_chat():

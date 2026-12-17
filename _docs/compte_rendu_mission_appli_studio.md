@@ -1,6 +1,6 @@
 # Compte rendu — mission Fable « application Studio Jeux » (2026-12-17)
 
-État au 2026-12-17 à 13:10. **Mission en cours** : ce compte rendu est tenu à jour à chaque tranche.
+État au 2026-12-17 à 13:25. **Mission en cours, nouveautés gelées jusqu'au retour de l'utilisateur** (voir « Mise à jour de 13:25 » en fin de document ; les tableaux ci-dessous datent de 13:10).
 Cadre : `_docs/mission_appli_studio.md`. Session exécutante : la session de lancement (Studio Jeux).
 
 ## Critères de réussite
@@ -89,3 +89,22 @@ Ancienne version archivée : `_archives/lancement_fable_2026-12-17_avant_appli_s
 Aucune n'ajoute d'outil, de dossier ni d'action. **Non modifié, à trancher par l'utilisateur** : la règle « ne rien
 lancer avant l'accord explicite sur le texte exact » (contournée aujourd'hui par un « go ») et la section 4, qui
 suppose toujours une réserve de quota (cas « pas de réserve » non prévu) ; les changer affaiblirait une règle de sécurité.
+
+## Mise à jour de 13:25
+- Version ouverte sur l'écran principal : `2c06f0a` (fenêtre maximisée mesurée ; 116 tests réussis, relancés par moi à 13:17).
+- Tranche 7 contrôlée par le TESTEUR : défaut important trouvé (15 images de titres de Nuit Cendrée classées « licence
+  libre confirmée » à tort), corrigé puis recontrôlé : comptes de Nuit Cendrée confirmés par lui (16 libres, 9 restreints,
+  595 à vérifier, 141 inconnus), aucun autre faux « libre » sur Nino, CoreDive, IA_Life, PixelArt.
+- Tranche 8 (onglet Documents des fiches, recherche, renvois cliquables, page Design, maquette en cadre isolé) livrée,
+  contrôlée, trois défauts corrigés et recontrôlés (`TESTEUR/bilan_tranche8.md`, `TESTEUR/bilan_final_2c06f0a.md`).
+- Contrôle final : aucune erreur de console, aucune réponse en erreur, aucun débordement ; Lancer et Tester non rejoués
+  sur cette version (dernier essai réel : 477 tests, 0 échec, lors du contrôle de la tranche 7).
+- Critères, d'après le parcours du TESTEUR : 1, 2, 4 constatés ; 3 constaté pour l'écriture dans le fichier de retours de
+  Nuit Cendrée ; 6 constaté sur l'activité déclarée ; 5 préparé (voix refusée : session non déclarée).
+- Limites ajoutées : le filtre des noms sensibles du lecteur de documents laisse passer des noms collés
+  (`motdepasse.txt`, `cleapi.txt`, `identifiants.txt`) ; aucun fichier de ce genre vu dans les projets. La suite d'une
+  conversation du chat n'a été essayée que par le CODEUR.
+- Écart ajouté : le lecteur affiche les documents de tous les projets, y compris `_contexte/` ; dossiers d'outillage et
+  d'archives masqués par défaut.
+- Commits ajoutés : 8c795de, eb93ea7, 2c06f0a. Documentation de l'agent DOCUMENTATION à jour jusqu'à la tranche 7 ;
+  tranche 8 non documentée.

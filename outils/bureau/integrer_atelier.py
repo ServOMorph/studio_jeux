@@ -1,8 +1,11 @@
 """Integre dans un dossier suivi par git le travail fait dans une copie (atelier).
 
 Usage :
-    python integrer_atelier.py --atelier <copie> --cible <dossier suivi> --base <commit>
+    python integrer_atelier.py --atelier <copie> --cible <dossier suivi> [--base <commit>]
                                [--essai] [--json] [--exclure <motif> ...]
+
+Sans --base, le commit est lu dans le fichier .base_atelier pose a la racine de la copie
+(une ligne). --base l'emporte s'il est donne ; sans l'un ni l'autre, refus (code 1).
 
 Codes : 0 = integre (ou essai sans obstacle), 1 = erreur d'appel, 2 = conflit (rien d'ecrit),
 3 = modification non commitee dans la cible sur un fichier concerne (rien d'ecrit).
@@ -20,6 +23,7 @@ from pathlib import Path
 
 EXCLUS = ["donnees/", "__pycache__", ".pytest_cache", "*.pyc"]
 SUFFIXE = ".integrer_tmp"
+FICHIER_BASE = ".base_atelier"
 
 
 class Erreur(Exception):
@@ -36,7 +40,7 @@ def git(dossier, *arguments, entree=None, codes=(0,)):
 
 def exclu(rel, motifs):
     parties = rel.split("/")
-    if ".git" in parties or rel.endswith(SUFFIXE):
+    if ".git" in parties or rel.endswith(SUFFIXE) or rel == FICHIER_BASE:
         return True
     for motif in motifs:
         motif = motif.replace("\\", "/").rstrip("/")
@@ -203,13 +207,27 @@ def analyser(atelier, cible, base, motifs, travail):
     return bilan, a_ecrire
 
 
-def integrer(atelier, cible, base, motifs=None, essai=False):
+def lire_base(atelier):
+    fichier = Path(atelier) / FICHIER_BASE
+    if not fichier.is_file():
+        raise Erreur(f"base inconnue : ni --base ni fichier {FICHIER_BASE} dans {atelier}")
+    lignes = [l.strip() for l in fichier.read_text(encoding="utf-8-sig", errors="replace").splitlines() if l.strip()]
+    if len(lignes) != 1 or " " in lignes[0] or lignes[0].startswith("-"):
+        raise Erreur(f"{fichier} doit contenir une seule ligne : le commit de la copie")
+    return lignes[0]
+
+
+def integrer(atelier, cible, base=None, motifs=None, essai=False):
     atelier, cible = Path(atelier).resolve(), Path(cible).resolve()
     if not atelier.is_dir():
         raise Erreur(f"atelier introuvable : {atelier}")
     if not cible.is_dir():
         raise Erreur(f"cible introuvable : {cible}")
     motifs = EXCLUS if motifs is None else motifs
+    origine_base = "--base" if base else FICHIER_BASE
+    base = base or lire_base(atelier)
+    if base.startswith("-"):
+        raise Erreur(f"base invalide : {base}")
     travail = Path(tempfile.mkdtemp(prefix="integrer_atelier_"))
     garder = False
     try:
@@ -218,7 +236,8 @@ def integrer(atelier, cible, base, motifs=None, essai=False):
         for rel, octets in a_ecrire.items():
             (fusion / rel).parent.mkdir(parents=True, exist_ok=True)
             (fusion / rel).write_bytes(octets)
-        bilan.update(atelier=str(atelier), cible=str(cible), base=base, essai=essai, ecrit=False,
+        bilan.update(atelier=str(atelier), cible=str(cible), base=base, origine_base=origine_base,
+                     essai=essai, ecrit=False,
                      dossier_fusion=None)
         if bilan["non_commites"]:
             bilan["code"] = 3
@@ -243,7 +262,7 @@ def integrer(atelier, cible, base, motifs=None, essai=False):
 
 
 def resume(bilan):
-    lignes = [f"Atelier : {bilan['atelier']}", f"Cible   : {bilan['cible']} (base {bilan['base']})"]
+    lignes = [f"Atelier : {bilan['atelier']}", f"Cible   : {bilan['cible']} (base {bilan['base']}, lue dans {bilan['origine_base']})"]
     for cle, titre in (("copies", "Copiés"), ("fusionnes", "Fusionnés"), ("nouveaux", "Nouveaux"),
                        ("suppressions", "Supprimés dans l'atelier (signalés, non supprimés)")):
         lignes.append(f"{titre} : {len(bilan[cle])}")
@@ -268,7 +287,7 @@ def main(arguments=None):
     analyse = argparse.ArgumentParser(description="Intègre un atelier dans un dossier suivi par git.")
     analyse.add_argument("--atelier", required=True)
     analyse.add_argument("--cible", required=True)
-    analyse.add_argument("--base", required=True)
+    analyse.add_argument("--base", default=None)
     analyse.add_argument("--essai", action="store_true")
     analyse.add_argument("--json", action="store_true")
     analyse.add_argument("--exclure", nargs="*", default=None)

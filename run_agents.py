@@ -58,6 +58,9 @@ def creer_atelier(nom: str) -> Path:
         raise FileExistsError(f"atelier déjà présent : {cible}")
     shutil.copytree(racine / "outils" / "studio", cible,
                     ignore=shutil.ignore_patterns("__pycache__", "captures", ".pytest_cache"))
+    base = subprocess.run(["git", "-C", str(racine), "rev-parse", "HEAD"], capture_output=True, text=True, check=False)
+    if base.returncode == 0 and base.stdout.strip():
+        (cible / ".base_atelier").write_text(base.stdout.strip() + "\n", encoding="utf-8")
     return cible
 
 

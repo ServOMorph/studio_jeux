@@ -220,3 +220,30 @@ def test_ligne_de_commande_json_et_codes(monde, capsys):
     assert ia.main(["--atelier", str(monde["atelier"] / "absent"), "--cible", str(monde["cible"]),
                     "--base", monde["base"], "--json"]) == 1
     assert json.loads(capsys.readouterr().out)["code"] == 1
+
+
+def test_base_lue_dans_le_fichier_de_l_atelier(monde):
+    (monde["atelier"] / ia.FICHIER_BASE).write_text(monde["base"] + "\n", encoding="utf-8")
+    (monde["atelier"] / "web" / "app.js").write_bytes(b"un();\n")
+    bilan = ia.integrer(monde["atelier"], monde["cible"])
+    assert bilan["code"] == 0 and bilan["copies"] == ["web/app.js"] and bilan["nouveaux"] == []
+    assert bilan["base"] == monde["base"] and bilan["origine_base"] == ia.FICHIER_BASE
+    assert not (monde["cible"] / ia.FICHIER_BASE).exists()
+
+
+def test_base_donnee_l_emporte_sur_le_fichier(monde):
+    (monde["atelier"] / ia.FICHIER_BASE).write_text("inconnu123\n", encoding="utf-8")
+    bilan = lancer(monde)
+    assert bilan["code"] == 0 and bilan["origine_base"] == "--base"
+
+
+def test_refus_sans_base_ni_fichier(monde, capsys):
+    arguments = ["--atelier", str(monde["atelier"]), "--cible", str(monde["cible"])]
+    assert ia.main(arguments) == 1
+    assert ia.FICHIER_BASE in capsys.readouterr().err
+    for contenu in ("", "abc def\n", "abc\ndef\n", "--option\n"):
+        (monde["atelier"] / ia.FICHIER_BASE).write_text(contenu, encoding="utf-8")
+        assert ia.main(arguments) == 1
+    (monde["atelier"] / ia.FICHIER_BASE).write_text("inconnu123\n", encoding="utf-8")
+    assert ia.main(arguments) == 1
+    assert git(monde["depot"], "status", "--porcelain") == ""

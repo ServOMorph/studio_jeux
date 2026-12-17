@@ -1,8 +1,8 @@
 // Aucun defilement a l'ecran : un cadre qui deborde montre son contenu page par page, avec des boutons.
 const pages = (() => {
-  const CADRES = '#content > .cards, #content > .paper:not(.large):not(#videos-page):not(:has(> .orc-colonnes)), '
-    + '#content > .paper.orc:not(:has(> .orc-colonnes)), #content .orc-cadre, #content .arbre, #content .page-doc, #content .videos-liste, #content .monde-cote section:not(.replie) > .monde-contenu, #messages';
-  const ENTIERS = '.card, .asset, .orc-ligne, .videos-ligne, .resultat, tr, button, img, video, audio, iframe, canvas, textarea, select, .reglage, .onglets, .vignettes';
+  const CADRES = '#content > .cards, #content > .paper:not(.large):not(#videos-page), '
+    + '#content > .paper.orc, #content .arbre, #content .page-doc, #content .videos-liste, #content .monde-cote section:not(.replie) > .monde-contenu, #messages';
+  const ENTIERS = '.card, .asset, .orc-ligne, .orc-vit-ligne, .orc-vit-agent, .orc-vit-groupe-tete, .orc-quotas-service, .orc-permanent-item, .videos-ligne, .resultat, tr, button, img, video, audio, iframe, canvas, textarea, select, .reglage, .onglets, .vignettes';
   const LIGNES = 8;
   const courante = new Map();
   let observateurs = [];

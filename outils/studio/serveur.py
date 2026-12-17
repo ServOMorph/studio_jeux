@@ -1,6 +1,7 @@
 import argparse
 import json
 import re
+import threading
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -123,7 +124,25 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
         nom = projets.get(element, {}).get("nom", element.replace("tranche-", "Tranche "))
         return {"id": identifiant, "titre": f"{PAGES[page]} : {nom}" if element else PAGES[page]}
 
+    etats: dict[str, dict] = {}
+    verrou_etats = threading.Lock()
+    for identifiant, projet in projets.items():
+        etats[identifiant] = etat_projet(projet, avec_commit=False)
+
+    def rafraichir_etat(identifiant: str) -> None:
+        try:
+            etat = etat_projet(projets[identifiant])
+        except Exception:
+            return
+        with verrou_etats:
+            etats[identifiant] = etat
+
+    for identifiant in projets:
+        threading.Thread(target=rafraichir_etat, args=(identifiant,), daemon=True).start()
+
     def fiche(projet: dict) -> dict:
+        with verrou_etats:
+            etat = etats.get(projet["id"]) or etat_projet(projet, avec_commit=False)
         return {
             **{c: projet.get(c, "") for c in ("id", "nom", "dossier", "moteur", "note")},
             "image": image_presente(projet.get("image", "")),
@@ -133,7 +152,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
             "retours_jeu": bool(projet.get("retours")),
             "en_dev": projet.get("en_dev") is True,
             "modes": modes_projet(projet),
-            "etat": etat_projet(projet),
+            "etat": etat,
         }
 
     def contexte_orchestrateur(element: str) -> list[str]:
@@ -374,7 +393,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
     brancher_monde(app, racine, donnees, chat)
     brancher_nouveautes(app, donnees)
     brancher_assets(app, projets, donnees, Path(racine) / "jeux")
-    brancher_atelier(app, projets, donnees)
+    brancher_atelier(app, projets, donnees, precharger=True)
     brancher_documents(app, projets, racine)
     return app
 

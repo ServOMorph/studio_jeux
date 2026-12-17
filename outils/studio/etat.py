@@ -65,7 +65,7 @@ def version(dossier: Path) -> dict:
     return {"date": champs[0], "commit": champs[1]} if sortie.returncode == 0 and len(champs) == 2 else {}
 
 
-def etat_projet(projet: dict) -> dict:
+def etat_projet(projet: dict, avec_commit: bool = True) -> dict:
     dossier = Path(projet["dossier"])
     fichiers = projet.get("etat", {})
 
@@ -80,7 +80,7 @@ def etat_projet(projet: dict) -> dict:
             break
     return {
         "dossier_present": dossier.is_dir(),
-        "dernier_commit": dernier_commit(dossier),
+        "dernier_commit": dernier_commit(dossier) if avec_commit else "",
         "actions": elements(contenu(fichiers.get("signals", "")), "Actions ouvertes"),
         "a_faire": a_faire,
         "tests_manuels": sections(contenu(fichiers.get("tests_manuels", "")), fichiers.get("filtre_tests_manuels", "")),

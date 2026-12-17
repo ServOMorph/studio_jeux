@@ -225,10 +225,10 @@ html.ecran,html.ecran body{height:100%;overflow:hidden}
 .orc-titre{text-align:center}
 .orc h2{font-size:20px;margin:10px 0 6px}
 .orc-tache{margin:0 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.orc-colonnes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.orc-colonnes{display:block}
 .ecran .paper.orc{display:flex;flex-direction:column}.ecran .paper.orc>*{flex:none}
-.ecran .paper.orc>.orc-colonnes{flex:1;min-height:200px;grid-template-rows:minmax(0,1fr)}
-.ecran .orc-cadre{min-height:0;overflow:auto}
+.ecran .paper.orc>.orc-colonnes{flex:none;min-height:0;display:block}
+.ecran .orc-cadre{min-height:0;overflow:visible}
 .orc-ligne{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;background:#fff0c899;border:1px solid #bd8f47;border-radius:7px;padding:6px 10px;margin:0 0 5px;color:#011a37;font-size:16px}
 .orc-ligne:hover,.orc-ligne:focus-visible{background:#fff8e6;outline:2px solid #704b22}
 .orc-ligne strong{flex:none;min-width:2em}
@@ -277,7 +277,7 @@ html.ecran,html.ecran body{height:100%;overflow:hidden}
 .orc-vit-aide{font-size:max(13px,var(--mini));margin:2px 0 5px;line-height:1.25}
 .orc-vit-ligne{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 6px;border:1px solid #bd8f47;border-radius:7px;background:#fff8e6aa;margin:0 0 6px}
 .orc-vit-general>strong{flex:none;min-width:120px;font-size:max(16px,var(--mini))}
-.orc-vit-cartes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.orc-vit-cartes{display:flex;flex-direction:column;gap:8px}
 .orc-vit-groupe{border:1px solid #bd8f47;border-radius:7px;background:#fff8e6aa;padding:5px 8px;min-width:0}
 .orc-vit-groupe-tete{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .orc-vit-plier{font-size:max(15px,var(--mini));padding:2px 4px;flex:none;text-align:left}
@@ -350,7 +350,7 @@ html.manette:not(.ecran) body{padding-bottom:24px}
 .ecran .paper.equipe p,.ecran .paper.equipe li{line-height:1.25;margin:2px 0}
 .ecran .paper.equipe ul{margin:2px 0;padding-left:16px}
 /* Aucun defilement : les cadres qui debordent sont pagines (pages.js). */
-.ecran .content,.ecran .content>.paper,.ecran .cards,.ecran .card,.ecran .orc-cadre,.ecran .arbre,.ecran .page-doc,.ecran .videos-liste,.ecran .panneau-chat,.ecran .panneau-chat .messages,.ecran .side,.ecran .planche-vue{overflow:hidden}
+.ecran .content,.ecran .content>.paper,.ecran .cards,.ecran .card,.ecran .arbre,.ecran .page-doc,.ecran .videos-liste,.ecran .panneau-chat,.ecran .panneau-chat .messages,.ecran .side,.ecran .planche-vue{overflow:hidden}
 .ecran pre{max-height:none;overflow:hidden}
 .ecran .planche-vue{max-height:none}.ecran .planche-vue canvas{max-width:100%;max-height:320px;object-fit:contain}
 .ecran .tableau{overflow:visible}.ecran .tableau td{overflow-wrap:anywhere}

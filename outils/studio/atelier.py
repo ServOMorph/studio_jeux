@@ -200,8 +200,10 @@ class Atelier:
         return {"ok": True}
 
 
-def brancher_atelier(app: Flask, projets: dict, donnees: Path) -> None:
+def brancher_atelier(app: Flask, projets: dict, donnees: Path, precharger: bool = False) -> None:
     atelier = Atelier(projets, donnees)
+    if precharger:
+        threading.Thread(target=atelier.assets.precharger, daemon=True).start()
     routes = Blueprint("atelier", __name__, url_prefix="/api/atelier/<projet>")
 
     @routes.url_value_preprocessor

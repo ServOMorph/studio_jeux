@@ -436,18 +436,30 @@ contenu.addEventListener('click', async e => {
   const { orc, cle } = cible.dataset;
   if (orc === 'quotas') {
     orchestrateur.quotasOuvert = !orchestrateur.quotasOuvert;
+    if (orchestrateur.quotasOuvert) {
+      orchestrateur.vitessesOuvert = false;
+      orchestrateur.permanentsOuvert = false;
+    }
     redessinerOrchestrateur();
     if (orchestrateur.quotasOuvert) chargerQuotas();
     return;
   }
   if (orc === 'vitesses') {
     orchestrateur.vitessesOuvert = !orchestrateur.vitessesOuvert;
+    if (orchestrateur.vitessesOuvert) {
+      orchestrateur.quotasOuvert = false;
+      orchestrateur.permanentsOuvert = false;
+    }
     redessinerOrchestrateur();
     if (orchestrateur.vitessesOuvert) chargerVitesses();
     return;
   }
   if (orc === 'permanents') {
     orchestrateur.permanentsOuvert = !orchestrateur.permanentsOuvert;
+    if (orchestrateur.permanentsOuvert) {
+      orchestrateur.quotasOuvert = false;
+      orchestrateur.vitessesOuvert = false;
+    }
     redessinerOrchestrateur();
     if (orchestrateur.permanentsOuvert) chargerPermanents();
     return;

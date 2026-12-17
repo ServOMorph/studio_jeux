@@ -62,10 +62,10 @@ def _chemins(ligne: str) -> list[str]:
     return [jeton.lower().removeprefix("./").lstrip("/").rstrip(".") for jeton in jetons]
 
 
-def _precision(ligne: str, chemin: str, base: str) -> int:
+def _precision_jetons(jetons: list[str], chemin: str, base: str) -> int:
     """Longueur du chemin le plus precis de la ligne qui designe le fichier ou un dossier qui le contient."""
     trouve = 0
-    for jeton in _chemins(ligne):
+    for jeton in jetons:
         if not jeton.strip("/*."):
             continue
         # Le dossier du fichier de licence couvre tout : le nommer ne dit rien d'un fichier en particulier.
@@ -76,23 +76,32 @@ def _precision(ligne: str, chemin: str, base: str) -> int:
     return trouve
 
 
-def _citations(texte: str, relatif: str, base: str) -> tuple[list[str], list[str]]:
+def _precision(ligne: str, chemin: str, base: str) -> int:
+    return _precision_jetons(_chemins(ligne), chemin, base)
+
+
+def _motif_mot(nom, avant="A-Za-z0-9_-"):
+    return re.compile(rf"(?<![{avant}]){re.escape(nom)}(?![A-Za-z0-9_-])", re.I)
+
+
+def _citations(texte: str, relatif: str, base: str, jetons: list[list[str]] | None = None) -> tuple[list[str], list[str]]:
     """Deux listes : les lignes qui designent le fichier par un chemin explicite ou son nom, seules
     capables de le confirmer libre ; celles qui le nomment sans extension, pour les restrictions et doutes."""
     chemin = relatif.lower()
     fichier = Path(chemin)
     lignes = texte.splitlines()
-
-    def mot(nom, avant="A-Za-z0-9_-"):
-        return re.compile(rf"(?<![{avant}]){re.escape(nom)}(?![A-Za-z0-9_-])", re.I)
-
-    precisions = [_precision(ligne, chemin, base.lower()) for ligne in lignes]
-    sures = [ligne for ligne, p in zip(lignes, precisions) if p and p == max(precisions)]
+    if jetons is None:
+        jetons = [_chemins(ligne) for ligne in lignes]
+    precisions = [_precision_jetons(j, chemin, base.lower()) for j in jetons]
+    maximum = max(precisions, default=0)
+    sures = [ligne for ligne, p in zip(lignes, precisions) if p and p == maximum] if maximum else []
     if not sures:
-        sures = [ligne for ligne in lignes if mot(fichier.name, "A-Za-z0-9_./-").search(ligne)]
+        motif = _motif_mot(fichier.name, "A-Za-z0-9_./-")
+        sures = [ligne for ligne in lignes if motif.search(ligne)]
     autres = []
     if not sures and len(fichier.stem) > 2 and fichier.stem not in GENERIQUES:
-        autres = [ligne for ligne in lignes if mot(fichier.stem).search(ligne)]
+        motif = _motif_mot(fichier.stem)
+        autres = [ligne for ligne in lignes if motif.search(ligne)]
     return sures, autres
 
 
@@ -128,7 +137,16 @@ def licence(fichier: Path, racine: Path, cache: dict) -> dict:
                 noms = sorted(e.name for e in os.scandir(dossier) if e.is_file() and _est_licence(e.name))
             except OSError:
                 noms = []
-            cache[dossier] = [(dossier / n, (dossier / n).read_text(encoding="utf-8", errors="replace")) for n in noms]
+            elements = []
+            for nom in noms:
+                chemin_licence = dossier / nom
+                try:
+                    texte_licence = chemin_licence.read_text(encoding="utf-8", errors="replace")
+                except OSError:
+                    continue
+                lignes = texte_licence.splitlines()
+                elements.append((chemin_licence, texte_licence, lignes, [_chemins(ligne) for ligne in lignes]))
+            cache[dossier] = elements
         if cache[dossier]:
             break
         if dossier == racine or racine not in dossier.parents:
@@ -136,9 +154,9 @@ def licence(fichier: Path, racine: Path, cache: dict) -> dict:
         dossier = dossier.parent
     relatif = fichier.relative_to(racine).as_posix()
     trouves, confirmantes = [], []
-    for chemin, texte in cache[dossier]:
+    for chemin, texte, lignes, jetons in cache[dossier]:
         base = dossier.relative_to(racine).as_posix()
-        sures, autres = (texte.splitlines(), []) if dossier == fichier.parent else _citations(texte, relatif, base)
+        sures, autres = (lignes, []) if dossier == fichier.parent else _citations(texte, relatif, base, jetons)
         confirmantes += sures
         if sures or autres:
             trouves.append((chemin, sures + autres))
@@ -250,12 +268,23 @@ class Assets:
         self.jeux = Path(jeux)
         self.cache: dict[str, list[dict]] = {}
         self.verrou = threading.Lock()
+        self.verrous: dict[str, threading.Lock] = {}
 
     def inventaire(self, projet_id: str, actualiser: bool = False) -> list[dict]:
-        with self.verrou:
+        if not actualiser and projet_id in self.cache:
+            return self.cache[projet_id]
+        verrou = self.verrous.setdefault(projet_id, threading.Lock())
+        with verrou:
             if actualiser or projet_id not in self.cache:
                 self.cache[projet_id] = inventorier(self.projets[projet_id])
             return self.cache[projet_id]
+
+    def precharger(self) -> None:
+        for projet_id in self.projets:
+            try:
+                self.inventaire(projet_id)
+            except Exception:
+                pass
 
     def lister(self, projet_id: str, categorie: str = "3d", filtre: str = "", page: int = 1,
                actualiser: bool = False, tout: bool = False) -> dict:

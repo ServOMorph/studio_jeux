@@ -446,3 +446,20 @@ html.manette:not(.ecran) body{padding-bottom:24px}
 .prompts-historique-item span{display:block}
 .prompts-editeur label{display:block;margin-top:6px}
 @media(max-width:900px){.prompts-grille{grid-template-columns:1fr}}
+.planning-entete{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 8px}
+.planning-date{margin:0;font-size:max(15px,var(--mini))}
+.planning-jauge{position:relative;flex:1 1 180px;min-width:120px;max-width:420px;height:12px;background:#d8c7a0;border:1px solid #60431c;border-radius:6px;overflow:hidden}
+.planning-jauge-barre{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ffdc7f,#e9a226);border-radius:5px 0 0 5px}
+.planning-jauge-texte{font-size:max(15px,var(--mini));white-space:nowrap}
+.planning-section{margin:0 0 12px}
+.planning-section h2{margin:10px 0 6px;font-size:max(24px,var(--mini));border-bottom:2px solid #bd8f47;padding-bottom:2px}
+.planning-section h3{font-size:max(19px,var(--mini));margin:10px 0 4px;color:#183f5d}
+.planning-section p{margin:4px 0}
+.planning-liste{margin:4px 0;padding-left:22px}
+.planning-liste li{margin:3px 0;overflow-wrap:anywhere}
+.planning-table{font:max(14px,var(--mini)) Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff4d8;border:1px solid #bd8f47;border-radius:4px;padding:3px 6px;margin:3px 0}
+.planning code{font:max(14px,var(--mini)) Consolas,monospace;background:#fff4d8;border:1px solid #bd8f47;border-radius:3px;padding:0 4px}
+.planning strong{color:#011a37}
+.ecran .paper.planning{display:flex;flex-direction:column}
+.ecran .paper.planning>*{flex:none}
+.ecran .paper.planning .planning-contenu{min-height:0;overflow:hidden}

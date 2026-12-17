@@ -10,7 +10,8 @@ from stockage import ecrire_json
 
 ECRANS = {"jeux": "Jeux", "tests": "Tests", "equipe": "Équipe", "studio": "Studio", "assets": "Assets",
           "design": "Design", "videos": "Vidéos", "orchestrateur": "Orchestrateur", "rd": "R&D",
-          "consoles": "Consoles", "titrage": "Titrage", "prompts": "Prompts", "manette": "Manette"}
+          "consoles": "Consoles", "titrage": "Titrage", "prompts": "Prompts", "planning": "Planning",
+          "manette": "Manette"}
 
 
 def _objet(nom: str, visuel: bool) -> dict:
@@ -77,6 +78,9 @@ PROPRES = {
     },
     "prompts": {
         "panneau": _objet("Panneau Prompts", True),
+    },
+    "planning": {
+        "panneau": _objet("Panneau Planning", True),
     },
     "manette": {
         "panneau": _objet("Panneau Manette", True),

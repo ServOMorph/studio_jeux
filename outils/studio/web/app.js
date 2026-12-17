@@ -7,7 +7,7 @@ let projets = [];
 let vue = { page: 'jeux', id: null };
 
 const esc = echapper;
-const PAGES = { jeux: 'Jeux', tests: 'Tests', equipe: 'Équipe', studio: 'Studio', assets: 'Assets', design: 'Design', orchestrateur: 'Orchestrateur', manette: 'Manette', videos: 'Vidéos', rd: 'R&D', consoles: 'Consoles', titrage: 'Titrage', prompts: 'Prompts', miseenpage: 'Mise en page' };
+const PAGES = { jeux: 'Jeux', tests: 'Tests', equipe: 'Équipe', studio: 'Studio', assets: 'Assets', design: 'Design', orchestrateur: 'Orchestrateur', manette: 'Manette', videos: 'Vidéos', rd: 'R&D', consoles: 'Consoles', titrage: 'Titrage', prompts: 'Prompts', planning: 'Planning', miseenpage: 'Mise en page' };
 const STATUTS = { new: 'nouveau', in_analysis: 'en analyse', waiting_validation: 'à valider', resolved: 'résolu', blocked: 'bloqué' };
 const reponses = {};
 
@@ -212,6 +212,7 @@ function afficher() {
   else if (vue.page === 'consoles') { if (!document.getElementById('consoles-page')) { contenu.innerHTML = pageConsoles(); dessinerConsoles(); } }
   else if (vue.page === 'titrage') { if (!document.getElementById('titrage-page')) { contenu.innerHTML = pageTitrage(); dessinerTitrage(); } }
   else if (vue.page === 'prompts') { if (!document.getElementById('prompts-page')) { contenu.innerHTML = pagePrompts(); dessinerPrompts(); } }
+  else if (vue.page === 'planning') { if (!document.getElementById('planning-page')) { contenu.innerHTML = pagePlanning(); dessinerPlanning(); } }
   else if (vue.page === 'miseenpage') { if (!document.getElementById('mep-page')) { contenu.innerHTML = pageMiseEnPage(); dessinerMiseEnPage(); } }
   else if (vue.page === 'manette') contenu.innerHTML = typeof pad !== 'undefined' ? pad.pageReglage() : '';
   else if (vue.page === 'assets') { if (!document.getElementById('assets-page')) contenu.innerHTML = pageAssets(); }
@@ -412,6 +413,7 @@ document.addEventListener('click', e => {
   if (vue.page === 'consoles') chargerConsoles();
   if (vue.page === 'titrage') chargerTitrage();
   if (vue.page === 'prompts') chargerPrompts();
+  if (vue.page === 'planning') chargerPlanning();
   if (vue.page === 'miseenpage') chargerMiseEnPage();
   haut();
 });

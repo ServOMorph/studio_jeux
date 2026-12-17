@@ -19,6 +19,8 @@ Format : `AAAA-MM-JJ · origine (moi / <session>) · demande · destination`.
 Les entrées sont triées dans « À faire », « En attente de moi » ou « Terminé » au plus vite (entre
 deux tâches), puis retirées d'ici.
 
+- 2026-12-17 · utilisateur (19:40) : chat avec Claude ouvert par défaut ; (19:38, capture) overlay à placer entièrement entre le titre « Jeux » et le badge « Maquette », titre décalé de 30 % à gauche — la capture montre la maquette de DESIGN : transmis à DESIGN (la vraie appli a déjà le chat ouvert et le titre à gauche).
+- 2026-12-17 · utilisateur (19:35) : informer VibeObs du problème opencode (gratuit utilisé au lieu du payant) pour débogage, usage des deux modèles et choix du modèle par mission — message envoyé à VibeObs, proposition attendue.
 - 2026-12-17 · utilisateur (19:24, capture) : réinitialisation faite (5 h 0 %, semaine 47 %, Fable 0 %), il en reste 2 à utiliser d'ici le 31/12 ; tout relancer à vitesse normale — « reprise » envoyée aux 6 sessions, plan des quotas écrit dans « Cap ».
 - 2026-12-17 · utilisateur (19:22) : ajouter VibeObs au monde des agents — S, en cours après la réservation VRAM.
 - 2026-12-17 · utilisateur (chat, CoreDive 3D, 19:19, urgent) : réserver la VRAM au clic sur « Lancer », overlay avec temps d'attente et barre de progression avant le lancement — S, tâche en cours ; dépend de la déclaration de `studio_jeux` chez VertIA (demandée 19:26).

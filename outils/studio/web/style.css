@@ -381,3 +381,35 @@ html.manette:not(.ecran) body{padding-bottom:24px}
 .side button .repere-point{top:4px;right:4px}
 .monde-titre .repere-point,.orc-ligne .repere-point{top:3px;right:4px}
 .monde-contenu .repere-point{top:6px;right:6px}
+/* Agent Consoles : parcours, etapes et schemas. */
+.consoles{display:grid;grid-template-columns:minmax(180px,240px) minmax(0,1fr);gap:16px;align-items:start}
+.consoles-outils{margin:6px 0}
+.consoles-liste,.consoles-parcours{min-width:0}
+.consoles-consoles{display:flex;flex-direction:column;gap:8px}
+.consoles-console{display:flex;flex-direction:column;gap:2px;text-align:left;background:#fff0c899;border:1px solid #bd8f47;border-radius:8px;padding:8px 10px;color:#011a37;font-size:max(17px,var(--mini))}
+.consoles-console[aria-pressed=true]{outline:3px solid #011a37;background:#fff8e6}
+.consoles-objectif{margin:4px 0 10px;font-size:max(17px,var(--mini))}
+.consoles-progression{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.consoles-pas{flex:1;min-width:38px;border:2px solid #60431c;border-radius:10px;padding:4px 0;background:#8c7a5b;color:#fff;font:bold max(15px,var(--mini)) Arial,sans-serif}
+.consoles-pas.ok{background:#2f6b32}
+.consoles-pas.bloque{background:#9b2c1c}
+.consoles-pas.encours{outline:3px solid #011a37;outline-offset:2px}
+.consoles-etape{border:2px solid #bd8f47;border-radius:10px;background:#fff8e6cc;padding:10px 14px;margin:6px 0}
+.consoles-etape.bloque{border-color:#9b2c1c;background:#f7dcd4}
+.consoles-etape.ok{border-color:#2f6b32;background:#dff0dd}
+.consoles-etape-titre{margin:0 0 6px;font-weight:bold;font-size:max(22px,var(--mini))}
+.consoles-consigne{font-size:max(19px,var(--mini));line-height:1.4;margin:4px 0 10px}
+.consoles-schema{margin:8px 0 12px;background:#fff4d8;border:1px solid #bd8f47;border-radius:8px;padding:6px}
+.consoles-schema svg{display:block;width:100%;height:auto;max-height:52vh}
+.consoles-schema .consoles-boite-texte{fill:#011a37;font:bold 24px Georgia,serif}
+.consoles-schema .consoles-fleche-texte{fill:#011a37;font:bold 22px Georgia,serif;stroke:#fff4d8;stroke-width:5;paint-order:stroke;stroke-linejoin:round}
+.consoles-note-label{display:block;margin:6px 0 4px;font-size:max(15px,var(--mini))}
+.paper input.consoles-note{margin:0;font-size:max(17px,var(--mini))}
+.consoles-boutons{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+.consoles-boutons .action{font-size:max(22px,var(--mini));padding:12px 28px;margin:0}
+.consoles-boutons .consoles-bloque{background:linear-gradient(#f6b2a4,#c9462f);border-color:#6b1d12;color:#fff}
+.ecran .paper.consoles{display:flex;flex-direction:column}
+.ecran .paper.consoles>*{flex:none}
+.ecran .paper.consoles>.consoles{flex:1;min-height:0}
+.ecran .paper.consoles .consoles-corps{min-height:0}
+@media(max-width:900px){.consoles{grid-template-columns:1fr}}

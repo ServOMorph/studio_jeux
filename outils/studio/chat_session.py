@@ -3,6 +3,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+from pathlib import Path
 
 from vitesses import DONNEES, lire_vitesse
 
@@ -30,12 +31,28 @@ def attendre(agent: str | None = None) -> None:
         time.sleep(1)
 
 
+def consoles_lire() -> None:
+    print(json.dumps(appeler(f"{RACINE}/consoles"), ensure_ascii=False))
+
+
+def consoles_ecrire(chemin: str) -> None:
+    corps = json.loads(Path(chemin).read_text(encoding="utf-8-sig"))
+    appeler(f"{RACINE}/consoles/parcours", corps)
+
+
 def main(arguments: list[str], donnees=DONNEES) -> int:
     if len(arguments) == 2 and arguments[0] == "vitesse":
         print(lire_vitesse(donnees, arguments[1].strip().lower()))
         return 0
+    if arguments == ["consoles", "lire"]:
+        consoles_lire()
+        return 0
+    if len(arguments) == 3 and arguments[0] == "consoles" and arguments[1] == "ecrire":
+        consoles_ecrire(arguments[2])
+        return 0
     sys.exit("usage : chat_session.py attendre | demandes | repondre <id> | ecrire <ecran_id> | vitesse <agent>"
-             " | rd liste | rd etat <id> <etat> | attendre --agent recherche")
+             " | rd liste | rd etat <id> <etat> | consoles lire | consoles ecrire <fichier.json>"
+             " | attendre --agent recherche | attendre --agent consoles")
 
 
 def rd_liste() -> None:
@@ -54,6 +71,8 @@ if __name__ == "__main__":
         attendre()
     elif arguments == ["attendre", "--agent", "recherche"]:
         attendre("recherche")
+    elif arguments == ["attendre", "--agent", "consoles"]:
+        attendre("consoles")
     elif arguments == ["demandes"]:
         print(json.dumps(appeler(f"{BASE}/demandes"), ensure_ascii=False))
     elif len(sys.argv) == 3 and sys.argv[1] == "repondre":

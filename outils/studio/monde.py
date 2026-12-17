@@ -18,7 +18,7 @@ from orchestrateur import AGENTS, journal, tache_courante
 TEXTE_MAX = 300
 JOURNAL_MAX = 20
 LIGNE_MAX = 300
-NOMS = {"studio_jeux": "Studio Jeux", "orchestrateur": "PILOTE", "claude_rapide": "Claude rapide"}
+NOMS = {"studio_jeux": "Studio Jeux", "orchestrateur": "PILOTE", "claude_rapide": "Messager"}
 # Autres orthographes acceptees dans donnees/activite.json.
 SYNONYMES = {"pilote": "orchestrateur", "studio": "studio_jeux", "studio jeux": "studio_jeux",
              "claude rapide": "claude_rapide", "chat": "claude_rapide"}

@@ -8,6 +8,7 @@ from flask import Flask, abort, jsonify, request, send_from_directory
 
 from captures import PAR_MESSAGE, brancher_captures, dossier_captures, existe
 from chat import ACCUEIL, Chat, ReponseEnCours, SessionAbsente
+from consoles import brancher_consoles
 from contexte import assembler, bloc_projet
 from equipe import lire_equipe
 from etat import etat_projet, version
@@ -45,7 +46,7 @@ TEXTE_MAX = 8000
 ECRAN_ID = re.compile(r"[a-z]{1,20}(/[A-Za-z0-9_.-]{1,64})?")
 PAGES = {"jeux": "Jeux", "tests": "Tests", "equipe": "Équipe", "studio": "Studio", "assets": "Assets",
          "design": "Design", "orchestrateur": "Orchestrateur", "manette": "Manette", "videos": "Vidéos",
-         "rd": "R&D"}
+         "rd": "R&D", "consoles": "Consoles"}
 
 
 def charger_registre(chemin: Path) -> dict[str, dict]:
@@ -83,6 +84,11 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
         if projet is None:
             abort(404)
         return projet
+
+    def agent_chat(valeur) -> str | None:
+        if valeur is not None and valeur not in ("recherche", "consoles"):
+            abort(400)
+        return valeur
 
     def saisie(cle: str, obligatoire: bool = True) -> str:
         corps = request.get_json(silent=True)
@@ -254,18 +260,18 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
 
     @app.get("/api/chat")
     def historique_chat():
-        agent = request.args.get("agent")
-        if agent is not None and agent != "recherche":
-            abort(400)
-        return jsonify(recherche.lire() if agent == "recherche" else chat.lire())
+        agent = agent_chat(request.args.get("agent"))
+        if agent == "recherche":
+            return jsonify(recherche.lire())
+        if agent == "consoles":
+            return jsonify([m for m in chat.lire() if (m.get("ecran") or {}).get("id") == "consoles"])
+        return jsonify(chat.lire())
 
     @app.post("/api/chat")
     def envoyer_chat():
         corps = request.get_json(silent=True)
         corps = corps if isinstance(corps, dict) else {}
-        agent = corps.get("agent")
-        if agent is not None and agent != "recherche":
-            abort(400)
+        agent = agent_chat(corps.get("agent"))
         captures = corps.get("captures", [])
         dossier = dossier_captures(donnees)
         if not isinstance(captures, list) or len(captures) > PAR_MESSAGE or not all(existe(dossier, n) for n in captures):
@@ -297,9 +303,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
 
     @app.get("/api/chat/etat")
     def etat_chat():
-        agent = request.args.get("agent")
-        if agent is not None and agent != "recherche":
-            abort(400)
+        agent = agent_chat(request.args.get("agent"))
         if agent == "recherche":
             return jsonify(session=recherche.a_l_ecoute())
         return jsonify(session=chat.session_a_l_ecoute())
@@ -314,12 +318,13 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
 
     @app.get("/api/chat/attente")
     def attente_chat():
-        agent = request.args.get("agent")
-        if agent is not None and agent != "recherche":
-            abort(400)
+        agent = agent_chat(request.args.get("agent"))
         if agent == "recherche":
             return jsonify(recherche.attente())
-        return jsonify(chat.attente())
+        messages = chat.attente()
+        if agent == "consoles":
+            messages = [m for m in messages if (m.get("ecran") or {}).get("id") == "consoles"]
+        return jsonify(messages)
 
     @app.post("/api/chat/<identifiant>/reponse")
     def repondre_chat(identifiant):
@@ -346,6 +351,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
     brancher_quotas(app, donnees, quotas_url, quotas_chemin)
     brancher_vitesses(app, donnees)
     brancher_rd(app, chat.rd)
+    brancher_consoles(app, donnees)
     brancher_captures(app, donnees)
     brancher_manette(app, donnees)
     brancher_videos(app, racine)

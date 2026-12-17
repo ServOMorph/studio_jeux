@@ -185,6 +185,20 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
         except ReponseEnCours:
             return jsonify(erreur="Une réponse est déjà en cours."), 409
 
+    @app.get("/api/chat/attente")
+    def attente_chat():
+        return jsonify(chat.attente())
+
+    @app.post("/api/chat/<identifiant>/reponse")
+    def repondre_chat(identifiant):
+        corps = request.get_json(silent=True)
+        texte = corps.get("texte") if isinstance(corps, dict) else None
+        if not isinstance(texte, str) or not texte.strip():
+            abort(400)
+        if not chat.repondre_session(identifiant, texte.strip()):
+            abort(404)
+        return jsonify(ok=True)
+
     @app.get("/api/chat/<identifiant>")
     def reponse_chat(identifiant):
         reponse = chat.reponse(identifiant)

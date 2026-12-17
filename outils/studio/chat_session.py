@@ -1,0 +1,36 @@
+import json
+import sys
+import time
+import urllib.request
+
+BASE = "http://127.0.0.1:4100/api/chat"
+
+
+def appeler(url: str, corps: dict | None = None):
+    donnees = None if corps is None else json.dumps(corps).encode("utf-8")
+    requete = urllib.request.Request(url, donnees, {"Content-Type": "application/json"})
+    with urllib.request.urlopen(requete, timeout=10) as reponse:
+        return json.load(reponse)
+
+
+def attendre() -> None:
+    while True:
+        try:
+            messages = appeler(f"{BASE}/attente")
+        except OSError:
+            messages = []
+        if messages:
+            print(json.dumps(messages, ensure_ascii=False))
+            return
+        time.sleep(1)
+
+
+if __name__ == "__main__":
+    sys.stdin.reconfigure(encoding="utf-8")
+    sys.stdout.reconfigure(encoding="utf-8")
+    if sys.argv[1:] == ["attendre"]:
+        attendre()
+    elif len(sys.argv) == 3 and sys.argv[1] == "repondre":
+        appeler(f"{BASE}/{sys.argv[2]}/reponse", {"texte": sys.stdin.read()})
+    else:
+        sys.exit("usage : chat_session.py attendre | repondre <id>")

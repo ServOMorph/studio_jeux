@@ -3,6 +3,7 @@ import os
 import shutil
 import subprocess
 import threading
+import time
 import uuid
 from datetime import datetime
 from pathlib import Path
@@ -11,6 +12,8 @@ from stockage import ecrire_json
 from taches import Taches
 
 DELAI = 300
+PRESENCE = 60
+ABANDON = 900
 
 
 class ReponseEnCours(Exception):
@@ -29,6 +32,7 @@ class Chat:
         self.commande = commande or commande_claude()
         self.delai = delai
         self.verrou = threading.Lock()
+        self.vu = None
         try:
             self.historique = json.loads(self.fichier.read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -44,8 +48,35 @@ class Chat:
     def reponse(self, identifiant: str) -> dict | None:
         return next((m for m in self.lire() if m.get("id") == identifiant), None)
 
+    def _absence(self) -> float:
+        return float("inf") if self.vu is None else time.monotonic() - self.vu
+
+    def _abandonner(self) -> None:
+        for m in self.historique["messages"]:
+            if m.get("etat") == "en_cours" and m.get("via") == "session" and self._absence() > ABANDON:
+                m.update(etat="erreur", texte="La session Claude Code n'a pas répondu.")
+
+    def attente(self) -> list[dict]:
+        with self.verrou:
+            self.vu = time.monotonic()
+            messages = self.historique["messages"]
+            return [{"id": m["id"], "date": m["date"], "texte": messages[i - 1]["texte"]}
+                    for i, m in enumerate(messages)
+                    if m.get("etat") == "en_cours" and m.get("via") == "session"]
+
+    def repondre_session(self, identifiant: str, texte: str) -> bool:
+        with self.verrou:
+            for m in self.historique["messages"]:
+                if m.get("id") == identifiant and m.get("etat") == "en_cours" and m.get("via") == "session":
+                    self.vu = time.monotonic()
+                    m.update(texte=texte, etat="terminee")
+                    ecrire_json(self.fichier, self.historique)
+                    return True
+        return False
+
     def envoyer(self, message: str) -> str:
         with self.verrou:
+            self._abandonner()
             if any(m.get("etat") == "en_cours" for m in self.historique["messages"]):
                 raise ReponseEnCours()
             maintenant = datetime.now().isoformat(timespec="seconds")
@@ -54,12 +85,17 @@ class Chat:
                 {"role": "user", "date": maintenant, "texte": message},
                 {"role": "assistant", "id": identifiant, "date": maintenant, "texte": "", "etat": "en_cours"},
             ]
+            session = self._absence() < PRESENCE
+            if session:
+                self.historique["messages"][-1]["via"] = "session"
             ecrire_json(self.fichier, self.historique)
-        threading.Thread(target=self._repondre, args=(identifiant, message), daemon=True).start()
+        if not session:
+            threading.Thread(target=self._repondre, args=(identifiant, message), daemon=True).start()
         return identifiant
 
     def nouvelle(self) -> None:
         with self.verrou:
+            self._abandonner()
             if any(m.get("etat") == "en_cours" for m in self.historique["messages"]):
                 raise ReponseEnCours()
             if self.historique["messages"] and self.fichier.exists():

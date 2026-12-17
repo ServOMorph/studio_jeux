@@ -10,7 +10,7 @@
     for (const m of messages) {
       const bloc = document.createElement('div');
       bloc.className = 'message';
-      bloc.innerHTML = `<strong>${m.role === 'user' ? 'Vous' : 'Claude'} :</strong>`
+      bloc.innerHTML = `<strong>${m.role === 'user' ? 'Vous' : m.via === 'session' ? 'Claude (session)' : 'Claude'} :</strong>`
         + markdown(m.etat === 'en_cours' ? 'réponse en cours...' : m.texte);
       boite.append(bloc);
     }

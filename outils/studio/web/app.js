@@ -29,13 +29,14 @@ function date(iso) {
   return iso ? new Date(iso).toLocaleDateString('fr-FR') : '';
 }
 
-function liste(titre, elements) {
+function liste(titre, elements, suite = () => '') {
   if (!elements.length) return '';
-  return `<section class="box"><h2>${titre} (${elements.length})</h2><ul>${elements.map(x => `<li>${marqueurs(x)}</li>`).join('')}</ul></section>`;
+  return `<section class="box"><h2>${titre} (${elements.length})</h2><ul>${elements.map((x, i) => `<li>${marqueurs(x)}${suite(i)}</li>`).join('')}</ul></section>`;
 }
 
-function manuels(sections) {
-  return sections.map(s => `<h3>${esc(s.titre)}</h3><div class="texte">${markdown(s.texte)}</div>`).join('');
+function manuels(sections, id) {
+  const document = id && referencesFiche[id]?.tests;
+  return sections.map(s => `<h3>${document ? `<button class="link" data-ouvrir="${document}" data-projet="${esc(id)}" data-section="${esc(s.titre)}">${esc(s.titre)}</button>` : esc(s.titre)}</h3><div class="texte">${markdown(s.texte)}</div>`).join('');
 }
 
 function boutonTester(p) {
@@ -108,16 +109,17 @@ function pageEquipe() {
 function fiche(p) {
   const e = p.etat;
   const description = [p.moteur, p.dossier, e.dernier_commit ? `dernier commit le ${date(e.dernier_commit)}` : ''].filter(Boolean);
-  const onglet = vue.onglet === 'retours' ? 'retours' : 'apercu';
-  const entete = `<article class="paper"><button class="back" data-page="jeux">&#8592; Retour aux jeux</button><h1>${titre(p.nom)}</h1>`
-    + `<div class="onglets" role="tablist">${[['apercu', 'Aperçu'], ['retours', 'Retours']].map(([cle, nom]) => `<button class="action" role="tab" aria-selected="${cle === onglet}" data-onglet="${cle}">${nom}</button>`).join('')}</div>`;
+  const onglet = ['retours', 'documents'].includes(vue.onglet) ? vue.onglet : 'apercu';
+  const entete = `<article class="paper${onglet === 'documents' ? ' large' : ''}"><button class="back" data-page="jeux">&#8592; Retour aux jeux</button><h1>${titre(p.nom)}</h1>`
+    + `<div class="onglets" role="tablist">${[['apercu', 'Aperçu'], ['documents', 'Documents'], ['retours', 'Retours']].map(([cle, nom]) => `<button class="action" role="tab" aria-selected="${cle === onglet}" data-onglet="${cle}">${nom}</button>`).join('')}</div>`;
   if (onglet === 'retours') return `${entete}${ongletRetours(p)}</article>`;
+  if (onglet === 'documents') return `${entete}${vueDocuments(p.id)}</article>`;
   return entete
     + `<p>${description.map(esc).join(' &#183; ')}</p>${p.note ? `<p class="muted">${esc(p.note)}</p>` : ''}`
     + `<h2>Modes de jeu</h2><div class="box"><ol>${p.modes.map(m => `<li>${esc(m.nom)} : ${esc(m.valeur)}</li>`).join('')}</ol></div>`
     + `<p>${boutons(p, 'action')}</p>${resultat(p.id)}`
-    + `<div class="columns">${liste('Actions ouvertes', e.actions)}${liste('À faire', e.a_faire)}</div>`
-    + (e.tests_manuels.length ? `<h2>Tests manuels</h2>${manuels(e.tests_manuels)}` : '')
+    + `<div class="columns">${liste('Actions ouvertes', e.actions, i => liensReferences(p.id, i))}${liste('À faire', e.a_faire)}</div>`
+    + (e.tests_manuels.length ? `<h2>Tests manuels</h2>${manuels(e.tests_manuels, p.id)}` : '')
     + '</article>';
 }
 
@@ -132,10 +134,13 @@ function afficher() {
   const actif = contenu.contains(document.activeElement) ? document.activeElement.id : '';
   const page = vue.page === 'fiche' ? 'jeux' : vue.page;
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+  const lu = vue.page === 'design' ? 'design' : vue.page === 'fiche' && vue.onglet === 'documents' ? vue.id : '';
+  if (lu && document.getElementById('documents')?.dataset.projet === lu) return;
   if (vue.page === 'fiche') contenu.innerHTML = fiche(projets.find(p => p.id === vue.id));
   else if (vue.page === 'tests') contenu.innerHTML = tests();
   else if (vue.page === 'equipe') contenu.innerHTML = pageEquipe();
   else if (vue.page === 'studio') contenu.innerHTML = pageStudio();
+  else if (vue.page === 'design') contenu.innerHTML = pageDesign();
   else if (vue.page === 'assets') { if (!document.getElementById('assets-page')) contenu.innerHTML = pageAssets(); }
   else contenu.innerHTML = `<div class="cards">${projets.map(carte).join('')}</div>`;
   contenu.querySelectorAll('[data-image]').forEach(n => { n.style.backgroundImage = `url("/img/${encodeURIComponent(n.dataset.image)}")`; });
@@ -201,7 +206,7 @@ contenu.addEventListener('input', e => {
 
 contenu.addEventListener('submit', e => {
   e.preventDefault();
-  ajouterRetour(e.target.dataset.id);
+  if (e.target.id === 'retour-form') ajouterRetour(e.target.dataset.id);
 });
 
 async function charger() {
@@ -300,10 +305,13 @@ document.addEventListener('click', e => {
     vue.onglet = cible.dataset.onglet;
     afficher();
     if (vue.onglet === 'retours') chargerRetours(vue.id);
+    if (vue.onglet === 'documents') chargerDocuments(vue.id);
     return;
   }
   vue = cible.dataset.detail ? { page: 'fiche', id: cible.dataset.detail } : { page: cible.dataset.page, id: null };
   afficher();
+  if (vue.page === 'fiche') chargerReferences(vue.id);
+  if (vue.page === 'design') chargerDocuments('design');
   if (vue.page === 'equipe') chargerEquipe();
   if (vue.page === 'studio') chargerStudio();
   if (vue.page === 'assets') chargerAssets();

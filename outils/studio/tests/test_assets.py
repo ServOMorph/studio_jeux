@@ -34,7 +34,7 @@ def glb_triangle(chemin: Path):
 @pytest.fixture
 def faux(tmp_path):
     jeu = tmp_path / "source"
-    ecrire(jeu / "assets" / "LICENCES.md", "Le dossier voitures : CC0.")
+    ecrire(jeu / "assets" / "LICENCES.md", "Le dossier `models/voitures/` : CC0.")
     ecrire(jeu / "assets" / "models" / "voitures" / "coupe.glb")
     ecrire(jeu / "assets" / "models" / "autre" / "caisse.obj")
     ecrire(jeu / "assets" / "models" / "arme" / "LICENSE.txt", "CC0")
@@ -80,7 +80,7 @@ def client(faux, tmp_path):
 def test_inventaire_et_licences(faux):
     assets = {a["nom"]: a for a in inventorier(faux)}
     assert set(assets) == {"coupe.glb", "caisse.obj", "lame.gltf", "nu.fbx"}
-    assert assets["coupe.glb"]["licence"] == {"statut": "libre", "fichier": "assets/LICENCES.md", "extrait": "Le dossier voitures : CC0."}
+    assert assets["coupe.glb"]["licence"] == {"statut": "libre", "fichier": "assets/LICENCES.md", "extrait": "Le dossier models/voitures/ : CC0."}
     assert assets["lame.gltf"]["licence"]["statut"] == "libre"
     assert assets["caisse.obj"]["licence"]["statut"] == "a_verifier" and not assets["caisse.obj"]["apercu"]
     assert assets["nu.fbx"]["licence"] == {"statut": "inconnue", "fichier": "", "extrait": ""}
@@ -259,7 +259,7 @@ def test_champ_assets_prioritaire_sur_le_masquage(faux):
 @pytest.mark.parametrize("texte, statut", [
     ("CC0 1.0", "libre"), ("Licence MIT", "libre"), ("SIL Open Font License 1.1", "libre"), ("CC BY 4.0", "libre"),
     ("CC BY-NC-SA 4.0", "restreint"), ("MIT pour le code, CC-BY-NC pour les images", "restreint"),
-    ("CC0 (déclarée), sans fichier de licence local", "restreint"), ("Usage non commercial", "restreint"),
+    ("CC0 (déclarée), sans fichier de licence local", "a_verifier"), ("Usage non commercial", "restreint"),
     ("CC BY-SA 4.0", "a_verifier"), ("Mixamo, pas CC0", "a_verifier"), ("CC0 à vérifier", "a_verifier"),
     ("Merci à l'auteur", "a_verifier"),
 ])
@@ -276,8 +276,24 @@ def test_passage_qui_cite_le_fichier(tmp_path):
     lus = {a["chemin"]: a["licence"] for a in inventorier({"dossier": str(tmp_path)})}
     assert lus["art/a/bras.glb"]["statut"] == "restreint" and "NC" in lus["art/a/bras.glb"]["extrait"]
     assert lus["art/b/bras.fbx"]["statut"] == "libre"
-    assert lus["art/labo/table.glb"]["statut"] == "restreint"
+    assert lus["art/labo/table.glb"]["statut"] == "a_verifier" and lus["art/labo/table.glb"]["extrait"]
     assert lus["art/zombie/autre.glb"]["statut"] == "a_verifier" and lus["art/zombie/autre.glb"]["extrait"] == ""
+
+
+def test_un_mot_ne_confirme_pas_un_dossier(tmp_path):
+    ecrire(tmp_path / "LICENCES.md", "\n".join((
+        "| `art/fonts/Cinzel.ttf` | Titres de l'interface | SIL Open Font License 1.1 |",
+        "Les icones et le heros sont sous CC0.", "Police : https://exemple.org/art/titres/ sous CC0.", "Tout `art/` a ete relu, CC0.",
+        "| `art/modeles/corps.fbx` et animations `marche` | Mixamo, ne pas redistribuer |",
+        "| `art/sons/` | CC0 |", "Fichier boum.wav : CC0.")))
+    for chemin in ("art/titres/chiffre_0.png", "art/icones/epee.png", "art/sprites/heros.png", "art/sons/pas.wav",
+                   "art/effets/boum.wav", "art/modeles/marche.fbx"):
+        ecrire(tmp_path / chemin)
+    (tmp_path / "LICENCES.md").rename(tmp_path / "art" / "LICENCES.md")
+    lus = {a["chemin"]: a["licence"]["statut"] for a in inventorier({"dossier": str(tmp_path)})}
+    assert lus == {"art/titres/chiffre_0.png": "a_verifier", "art/icones/epee.png": "a_verifier",
+                   "art/sprites/heros.png": "a_verifier", "art/sons/pas.wav": "libre", "art/effets/boum.wav": "libre",
+                   "art/modeles/marche.fbx": "restreint"}
 
 
 @pytest.mark.skipif(not CONSOLE.exists(), reason="Godot absent")

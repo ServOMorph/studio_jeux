@@ -26,10 +26,10 @@ GENERIQUES = {"assets", "models", "model", "data", "textures", "glb", "gltf", "f
              "images", "sprites", "sounds", "sons", "audio", "sfx", "music", "musique"}
 NOM_LICENCE = re.compile(r"licen[cs]e", re.I)
 RESTRICTION = re.compile(
-    r"(?<![A-Za-z])(?-i:NC|ND)(?![A-Za-z])|non[- ]?commercial|sans fichier de licence|all rights reserved"
+    r"(?<![A-Za-z])(?-i:NC|ND)(?![A-Za-z])|non[- ]?commercial|all rights reserved"
     r"|tous droits r[ée]serv[ée]s|ne pas redistribuer|do not redistribute|personal use|usage personnel|NoDerivatives", re.I)
 DOUTE = re.compile(
-    r"[àa] v[ée]rifier|aucune condition de licence|non confirm|(?<![A-Za-z])(?:pas|not) (?:sous |under )?(?:CC|MIT|OFL)"
+    r"[àa] v[ée]rifier|aucune condition de licence|sans fichier de licence|\(d[ée]clar[ée]e\)|non confirm|(?<![A-Za-z])(?:pas|not) (?:sous |under )?(?:CC|MIT|OFL)"
     r"|inconnue?(?![A-Za-z])|unknown|(?<![A-Za-z])(?:sauf|unless|except)(?![A-Za-z])|(?<![A-Za-z])(?-i:SA|GPL|LGPL)(?![A-Za-z])", re.I)
 LIBRE = re.compile(
     r"CC0|Creative Commons Zero|(?<![A-Za-z])(?-i:MIT|OFL)(?![A-Za-z])|SIL Open Font License"
@@ -54,33 +54,46 @@ def _est_licence(nom: str) -> bool:
     return bool(NOM_LICENCE.search(nom)) and Path(nom).suffix.lower() in {"", ".md", ".txt"}
 
 
-def _citations(texte: str, relatif: str) -> list[str]:
-    """Lignes qui citent le fichier, au niveau le plus precis trouve : chemin, nom, puis dossier."""
+def _chemins(ligne: str) -> list[str]:
+    """Chemins explicites d'une ligne : avec un separateur ; les adresses web sont ignorees."""
+    sans_adresses = re.sub(r"[a-z]+://\S+", " ", ligne, flags=re.I)
+    jetons = re.findall(r"`([^`\s]*/[^`\s]*)`", sans_adresses)
+    jetons += re.findall(r"[\w.*-]*(?:/[\w.*-]*)+", re.sub(r"`[^`]*`", " ", sans_adresses))
+    return [jeton.lower().removeprefix("./").lstrip("/").rstrip(".") for jeton in jetons]
+
+
+def _precision(ligne: str, chemin: str, base: str) -> int:
+    """Longueur du chemin le plus precis de la ligne qui designe le fichier ou un dossier qui le contient."""
+    trouve = 0
+    for jeton in _chemins(ligne):
+        if not jeton.strip("/*."):
+            continue
+        # Le dossier du fichier de licence couvre tout : le nommer ne dit rien d'un fichier en particulier.
+        dossier = jeton.endswith("/") and f"/{jeton}" in f"/{chemin}" and jeton.rstrip("/") != base
+        fichier = chemin == jeton or chemin.endswith("/" + jeton) or ("*" in jeton and fnmatch(chemin, jeton))
+        if dossier or fichier:
+            trouve = max(trouve, len(jeton))
+    return trouve
+
+
+def _citations(texte: str, relatif: str, base: str) -> tuple[list[str], list[str]]:
+    """Deux listes : les lignes qui designent le fichier par un chemin explicite ou son nom, seules
+    capables de le confirmer libre ; celles qui le nomment sans extension, pour les restrictions et doutes."""
     chemin = relatif.lower()
     fichier = Path(chemin)
-    dossier = fichier.parent.name
+    lignes = texte.splitlines()
 
-    def mot(nom):
-        return re.compile(rf"(?<![A-Za-z0-9_-]){re.escape(nom)}(?![A-Za-z0-9_-])", re.I)
+    def mot(nom, avant="A-Za-z0-9_-"):
+        return re.compile(rf"(?<![{avant}]){re.escape(nom)}(?![A-Za-z0-9_-])", re.I)
 
-    def par_chemin(ligne):
-        for jeton in re.findall(r"`([^`]+)`", ligne):
-            jeton = jeton.lower().strip("./")
-            if "/" in jeton and (chemin == jeton or chemin.endswith("/" + jeton)
-                                 or ("*" in jeton and fnmatch(chemin, jeton))):
-                return True
-        return False
-
-    tests = [par_chemin]
-    if len(fichier.stem) > 2 and fichier.stem not in GENERIQUES:
-        tests += [mot(fichier.name).search, mot(fichier.stem).search]
-    if len(dossier) > 2 and dossier not in GENERIQUES:
-        tests += [re.compile(rf"(?<![A-Za-z0-9_-]){re.escape(dossier)}/", re.I).search, mot(dossier).search]
-    for test in tests:
-        lignes = [ligne for ligne in texte.splitlines() if test(ligne)]
-        if lignes:
-            return lignes
-    return []
+    precisions = [_precision(ligne, chemin, base.lower()) for ligne in lignes]
+    sures = [ligne for ligne, p in zip(lignes, precisions) if p and p == max(precisions)]
+    if not sures:
+        sures = [ligne for ligne in lignes if mot(fichier.name, "A-Za-z0-9_./-").search(ligne)]
+    autres = []
+    if not sures and len(fichier.stem) > 2 and fichier.stem not in GENERIQUES:
+        autres = [ligne for ligne in lignes if mot(fichier.stem).search(ligne)]
+    return sures, autres
 
 
 def _extrait(lignes: list[str], motif: re.Pattern | None) -> str:
@@ -122,15 +135,19 @@ def licence(fichier: Path, racine: Path, cache: dict) -> dict:
             return {"statut": "inconnue", "fichier": "", "extrait": ""}
         dossier = dossier.parent
     relatif = fichier.relative_to(racine).as_posix()
-    trouves = []
+    trouves, confirmantes = [], []
     for chemin, texte in cache[dossier]:
-        lignes = texte.splitlines() if dossier == fichier.parent else _citations(texte, relatif)
-        if lignes:
-            trouves.append((chemin, lignes))
+        base = dossier.relative_to(racine).as_posix()
+        sures, autres = (texte.splitlines(), []) if dossier == fichier.parent else _citations(texte, relatif, base)
+        confirmantes += sures
+        if sures or autres:
+            trouves.append((chemin, sures + autres))
     if not trouves:
         return {"statut": "a_verifier", "fichier": cache[dossier][0][0].relative_to(racine).as_posix(), "extrait": ""}
     statut, extrait = classer([ligne for _, lignes in trouves for ligne in lignes])
     source = next((c for c, lignes in trouves if classer(lignes)[0] == statut), trouves[0][0])
+    if statut == "libre" and classer(confirmantes)[0] != "libre":
+        statut = "a_verifier"
     return {"statut": statut, "fichier": source.relative_to(racine).as_posix(), "extrait": extrait}
 
 

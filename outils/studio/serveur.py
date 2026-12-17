@@ -12,6 +12,7 @@ from retours import STATUTS, FichierIllisible, Retours, RetourInconnu
 from phases import modes_projet
 from routes_tranche4 import brancher
 from routes_assets import brancher_assets
+from routes_documents import brancher_documents
 from taches import TacheEnCours, Taches
 
 ICI = Path(__file__).resolve().parent
@@ -192,6 +193,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
 
     brancher(app, projets)
     brancher_assets(app, projets, donnees, Path(racine) / "jeux")
+    brancher_documents(app, projets, racine)
     return app
 
 

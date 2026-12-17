@@ -1,6 +1,6 @@
 // Branchement de la manette sur l'interface : selection, actions, bandeau d'aide, onglet de reglage.
 const pad = (() => {
-  const ACTIONNABLES = 'button, a[href], input:not([type=hidden]), select, textarea, summary, audio[controls]';
+  const ACTIONNABLES = 'button, a[href], input:not([type=hidden]), select, textarea, summary, audio[controls], video[controls]';
   const PAS_DEFILEMENT = 18;
   const DUREE_PASSER = 1500;
   const memoire = {};
@@ -162,7 +162,7 @@ const pad = (() => {
     } else if (n.tagName === 'TEXTAREA' || (n.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'submit'].includes(n.type))) {
       n.focus();
       dire('Saisie : au clavier, ou à la voix avec le bouton micro.');
-    } else if (n.tagName === 'AUDIO') {
+    } else if (n.tagName === 'AUDIO' || n.tagName === 'VIDEO') {
       if (n.paused) n.play().catch(() => dire('Lecture refusée : cliquez une fois dans la page avec la souris.'));
       else n.pause();
     } else n.click();

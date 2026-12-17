@@ -7,7 +7,7 @@ let projets = [];
 let vue = { page: 'jeux', id: null };
 
 const esc = echapper;
-const PAGES = { jeux: 'Jeux', tests: 'Tests', equipe: 'Équipe', studio: 'Studio', assets: 'Assets', design: 'Design', orchestrateur: 'Orchestrateur', manette: 'Manette' };
+const PAGES = { jeux: 'Jeux', tests: 'Tests', equipe: 'Équipe', studio: 'Studio', assets: 'Assets', design: 'Design', orchestrateur: 'Orchestrateur', manette: 'Manette', videos: 'Vidéos' };
 const STATUTS = { new: 'nouveau', in_analysis: 'en analyse', waiting_validation: 'à valider', resolved: 'résolu', blocked: 'bloqué' };
 const reponses = {};
 
@@ -205,6 +205,7 @@ function afficher() {
   else if (vue.page === 'equipe') contenu.innerHTML = pageEquipe();
   else if (vue.page === 'studio') contenu.innerHTML = pageStudio();
   else if (vue.page === 'design') contenu.innerHTML = pageDesign();
+  else if (vue.page === 'videos') { if (!document.getElementById('videos-page')) { contenu.innerHTML = pageVideos(); dessinerVideos(); } }
   else if (vue.page === 'orchestrateur') contenu.innerHTML = pageOrchestrateur();
   else if (vue.page === 'manette') contenu.innerHTML = typeof pad !== 'undefined' ? pad.pageReglage() : '';
   else if (vue.page === 'assets') { if (!document.getElementById('assets-page')) contenu.innerHTML = pageAssets(); }
@@ -382,6 +383,7 @@ document.addEventListener('click', e => {
   if (vue.page === 'equipe') chargerEquipe();
   if (vue.page === 'studio') chargerStudio();
   if (vue.page === 'assets') chargerAssets();
+  if (vue.page === 'videos') chargerVideos();
   if (vue.page === 'orchestrateur') chargerOrchestrateur();
   haut();
 });

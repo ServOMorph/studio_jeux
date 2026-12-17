@@ -249,3 +249,16 @@ html.ecran,html.ecran body{height:100%;overflow:hidden}
 html.manette:not(.ecran) body{padding-bottom:24px}
 .side button[data-page=manette] .repli{font-size:max(14px,var(--mini))}
 .ecran .side{overflow:auto}.ecran .side button{min-height:60px;flex:none}
+/* Videos : liste a gauche, lecteur a droite ; le portrait tient entier dans la hauteur disponible. */
+.videos{display:grid;grid-template-columns:minmax(220px,340px) minmax(0,1fr);gap:14px}
+.videos-ligne{display:flex;flex-direction:column;width:100%;text-align:left;gap:2px;background:#fff0c899;border:1px solid #bd8f47;border-radius:7px;padding:8px 10px;margin:0 0 6px;color:#011a37;font-size:16px;overflow-wrap:anywhere}
+.videos-ligne[aria-pressed=true]{outline:3px solid #011a37;background:#fff8e6}
+.videos-ligne span{font-size:max(14px,var(--mini))}
+.videos-lecteur{display:flex;justify-content:center;min-height:0}
+.videos video{width:100%;height:70vh;object-fit:contain;background:#000;border-radius:8px}
+.videos video[hidden]{display:none}
+.ecran .paper#videos-page{display:flex;flex-direction:column}.ecran #videos-page>*{flex:none}
+.ecran #videos-page>.videos{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
+.ecran .videos-liste{min-height:0;overflow:auto;padding:4px}
+.ecran .videos video{height:100%;min-height:0}
+.videos video:fullscreen{object-fit:contain}

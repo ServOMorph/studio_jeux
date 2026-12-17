@@ -81,7 +81,7 @@ def test_details(studio):
     client, _ = studio
     tranche = client.get("/api/orchestrateur/tranches/2").get_json()
     assert tranche["titre"] == "Tranche 2 : titre" and tranche["resume"] == ["Premiere ligne.", "Suite", "puce"]
-    assert tranche["controle"] == "2 défaut(s). Image écrasée." and tranche["commit"] is None
+    assert tranche["controle"] == "Signalé (Défauts) : Image écrasée. Voir le bilan." and tranche["commit"] is None
     assert [d["cle"] for d in tranche["documents"]] == ["brief-2", "bilan-2"]
     assert client.get("/api/orchestrateur/tranches/12").get_json()["commit"]["message"].startswith("feat: tranche 12")
     assert client.get("/api/orchestrateur/attente").get_json()["controles"] == ["Duel", "Son"]
@@ -91,10 +91,40 @@ def test_details(studio):
     assert chef["journal"][-1]["texte"] == "autre" and [s["titre"] for s in chef["sections"]][0] == "En cours"
 
 
-def test_controle_en_une_ligne(tmp_path):
-    bilan = tmp_path / "b.md"
-    bilan.write_text("# B\n\nInstance.\n## Constaté conforme\n- a\n- b\n", encoding="utf-8")
-    assert orc.controle([bilan]) == "2 point(s) conforme(s), pas de section de défauts."
+@pytest.mark.parametrize("texte, attendu", [
+    ("## Constaté conforme\n- a\n", "voir le bilan"),
+    ("## Défaut mineur\n\nÀ 1100x560 les cartes débordent.\n",
+     "Signalé (Défaut mineur) : À 1100x560 les cartes débordent. Voir le bilan."),
+    ("## Gênant\n- **G1. Lancer** ment.\n## Réussi\n- ok\n", "Signalé (Gênant) : G1. Lancer ment. Voir le bilan."),
+    ("## Défauts restants\n| Point | Constat |\n|---|---|\n| Avis | faux |\n",
+     "Signalé (Défauts restants) : Avis faux. Voir le bilan."),
+    ("Constaté :\n- ok\n\nMineur :\n- Trois cartes.\n", "Signalé (Mineur) : Trois cartes. Voir le bilan."),
+    ("## Les défauts de la tranche 6 : corrigés\n- a\n", "voir le bilan"),
+])
+def test_controle_en_une_ligne(tmp_path, texte, attendu):
+    bilan = tmp_path / "bilan_tranche7.md"
+    bilan.write_text("# Bilan\n\n" + texte, encoding="utf-8")
+    assert orc.controle([bilan], 7) == attendu
+
+
+def test_bilan_commun_a_plusieurs_tranches(studio):
+    client, racine = studio
+    (racine / "CODEUR" / "brief_tranche3.md").write_text("# Tranche 3\n", encoding="utf-8")
+    (racine / "TESTEUR" / "bilan_tranche1_2.md").write_text(
+        "# Bilan\n## Gênant\n- un\n## Tranche 3 (12:30)\nMineur :\n- trois\n", encoding="utf-8")
+    trois = client.get("/api/orchestrateur/tranches/3").get_json()
+    assert trois["statut"] == "controlee" and trois["controle"] == "Signalé (Mineur) : trois. Voir le bilan."
+    assert client.get("/api/orchestrateur/tranches/2").get_json()["controle"] == "Signalé (Gênant) : un. Voir le bilan."
+    assert "trois" in client.get("/api/orchestrateur/documents/bilan-3").get_json()["texte"]
+
+
+@pytest.mark.parametrize("statut", [["livree"], {"a": 1}, 3, None])
+def test_statut_mal_forme_ignore(studio, statut):
+    client, racine = studio
+    (racine / "donnees").mkdir(exist_ok=True)
+    (racine / "donnees" / "orchestrateur.json").write_text(json.dumps({"tranches": {"12": statut}}), encoding="utf-8")
+    assert client.get("/api/orchestrateur").get_json()["tranches"][0]["statut"] == "integree"
+    assert client.get("/api/orchestrateur/tranches/12").status_code == 200
 
 
 def test_documents_et_refus(studio):

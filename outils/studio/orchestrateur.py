@@ -26,6 +26,9 @@ LIGNE_JOURNAL = re.compile(r"^(\d{4}-\d{2}-\d{2} \d{2}:\d{2})\s*\|\s*([^|]+?)\s*
 TRANCHE = re.compile(r"\btranches? (\d+)(?: et (\d+))?\b", re.IGNORECASE)
 NIVEAU_DEUX = 30
 RESUME = 6
+TITRE_TRANCHE = re.compile(r"^##\s+Tranches?\s+([0-9]+)\b")
+MOT_DEFAUT = re.compile(r"défaut|gênant|mineur|bloquant|à traiter|à rendre", re.IGNORECASE)
+ETIQUETTE = re.compile(r"^(?![-*|#0-9\s])[^.:]{0,60}:\s*$")
 
 
 # Declaration
@@ -98,8 +101,23 @@ def briefs(racine: Path) -> dict[int, list[Path]]:
     return numeros_fichiers(racine / "CODEUR", r"brief_tranche(\d+)\.md")
 
 
+MOTIF_BILAN = r"bilan_tranche([0-9]+)(?:_([0-9]+))?(?:_[^0-9].*)?\.md"
+
+
 def bilans(racine: Path) -> dict[int, list[Path]]:
-    return numeros_fichiers(racine / "TESTEUR", r"bilan_tranche(\d+)(?:_(\d+))?(?:_\D.*)?\.md")
+    """Par nom de fichier, et par titre « ## Tranche N » dans un bilan commun. Le bilan nomme vient en dernier."""
+    nommes = numeros_fichiers(racine / "TESTEUR", MOTIF_BILAN)
+    trouves: dict[int, list[Path]] = {}
+    for chemin in sorted({c for liste in nommes.values() for c in liste}):
+        for ligne in lire(chemin).splitlines():
+            titre = TITRE_TRANCHE.match(ligne)
+            if titre:
+                numero = int(titre[1])
+                if chemin not in trouves.get(numero, []) and chemin not in nommes.get(numero, []):
+                    trouves.setdefault(numero, []).append(chemin)
+    for numero, liste in nommes.items():
+        trouves.setdefault(numero, []).extend(liste)
+    return trouves
 
 
 def commits(racine: Path) -> dict[int, dict]:
@@ -132,27 +150,61 @@ def resume_brief(chemin: Path) -> list[str]:
     return [ligne for ligne in lignes if ligne][:RESUME]
 
 
-def controle(chemins: list[Path]) -> str:
-    """Le bilan en une ligne : defauts, sinon points conformes, sinon premiere ligne de texte."""
+def partie(chemin: Path, numero: int) -> str:
+    """Ce qui, dans un bilan, concerne la tranche : un bilan commun a des sections « ## Tranche N »."""
+    nom = re.fullmatch(MOTIF_BILAN, chemin.name)
+    nommes = {int(n) for n in nom.groups() if n} if nom else set()
+    gardees, section = [], None
+    for ligne in lire(chemin).splitlines():
+        if ligne.startswith(("# ", "## ")):
+            titre = TITRE_TRANCHE.match(ligne)
+            section = int(titre[1]) if titre else None
+        if section == numero or (numero in nommes and (section is None or section in nommes)):
+            gardees.append(ligne)
+    return "\n".join(gardees)
+
+
+def defauts_signales(texte: str) -> tuple[list[str], str]:
+    """Titres des parties qui parlent de defauts (listes, tableaux ou prose), et leur premier element."""
+    titres, premier, niveau, entete = [], "", 0, False
+    for ligne in texte.splitlines():
+        propre = ligne.strip()
+        titre = re.match(r"^(#{2,6})\s+(.*)", propre)
+        if titre or ETIQUETTE.match(ligne):
+            nom = titre[2] if titre else propre.rstrip(" :")
+            rang = len(titre[1]) if titre else 7
+            if MOT_DEFAUT.search(nom) and "corrig" not in nom.lower() and not nom.lower().startswith("aucun"):
+                titres.append(nom)
+                niveau, entete = rang, False
+            elif rang <= niveau or niveau == 7:
+                niveau = 0
+        elif niveau and propre and not premier:
+            if propre.startswith("|"):
+                if set(propre) <= set("|-: "):
+                    entete = True
+                    continue
+                if not entete:
+                    continue
+                propre = " ".join(c.strip() for c in propre.strip("|").split("|"))
+            premier = re.sub(r"^(?:[-*]|[0-9]+\.)\s+", "", propre).replace("**", "")
+    return list(dict.fromkeys(titres)), premier
+
+
+def controle(chemins: list[Path], numero: int) -> str:
+    """Le bilan en une ligne. Une absence de defaut n'est jamais affirmee."""
     if not chemins:
         return ""
-    texte = lire(chemins[-1])
-    defauts = elements(texte, "Défaut")
-    if defauts:
-        return f"{len(defauts)} défaut(s). {defauts[0]}"[:200]
-    conformes = elements(texte, "Conforme") or elements(texte, "Constaté conforme")
-    if conformes:
-        return f"{len(conformes)} point(s) conforme(s), pas de section de défauts."
-    for ligne in texte.splitlines():
-        propre = ligne.strip().lstrip("-* ").strip()
-        if propre and not ligne.startswith("#"):
-            return propre[:200]
-    return ""
+    titres, premier = defauts_signales(partie(chemins[-1], numero))
+    if not titres:
+        return "voir le bilan"
+    resume = f"Signalé ({', '.join(titres)}) : {premier}" if premier else f"Signalé : {', '.join(titres)}"
+    return f"{resume[:180].rstrip(' .')}. Voir le bilan."
 
 
 def statut(numero: int, declares: dict, en_bilan: dict, en_commit: dict, codeur: dict) -> str:
-    if declares.get(str(numero)) in STATUTS:
-        return declares[str(numero)]
+    declare = declares.get(str(numero))
+    if isinstance(declare, str) and declare in STATUTS:
+        return declare
     if numero in en_bilan:
         return "controlee"
     if numero in en_commit:
@@ -219,7 +271,7 @@ def detail_tranche(racine: Path, donnees: Path, numero: int) -> dict | None:
     if en_bilan:
         documents.append({"cle": f"bilan-{numero}", "nom": "Bilan du TESTEUR"})
     return {**ligne, "resume": resume_brief(briefs(racine)[numero][0]), "commit": commits(racine).get(numero),
-            "controle": controle(en_bilan), "documents": documents}
+            "controle": controle(en_bilan, numero), "documents": documents}
 
 
 def detail_attente(racine: Path) -> dict:
@@ -258,7 +310,7 @@ def document(racine: Path, cle: str) -> dict | None:
     if cle in fixes:
         titre, chemins = fixes[cle][0], [fixes[cle][1]]
     else:
-        lu = re.fullmatch(r"(brief|bilan)-(\d{1,4})", cle)
+        lu = re.fullmatch(r"(brief|bilan)-([0-9]{1,4})", cle)
         if not lu:
             return None
         numero = int(lu[2])

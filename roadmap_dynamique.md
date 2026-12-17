@@ -75,6 +75,7 @@ Lundi 21 : finitions, gel à 20 h
 
 Mardi 22, 8 h : test de débogage complet (U avec P et S), corrections seulement.
 Mercredi 23 : présentation.
+Jeudi 24 : remettre le modèle gratuit par défaut dans `_codex/run_opencode.ps1` (décision de l'utilisateur relayée par VibeObs : Go jusqu'au 23/12, puis retour au gratuit ; détail `D:\ServOMorph\VibeObs\_docs\com_sv\modeles.md`) — à lui faire confirmer ici avant de changer.
 
 Après l'événement
 - Écran Publication ; prise en charge des autres projets dans l'application.

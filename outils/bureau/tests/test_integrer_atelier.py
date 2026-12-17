@@ -247,3 +247,14 @@ def test_refus_sans_base_ni_fichier(monde, capsys):
     (monde["atelier"] / ia.FICHIER_BASE).write_text("inconnu123\n", encoding="utf-8")
     assert ia.main(arguments) == 1
     assert git(monde["depot"], "status", "--porcelain") == ""
+
+
+def test_captures_exclues_par_defaut(monde):
+    (monde["cible"] / "captures").mkdir()
+    (monde["cible"] / "captures" / "ecran.png").write_bytes(b"\x89PNG\0")
+    commiter(monde)
+    base = git(monde["depot"], "rev-parse", "HEAD")
+    bilan = ia.integrer(monde["atelier"], monde["cible"], base)
+    assert bilan["suppressions"] == [] and bilan["code"] == 0
+    assert ia.integrer(monde["atelier"], monde["cible"], base, motifs=[])["suppressions"] == [
+        "captures/ecran.png"]

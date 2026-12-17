@@ -8,6 +8,7 @@ Usage :
 """
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -50,12 +51,22 @@ def choisir(agents: list[dict], sauf: set[str], seulement: set[str]) -> list[dic
     return retenus
 
 
+class AtelierRefuse(RuntimeError):
+    pass
+
+
 def creer_atelier(nom: str) -> Path:
     """Copie outils/studio dans CODEUR/atelier_<nom>/studio, sans caches ni captures."""
     racine = Path(__file__).resolve().parent
     cible = racine / "CODEUR" / f"atelier_{nom}" / "studio"
     if cible.exists():
         raise FileExistsError(f"atelier déjà présent : {cible}")
+    etat = subprocess.run(["git", "-C", str(racine), "status", "--porcelain", "--untracked-files=all",
+                           "--", "outils/studio"], capture_output=True, text=True, encoding="utf-8",
+                          errors="replace", check=False, env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"})
+    if etat.returncode == 0 and etat.stdout.strip():
+        raise AtelierRefuse("outils/studio a des modifications non commitées : commiter avant de créer "
+                            "l'atelier, sinon elles passeraient pour son travail\n" + etat.stdout.rstrip())
     shutil.copytree(racine / "outils" / "studio", cible,
                     ignore=shutil.ignore_patterns("__pycache__", "captures", ".pytest_cache"))
     base = subprocess.run(["git", "-C", str(racine), "rev-parse", "HEAD"], capture_output=True, text=True, check=False)
@@ -106,7 +117,7 @@ def main() -> int:
         if options.atelier:
             try:
                 print(f"atelier : {creer_atelier(options.atelier)}")
-            except FileExistsError as erreur:
+            except (FileExistsError, AtelierRefuse) as erreur:
                 print(str(erreur), file=sys.stderr)
                 return 2
         ouvrir(libre)

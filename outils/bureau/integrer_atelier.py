@@ -21,7 +21,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-EXCLUS = ["donnees/", "__pycache__", ".pytest_cache", "*.pyc"]
+EXCLUS = ["donnees/", "captures/", "__pycache__", ".pytest_cache", "*.pyc"]
 SUFFIXE = ".integrer_tmp"
 FICHIER_BASE = ".base_atelier"
 

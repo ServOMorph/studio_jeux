@@ -95,3 +95,41 @@ def test_main_essai_ne_lance_rien(monkeypatch, capsys):
     monkeypatch.setattr(run_agents, "ouvrir", lambda agent: pytest.fail("lancement interdit"))
     assert run_agents.main() == 0
     assert "--remote-control" in capsys.readouterr().out
+
+
+def _depot_atelier(tmp_path, monkeypatch):
+    import subprocess
+    source = tmp_path / "outils" / "studio"
+    source.mkdir(parents=True)
+    (source / "app.py").write_text("x = 1\n", encoding="utf-8")
+    for arguments in (["init", "-q"], ["config", "user.name", "essai"],
+                      ["config", "user.email", "essai@exemple.invalid"], ["config", "commit.gpgsign", "false"],
+                      ["add", "-A"], ["commit", "-q", "-m", "base"]):
+        assert subprocess.run(["git", "-C", str(tmp_path), *arguments], capture_output=True).returncode == 0
+    monkeypatch.setattr(run_agents, "__file__", str(tmp_path / "run_agents.py"))
+    tete = subprocess.run(["git", "-C", str(tmp_path), "rev-parse", "HEAD"], capture_output=True, text=True)
+    return source, tete.stdout.strip()
+
+
+def test_creer_atelier_ecrit_la_base_quand_le_depot_est_propre(tmp_path, monkeypatch):
+    source, tete = _depot_atelier(tmp_path, monkeypatch)
+    cible = run_agents.creer_atelier("propre")
+    assert (cible / ".base_atelier").read_text(encoding="utf-8") == tete + "\n"
+    assert (cible / "app.py").is_file()
+
+
+@pytest.mark.parametrize("fichier", ["app.py", "nouveau.py"])
+def test_creer_atelier_refuse_si_studio_non_commite(tmp_path, monkeypatch, fichier):
+    source, _ = _depot_atelier(tmp_path, monkeypatch)
+    (source / fichier).write_text("x = 2\n", encoding="utf-8")
+    with pytest.raises(run_agents.AtelierRefuse) as refus:
+        run_agents.creer_atelier("sale")
+    assert fichier in str(refus.value)
+    assert not (tmp_path / "CODEUR").exists()
+
+
+def test_creer_atelier_ignore_les_modifications_hors_studio(tmp_path, monkeypatch):
+    _depot_atelier(tmp_path, monkeypatch)
+    (tmp_path / "ailleurs.md").write_text("note\n", encoding="utf-8")
+    assert run_agents.creer_atelier("ailleurs").is_dir()
+

@@ -51,12 +51,17 @@ def test_inventaire_groupes_et_exclusions(client):
 
 @pytest.mark.parametrize("nom", [
     ".env", ".env.local", "api_token.txt", "apiToken.md", "APIToken.md", "apitoken.md", "mes_secrets.md", "clientSecret.txt",
-    "secretkey.md", "Credentials", "password-2.txt", "jeton.md", "tokens.md"])
+    "secretkey.md", "Credentials", "password-2.txt", "jeton.md", "tokens.md",
+    "githubtoken.txt", "api_keys.txt", "mots_de_passe.txt", "apikey.md", "PrivateKey.txt", "cle_api.md", "cl\u00e9s.txt",
+    "mdp.txt", "pwd.md", "auth.md", "journal_priv\u00e9.md", "id_rsa", "serveur.pem", "client.pfx", "cert.key",
+    "mytokenizersecret.txt"])
 def test_noms_exclus(nom):
     assert nom_sensible(nom)
 
 
-@pytest.mark.parametrize("nom", ["tokenizer.md", "tokenization.txt", "secretariat.md", "jetonnier.md", "README.md", "envoi.md"])
+@pytest.mark.parametrize("nom", ["tokenizer.md", "tokenization.txt", "tokenize.py.md", "tokens_usage.md", "secretariat.md", "secr\u00e9taire.md",
+                                 "jetonnier.md", "README.md", "envoi.md", "keyboard.md", "monkey.png", "authors.md", "article.md",
+                                 "passage.md", "temps pass\u00e9.txt"])
 def test_noms_gardes(nom):
     assert not nom_sensible(nom)
 

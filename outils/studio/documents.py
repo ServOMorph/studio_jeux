@@ -3,6 +3,7 @@ import os
 import posixpath
 import re
 import threading
+import unicodedata
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -11,10 +12,13 @@ IMAGES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".we
           ".gif": "image/gif", ".svg": "image/svg+xml"}
 WEB = {".html": "text/html", ".css": "text/css", ".js": "text/javascript"}
 IGNORES = {".godot", ".git", "node_modules", ".venv", "venv", "__pycache__", ".pytest_cache", "build"}
-# Mot entier, seul ou colle a un compagnon courant : « api_token » et « apitoken » oui, « tokenizer » non.
-MOT_SENSIBLE = re.compile(
-    r"(?:api|access|auth|client|user|app|db|my|refresh|private)?(?:secret|credential|token|jeton|password|passwd)s?"
-    r"(?:key|file|list|store)?s?", re.I)
+# En cas de doute, le nom est ecarte : racines cherchees n'importe ou dans le nom, hors mots connus.
+RACINES_SENSIBLES = re.compile(r"token|secret|password|passwd|credential|jeton|id_rsa|id_ed25519")
+MOTS_CONNUS = re.compile(r"(?:tokeni[sz](?:er|ation|e)s?|tokens?_usage|secretariat|secretaire|jetonnier)(?![a-z])")
+MOTS_SENSIBLES = {"key", "keys", "cle", "cles", "clef", "clefs", "passe", "mdp", "pwd", "auth", "prive", "prives",
+                  "privee", "privees", "private"}
+CLE_COLLEE = re.compile(r"(?:api|ssh|access|app|client|master|private)(?:key|cle)s?")
+EXTENSIONS_SENSIBLES = (".pem", ".key", ".pfx", ".p12")
 MASQUES = {".claude", ".agents", ".opencode", "archives", "_archives", "tmp", "scratch"}
 FICHIERS_MAX = 2000
 TAILLE_MAX = 1024 * 1024
@@ -27,8 +31,14 @@ class Introuvable(Exception):
 
 
 def nom_sensible(nom: str) -> bool:
-    mots = re.findall(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+", nom)
-    return nom.lower().startswith(".env") or any(MOT_SENSIBLE.fullmatch(mot) for mot in mots)
+    # « passé » (le temps) n'est pas « passe » (mot de passe) : ecarte avant le retrait des accents.
+    nom = re.sub(r"(?i)pass\u00e9e?s?", " ", unicodedata.normalize("NFC", nom))
+    simple = "".join(c for c in unicodedata.normalize("NFKD", nom) if not unicodedata.combining(c))
+    bas = simple.lower()
+    if bas.startswith(".env") or bas.endswith(EXTENSIONS_SENSIBLES) or RACINES_SENSIBLES.search(MOTS_CONNUS.sub(" ", bas)):
+        return True
+    mots = [mot.lower() for mot in re.findall(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+", simple)]
+    return any(mot in MOTS_SENSIBLES or CLE_COLLEE.fullmatch(mot) for mot in mots)
 
 
 def sensible(relatif: str) -> bool:

@@ -267,7 +267,8 @@ class Assets:
         reglages = self.reglages(projet_id)
         return {
             "total": len(trouves), "page": page, "pages": pages,
-            "masques": 0 if tout else sum(a["masque"] and a["categorie"] == categorie for a in complet),
+            "masques": 0 if tout else sum(a["masque"] and a["categorie"] == categorie and filtre.lower() in a["chemin"].lower()
+                                          for a in complet),
             "comptes": {c: sum(a["categorie"] == c for a in inventaire) for c in ("3d", "2d", "son")},
             "elements": [{**a, "reglage": reglages.get(a["chemin"]),
                           "vignette": categorie == "3d" and self.vignette(projet_id, a).is_file()}

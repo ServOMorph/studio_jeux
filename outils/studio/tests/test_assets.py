@@ -246,6 +246,8 @@ def test_dossiers_masques_par_defaut(client):
         ecrire(tmp / "source" / dossier / "hors.png")
     defaut = lire(web, categorie="2d")
     assert (defaut["total"], defaut["masques"], defaut["comptes"]["2d"]) == (2, 6, 2)
+    assert lire(web, categorie="2d", filtre="logo")["masques"] == 0
+    assert lire(web, categorie="2d", filtre="captures")["masques"] == 1
     complet = lire(web, categorie="2d", tout=1)
     assert (complet["total"], complet["masques"]) == (8, 0)
 

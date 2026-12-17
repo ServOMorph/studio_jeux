@@ -21,23 +21,32 @@
 </header>
 <div class="layout">
 <aside class="side" data-ui="barre" aria-label="Navigation principale">
-<button data-page="jeux" title="Jeux" aria-label="Jeux"><img src="/img/manette.png" alt=""><span class="repli" aria-hidden="true">Jeux</span></button>
-<button data-page="tests" title="Tests" aria-label="Tests"><img src="/img/fiole.png" alt=""><span class="repli" aria-hidden="true">Tests</span></button>
-<button data-page="equipe" title="Équipe" aria-label="Équipe"><img src="/img/equipe.png" alt=""><span class="repli" aria-hidden="true">Équipe</span></button>
-<button data-page="studio" title="Studio" aria-label="Studio"><img src="/img/icone-studio.png" alt=""><span class="repli" aria-hidden="true">Studio</span></button>
-<button data-page="assets" title="Assets" aria-label="Assets"><img src="/img/icone-assets.png" alt=""><span class="repli" aria-hidden="true">Assets</span></button>
-<button data-page="design" title="Design" aria-label="Design"><img src="/img/crayon.png" alt=""><span class="repli" aria-hidden="true">Design</span></button>
-<button data-page="videos" class="sans-icone" title="Vidéos" aria-label="Vidéos"><span class="repli" aria-hidden="true">Vidéos</span></button>
-<button data-page="orchestrateur" title="Orchestrateur" aria-label="Orchestrateur"><img src="/img/fusee.png" alt=""><span class="repli" aria-hidden="true">Orch.</span></button>
-<button data-page="planning" class="sans-icone" title="Planning" aria-label="Planning"><span class="repli" aria-hidden="true">Planning</span></button>
-<button data-page="rd" class="sans-icone" title="Agent R&amp;D" aria-label="Agent R&amp;D"><span class="repli" aria-hidden="true">R&amp;D</span></button>
-<button data-page="consoles" class="sans-icone" title="Consoles" aria-label="Consoles"><span class="repli" aria-hidden="true">Consoles</span></button>
-<button data-page="titrage" class="sans-icone" title="Titrage" aria-label="Titrage"><span class="repli" aria-hidden="true">Titrage</span></button>
-<button data-page="prompts" class="sans-icone" title="Prompts" aria-label="Prompts"><span class="repli" aria-hidden="true">Prompts</span></button>
-<button data-page="miseenpage" class="sans-icone" title="Mise en page" aria-label="Mise en page"><span class="repli" aria-hidden="true">Mise en page</span></button>
-<button data-page="manette" class="sans-icone" title="Manette" aria-label="Manette"><span class="repli" aria-hidden="true">Manette</span></button>
+<button data-groupe="jeux" class="active" title="Jeux" aria-label="Jeux" aria-current="page"><img src="/img/manette.png" alt=""><span class="repli" aria-hidden="true">Jeux</span></button>
+<button data-groupe="creation" title="Création" aria-label="Création"><img src="/img/icone-assets.png" alt=""><span class="repli" aria-hidden="true">Création</span></button>
+<button data-groupe="agents" title="Agents" aria-label="Agents"><img src="/img/fusee.png" alt=""><span class="repli" aria-hidden="true">Agents</span></button>
+<button data-groupe="pilotage" title="Pilotage" aria-label="Pilotage"><img src="/img/icone-studio.png" alt=""><span class="repli" aria-hidden="true">Pilotage</span></button>
+<button data-groupe="reglages" class="sans-icone" title="Réglages" aria-label="Réglages"><span class="repli" aria-hidden="true">Réglages</span></button>
 </aside>
+<div class="zone-contenu">
+<nav class="sous-onglets" data-ui="sous-onglets" role="tablist" aria-label="Pages du groupe">
+<button data-page="jeux" title="Jeux" role="tab" aria-selected="true" data-groupe="jeux" class="active">Jeux</button>
+<button data-page="tests" title="Tests" role="tab" aria-selected="false" data-groupe="jeux">Tests</button>
+<button data-page="consoles" title="Consoles" role="tab" aria-selected="false" data-groupe="jeux">Consoles</button>
+<button data-page="assets" title="Assets" role="tab" aria-selected="false" data-groupe="creation" hidden>Assets</button>
+<button data-page="design" title="Design" role="tab" aria-selected="false" data-groupe="creation" hidden>Design</button>
+<button data-page="titrage" title="Titrage" role="tab" aria-selected="false" data-groupe="creation" hidden>Titrage</button>
+<button data-page="videos" title="Vidéos" role="tab" aria-selected="false" data-groupe="creation" hidden>Vidéos</button>
+<button data-page="orchestrateur" title="Orchestrateur" role="tab" aria-selected="false" data-groupe="agents" hidden>Orchestrateur</button>
+<button data-page="equipe" title="Équipe" role="tab" aria-selected="false" data-groupe="agents" hidden>Équipe</button>
+<button data-page="rd" title="R&amp;D" role="tab" aria-selected="false" data-groupe="agents" hidden>R&amp;D</button>
+<button data-page="prompts" title="Prompts" role="tab" aria-selected="false" data-groupe="agents" hidden>Prompts</button>
+<button data-page="planning" title="Planning" role="tab" aria-selected="false" data-groupe="pilotage" hidden>Planning</button>
+<button data-page="studio" title="Studio" role="tab" aria-selected="false" data-groupe="pilotage" hidden>Studio</button>
+<button data-page="miseenpage" title="Mise en page" role="tab" aria-selected="false" data-groupe="reglages" hidden>Mise en page</button>
+<button data-page="manette" title="Manette" role="tab" aria-selected="false" data-groupe="reglages" hidden>Manette</button>
+</nav>
 <main id="content" class="content" data-ui="contenu"></main>
+</div>
 <span id="version" class="version" data-ui="version"></span>
 <aside id="chat" class="panneau-chat" data-ui="chat" aria-label="Chat avec Claude">
 <button id="chat-replier" class="replier" aria-expanded="true">Chat</button>

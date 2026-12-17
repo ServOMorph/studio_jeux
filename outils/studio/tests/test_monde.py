@@ -9,7 +9,8 @@ ROADMAP = ("# Roadmap\n\n## Boîte d'entrée\nFormat.\n\n- (aucune)\n\n- ancienn
 
 
 @pytest.fixture
-def studio(tmp_path):
+def studio(tmp_path, monkeypatch):
+    monkeypatch.setattr(monde, "ETAT_VIBEOBS", tmp_path / "agents_monde_absent.json")
     zones = "| Alias | Dossier |\n|---|---|\n| studio_jeux | . |\n| codeur | CODEUR |\n| design | DESIGN |\n| fantome | ABSENT |\n"
     for dossier in (".claude", "CODEUR/_contexte", "DESIGN", "_contexte"):
         (tmp_path / dossier).mkdir(parents=True)

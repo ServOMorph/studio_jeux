@@ -101,7 +101,7 @@ def analyser_passe(p, url, largeur, hauteur, suffixe, dossier, accrocs):
     resultat = {"viewport": f"{largeur}x{hauteur}", "suffixe": suffixe, "onglets": []}
     try:
         page.goto(url, wait_until="domcontentloaded", timeout=15000)
-        page.wait_for_selector(".side button[data-page]", timeout=15000)
+        page.wait_for_selector("button[data-page]", state="attached", timeout=15000)
         page.wait_for_selector("#content .card, #content .paper", timeout=15000)
         page.wait_for_timeout(ATTENTE)
     except Exception as erreur:
@@ -109,7 +109,7 @@ def analyser_passe(p, url, largeur, hauteur, suffixe, dossier, accrocs):
         navigateur.close()
         return resultat
 
-    onglets = page.evaluate("() => [...document.querySelectorAll('.side button[data-page]')].map(b => ({cle: b.dataset.page, titre: b.title || b.getAttribute('aria-label') || b.dataset.page}))")
+    onglets = page.evaluate("() => [...document.querySelectorAll('button[data-page]')].map(b => ({cle: b.dataset.page, titre: b.title || b.getAttribute('aria-label') || b.dataset.page}))")
 
     for onglet in onglets:
         cle = onglet["cle"]
@@ -120,7 +120,9 @@ def analyser_passe(p, url, largeur, hauteur, suffixe, dossier, accrocs):
         requetes.clear()
         entree = {"cle": cle, "titre": titre, "capture": f"{cle}{suffixe}.png", "console": [], "pageerror": [], "requetes": [], "defilement": False, "vide": False, "debord": [], "images": [], "pagers": 0, "pages_tournees": 0}
         try:
-            page.click(f'.side button[data-page="{cle}"]', timeout=5000)
+            # Menu en groupes : ouvrir d'abord le groupe du sous-onglet, s'il y en a un.
+            page.evaluate("cle => { const b = document.querySelector(`button[data-page=\"${cle}\"]`); const g = b && b.dataset.groupe && document.querySelector(`.side button[data-groupe=\"${b.dataset.groupe}\"]`); if (g && b.hidden) g.click(); }", cle)
+            page.click(f'button[data-page="{cle}"]', timeout=5000)
             page.wait_for_timeout(ATTENTE)
             page.screenshot(path=str(dossier / entree["capture"]))
 

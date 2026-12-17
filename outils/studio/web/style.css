@@ -466,3 +466,21 @@ html.manette:not(.ecran) body{padding-bottom:24px}
 
 .ecran .side button.sans-icone{min-height:46px}
 .app .side button[data-page=planning] .repli{font-size:13px;letter-spacing:-.4px}
+/* Menu lateral en groupes et barre de sous-onglets au-dessus du contenu. */
+.side button[data-groupe]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:96px;padding:8px 0;position:relative}
+.ecran .side button[data-groupe],.ecran .side button[data-groupe].sans-icone{min-height:92px;flex:none;padding:6px 0}
+.side button[data-groupe] img{width:46px;height:46px;object-fit:contain}
+.side button .repli{display:block;text-align:center;line-height:1.1}
+.zone-contenu{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+.sous-onglets{flex:none;display:flex;align-items:center;gap:8px;height:44px;margin:0 0 10px;padding:0;overflow:hidden}
+.sous-onglets button{position:relative;display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 20px;border:2px solid #60431c;border-radius:22px;background:url('/img/bouton.png') center/100% 100% no-repeat,linear-gradient(#ffdc7f,#e9a226);color:#011a37;font:bold 17px Georgia,serif;white-space:nowrap;cursor:pointer}
+.sous-onglets button[hidden]{display:none}
+.sous-onglets button:hover{filter:brightness(1.13)}
+.sous-onglets button.active,.sous-onglets button[aria-selected=true]{outline:3px solid #f8b521;outline-offset:1px}
+.sous-onglets button:focus-visible{outline:3px solid #fadba4;outline-offset:2px}
+.app .sous-onglets button{font-size:max(17px,var(--mini))}
+.sous-onglets button.nouveau::after{content:attr(data-nouveau);position:absolute;top:-10px;right:-8px;min-width:28px;height:28px;padding:0 6px;border-radius:14px;background:#d8321c;border:3px solid #fff4d8;color:#fff;font:bold 15px/22px Arial,sans-serif;text-align:center;box-shadow:0 0 0 2px #011a37,0 0 10px 3px #ff5a3c}
+.app .sous-onglets button.nouveau::after{font-size:max(15px,var(--mini))}
+.ecran .zone-contenu{min-height:0}
+.ecran .content{flex:1;min-height:0}
+.side button[data-groupe] .repli,.app .side button[data-groupe] .repli{display:inline;font-size:15px}

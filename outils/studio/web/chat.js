@@ -96,12 +96,25 @@
   // La pastille compte les reponses enregistrees non lues : elle survit au rechargement de la page.
   function pastilles() {
     const nonLus = messages.filter(m => m.lu === false);
-    document.querySelectorAll('.side button').forEach(b => {
-      const lot = nonLus.filter(m => ecranDe(m).split('/')[0] === b.dataset.page);
-      const nom = PAGES[b.dataset.page];
+    const parGroupe = {};
+    document.querySelectorAll('[data-ui="sous-onglets"] [data-page]').forEach(b => {
+      const page = b.dataset.page;
+      const lot = nonLus.filter(m => ecranDe(m).split('/')[0] === page);
+      const nom = PAGES[page];
       const libelle = lot.length ? `${nom} : réponse non lue (${[...new Set(lot.map(m => m.ecran?.titre || 'Jeux'))].join(', ')})` : nom;
       b.classList.toggle('nouveau', lot.length > 0);
       b.dataset.nouveau = lot.length || '';
+      b.title = libelle;
+      b.setAttribute('aria-label', libelle);
+      if (lot.length) parGroupe[b.dataset.groupe] = (parGroupe[b.dataset.groupe] || 0) + lot.length;
+    });
+    document.querySelectorAll('.side button[data-groupe]').forEach(b => {
+      const groupe = b.dataset.groupe;
+      const total = parGroupe[groupe] || 0;
+      const nom = b.querySelector('.repli')?.textContent || groupe;
+      const libelle = total ? `${nom} : réponse non lue (${total})` : nom;
+      b.classList.toggle('nouveau', total > 0);
+      b.dataset.nouveau = total || '';
       b.title = libelle;
       b.setAttribute('aria-label', libelle);
     });

@@ -67,7 +67,7 @@ const pad = (() => {
   // Identite d'un element d'un rendu a l'autre.
   function signature(n) {
     const donnees = Object.entries(n.dataset).map(([c, v]) => `${c}=${v}`).join(',');
-    const base = `${n.tagName}#${n.id}[${donnees}]${n.closest('.side') ? n.dataset.page : n.value === undefined || n.tagName !== 'BUTTON' ? '' : n.textContent.trim()}`;
+    const base = `${n.tagName}#${n.id}[${donnees}]${n.closest('.side') ? n.dataset.groupe || n.dataset.page : n.value === undefined || n.tagName !== 'BUTTON' ? '' : n.textContent.trim()}`;
     const semblables = [...document.querySelectorAll('.app ' + n.tagName)].filter(x => x.id === n.id && JSON.stringify(x.dataset) === JSON.stringify(n.dataset)
       && (n.tagName !== 'BUTTON' || x.textContent === n.textContent));
     return `${base}:${semblables.indexOf(n)}`;
@@ -190,12 +190,12 @@ const pad = (() => {
   }
 
   function changerSousOnglet(pas) {
-    const liste = [...document.querySelectorAll('#content [role="tab"]')].filter(visible);
+    const liste = [...document.querySelectorAll('[data-ui="sous-onglets"] [role="tab"]')].filter(visible);
     if (!liste.length) return;
     const i = liste.findIndex(b => b.getAttribute('aria-selected') === 'true');
     const suivant = liste[(i + pas + liste.length) % liste.length];
     suivant.click();
-    choisir([...document.querySelectorAll('#content [role="tab"][aria-selected="true"]')][0]);
+    choisir([...document.querySelectorAll('[data-ui="sous-onglets"] [role="tab"][aria-selected="true"]')][0]);
   }
 
   function chat() {
@@ -253,7 +253,7 @@ const pad = (() => {
   function dessinerBandeau() {
     const n = noms();
     const parties = [`${n.face_bas} valider`, `${n.face_droite} retour`, `${n.epaule_g}/${n.epaule_d} onglets`];
-    if (document.querySelector('#content [role="tab"]')) parties.push(`${n.gachette_g}/${n.gachette_d} sous-onglets`);
+    if (document.querySelector('[data-ui="sous-onglets"] [role="tab"]:not([hidden])')) parties.push(`${n.gachette_g}/${n.gachette_d} sous-onglets`);
     if (selection && cadreDefilant(selection.noeud)) parties.push('stick droit : défiler');
     parties.push(`${n.face_gauche} micro`, `${n.face_haut} chat`, `${n.start} envoyer`, `${n.select} aide`);
     const texte = parties.join('  ·  ');
@@ -301,7 +301,7 @@ const pad = (() => {
   const redessiner = () => { if (vue.page === 'manette') afficher(); };
 
   function ouvrirReglage() {
-    const b = document.querySelector('.side [data-page="manette"]');
+    const b = document.querySelector('[data-ui="sous-onglets"] [data-page="manette"]');
     if (vue.page !== 'manette') b.click();
   }
 

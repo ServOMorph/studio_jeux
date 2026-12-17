@@ -8,6 +8,15 @@ let vue = { page: 'jeux', id: null };
 
 const esc = echapper;
 const PAGES = { jeux: 'Jeux', tests: 'Tests', equipe: 'Équipe', studio: 'Studio', assets: 'Assets', design: 'Design', orchestrateur: 'Orchestrateur', manette: 'Manette', videos: 'Vidéos', rd: 'R&D', consoles: 'Consoles', titrage: 'Titrage', prompts: 'Prompts', planning: 'Planning', miseenpage: 'Mise en page' };
+const GROUPES = {
+  jeux: ['jeux', 'tests', 'consoles'],
+  creation: ['assets', 'design', 'titrage', 'videos'],
+  agents: ['orchestrateur', 'equipe', 'rd', 'prompts'],
+  pilotage: ['planning', 'studio'],
+  reglages: ['miseenpage', 'manette']
+};
+const dernierePageParGroupe = { jeux: 'jeux' };
+const groupeDePage = page => Object.keys(GROUPES).find(groupe => GROUPES[groupe].includes(page)) || 'jeux';
 const STATUTS = { new: 'nouveau', in_analysis: 'en analyse', waiting_validation: 'à valider', resolved: 'résolu', blocked: 'bloqué' };
 const reponses = {};
 
@@ -193,10 +202,22 @@ function afficher() {
   ecranAffiche = ecran;
   const actif = contenu.contains(document.activeElement) ? document.activeElement.id : '';
   const page = vue.page === 'fiche' ? 'jeux' : vue.page;
+  const groupe = groupeDePage(page);
+  dernierePageParGroupe[groupe] = page;
   document.getElementById('titre-page').textContent = PAGES[page] || 'Jeux';
-  document.querySelectorAll('.side button').forEach(b => {
-    b.classList.toggle('active', b.dataset.page === page);
-    if (b.dataset.page === page) b.setAttribute('aria-current', 'page');
+  document.querySelectorAll('.side button[data-groupe]').forEach(b => {
+    const actif = b.dataset.groupe === groupe;
+    b.classList.toggle('active', actif);
+    if (actif) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('[data-ui="sous-onglets"] button[data-page]').forEach(b => {
+    const courant = b.dataset.groupe === groupe;
+    const choisi = courant && b.dataset.page === page;
+    b.hidden = !courant;
+    b.classList.toggle('active', choisi);
+    b.setAttribute('aria-selected', String(choisi));
+    if (choisi) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
   const lu = vue.page === 'design' ? 'design' : vue.page === 'fiche' && vue.onglet === 'documents' ? vue.id : '';
@@ -385,8 +406,14 @@ contenu.addEventListener('click', e => {
 });
 
 document.addEventListener('click', e => {
-  const cible = e.target.closest('[data-page],[data-detail],[data-action],[data-onglet],[data-repondre]');
+  const cible = e.target.closest('[data-page],[data-groupe],[data-detail],[data-action],[data-onglet],[data-repondre]');
   if (!cible || cible.disabled) return;
+  if (cible.dataset.groupe && !cible.dataset.page) {
+    const page = dernierePageParGroupe[cible.dataset.groupe] || GROUPES[cible.dataset.groupe]?.[0];
+    const bouton = page && document.querySelector(`[data-ui="sous-onglets"] [data-page="${page}"]`);
+    if (bouton) bouton.click();
+    return;
+  }
   if (cible.dataset.repondre) {
     const texte = (reponses[cible.dataset.repondre] || '').trim();
     if (texte) modifierRetour(cible.dataset.projet, cible.dataset.repondre, 'reponses', { texte });

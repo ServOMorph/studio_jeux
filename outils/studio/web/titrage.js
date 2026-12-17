@@ -40,7 +40,7 @@ function nombreAValider() {
 }
 
 function majPastilleTitrage(nombre) {
-  const bouton = document.querySelector('.side button[data-page="titrage"]');
+  const bouton = document.querySelector('[data-ui="sous-onglets"] [data-page="titrage"]');
   if (!bouton) return;
   let pastille = bouton.querySelector('.titrage-a-valider');
   if (!nombre) {

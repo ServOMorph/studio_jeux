@@ -18,11 +18,38 @@
   }
 
   function elementsDe(selecteur) {
+    const ancien = selecteur.match(/^\.side button\[data-page="([^"]+)"\]$/);
+    const traduit = ancien ? `[data-ui="sous-onglets"] button[data-page="${ancien[1]}"]` : selecteur;
     try {
-      return [...document.querySelectorAll(selecteur)];
+      return [...document.querySelectorAll(traduit)];
     } catch (erreur) {
       return [];
     }
+  }
+
+  function pageDuChemin(nouveaute) {
+    for (const selecteur of nouveaute.chemin) {
+      const trouve = selecteur.match(/^\.side button\[data-page="([^"]+)"\]$/)
+        || selecteur.match(/^\[data-ui="sous-onglets"\] button\[data-page="([^"]+)"\]$/);
+      if (trouve) return trouve[1];
+    }
+    return '';
+  }
+
+  function groupes(nouveautes) {
+    const comptes = {};
+    for (const nouveaute of nouveautes) {
+      const page = pageDuChemin(nouveaute);
+      if (!page) continue;
+      const bouton = document.querySelector(`[data-ui="sous-onglets"] button[data-page="${page}"]`);
+      const groupe = bouton?.dataset.groupe;
+      if (groupe) comptes[groupe] = (comptes[groupe] || 0) + 1;
+    }
+    document.querySelectorAll('.side button[data-groupe]').forEach(b => {
+      const total = comptes[b.dataset.groupe] || 0;
+      b.classList.toggle('nouveau', total > 0);
+      b.dataset.nouveau = total || '';
+    });
   }
 
   function poser(element) {
@@ -54,6 +81,7 @@
       }
     }
     for (const element of voulus) poser(element);
+    groupes(liste);
   }
 
   function planifier() {

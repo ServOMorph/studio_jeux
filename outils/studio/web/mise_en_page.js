@@ -311,7 +311,7 @@ const miseEnPage = (() => {
   function monter() {
     const ecran = edition.ecran;
     application.inert = false;
-    document.querySelector(`.side button[data-page="${ecran}"]`).click();
+    document.querySelector(`[data-ui="sous-onglets"] [data-page="${ecran}"]`).click();
     application.inert = true;
     edition.calque = creer('div', 'mep-calque', document.body);
     const guideV = creer('div', '', edition.calque);
@@ -693,7 +693,7 @@ const miseEnPage = (() => {
     edition.panneau.remove();
     edition = null;
     application.inert = false;
-    document.querySelector('.side button[data-page="miseenpage"]').click();
+    document.querySelector('[data-ui="sous-onglets"] [data-page="miseenpage"]').click();
   }
 
   function clavier(e) {

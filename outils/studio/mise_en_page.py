@@ -24,6 +24,7 @@ COMMUNS = {
     "titre": _objet("Titre de l'onglet", True),
     "ecrans": _objet("Sélecteur d'écran", True),
     "barre": _objet("Barre d'icônes", True),
+    "sous-onglets": _objet("Barre de sous-onglets", True),
     "contenu": _objet("Cadre de contenu", False),
     "version": _objet("Version", True),
     "chat": _objet("Chat", True),

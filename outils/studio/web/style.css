@@ -369,3 +369,9 @@ html.manette:not(.ecran) body{padding-bottom:24px}
 .filtre-jeux button[aria-pressed=true]{background:#f8b521;color:#011a37}
 .en-dev{position:absolute;right:6px;top:6px;z-index:1;background:#f8b521;color:#011a37;border:2px solid #60431c;border-radius:10px;padding:1px 8px;font:bold max(13px,var(--mini)) Arial,sans-serif}
 .ecran .monde-cote>section>.monde-contenu{overflow:hidden}
+/* Reperes rouges des nouveautes. */
+.repere-hote{position:relative}
+.repere-point{position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 2px #011a37;pointer-events:none;z-index:5}
+.side button .repere-point{top:4px;right:4px}
+.monde-titre .repere-point,.orc-ligne .repere-point{top:3px;right:4px}
+.monde-contenu .repere-point{top:6px;right:6px}

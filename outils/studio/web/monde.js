@@ -26,6 +26,7 @@ const monde = (() => {
 
   const racine = document.createElement('article');
   racine.className = 'paper monde';
+  racine.dataset.repere = 'monde';
   racine.innerHTML = `<div class="monde-barre"><h1>Monde des agents</h1>
 <button type="button" class="action" data-monde="zoom-moins" aria-label="Dézoomer">-</button>
 <button type="button" class="action" data-monde="zoom-plus" aria-label="Zoomer">+</button>

@@ -182,7 +182,7 @@ function ensembleOrchestrateur(e) {
   const tache = e.tache
     ? `<p class="orc-tache"><strong>${enLigne(e.tache.texte)}</strong>${e.tache.depuis ? ` <span class="muted">(depuis ${echapper(e.tache.depuis)})</span>` : ''}</p>`
     : nonDisponible;
-  const agents = e.agents.map(a => `<button class="orc-ligne" data-orc="agent" data-cle="${a.alias}"><strong>${a.nom}</strong>`
+  const agents = e.agents.map(a => `<button class="orc-ligne" data-orc="agent" data-repere="agent-${a.alias}" data-cle="${a.alias}"><strong>${a.nom}</strong>`
     + `<span class="orc-etat">${echapper(a.etat ? libelle(a.etat) : 'non déclaré')}</span><span class="orc-texte">${echapper(a.tache)}</span></button>`).join('');
   const attente = e.attente
     ? `<button class="orc-ligne" data-orc="attente"><strong>${e.attente.decisions} décision(s)</strong><span class="orc-texte">${e.attente.essais} essai(s) ou validation(s)${e.attente.demandes ? `, ${e.attente.demandes} demande(s)` : ''}</span></button>`

@@ -22,3 +22,6 @@ Uniquement dans `D:\ServOMorph\studio_jeux\CODEUR\atelier_fonds_cartes\studio` (
 
 ## Rendu
 Écris `CODEUR/atelier_fonds_cartes/LIVRAISON.md` (fichiers ajoutés et modifiés, résultats des contrôles, non contrôlé) et le même contenu dans ton rapport final.
+
+## Reprise
+Une première exécution de ce brief a été interrompue en cours de route. Commence par regarder ce qui existe déjà dans le périmètre d'écriture (fichiers créés ou partiellement modifiés), garde ce qui est correct, puis termine le travail.

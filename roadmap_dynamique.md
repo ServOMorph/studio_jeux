@@ -15,6 +15,8 @@ Seule source des tâches. Les tâches finies partent dans `_docs/archives/roadma
 - `/compact` : la session le propose à l'utilisateur après chaque tranche intégrée et commitée, et au plus tard toutes les trois tâches terminées ; elle attend sa réponse avant une nouvelle tranche.
 
 ## Boîte d'entrée
+- 2026-12-17 · utilisateur (18:53, urgent, capture) : limites de la réinitialisation Fable (3 disponibles jusqu'au 9 mars 2027 ; recharge 5 h + Fable, rend la part Fable de la semaine, pas le reste) — système adapté : mémoire projet, point de reprise, hook de démarrage.
+- 2026-12-17 · utilisateur (18:51) : agent Fable d'audit de la roadmap dynamique (frictions puis améliorations) — lancé, rendu attendu dans `_docs/audit_roadmap_dynamique.md` ; « accélère Fable encore » — déroulé de présentation écrit (`_docs/presentation_2026-12-23.md`).
 - 2026-12-17 · utilisateur (18:24) : Ollama dans la commande de lancement des agents — ajouté à `/agent_studio` (texte court par le portail VertIA) ; contrôle du quota opencode face au Tableau de bord — fait (0 $ aujourd'hui, modèle gratuit, pas de pourcentage côté opencode).
 - 2026-12-17 · utilisateur (18:17) : « délègue le plus que tu peux à opencode » — lots 2 et 3 de la tranche 29 et mise à jour des guides confiés à opencode après contrôle du lot 1.
 - 2026-12-17 · utilisateur (18:12) : la réinitialisation dont il dispose vaut pour Fable — « pause sonnet et boost fable » : agents Sonnet mis en pause, la session Fable travaille en direct jusqu'à la limite.

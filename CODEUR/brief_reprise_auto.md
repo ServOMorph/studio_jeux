@@ -31,3 +31,6 @@ Chaque lecture est protégée : une source absente ou illisible donne une ligne 
 
 ## Rendu
 Lance `python -m pytest outils/bureau/tests -q` et `python outils/bureau/reprise.py ecrire` (racine réelle), puis écris dans ton rapport : fichiers créés, nombre de tests réussis, chemin de l'instantané écrit, ce qui n'a pas été contrôlé.
+
+## Reprise
+Une première exécution de ce brief a été interrompue en cours de route. Commence par regarder ce qui existe déjà dans le périmètre d'écriture (fichiers créés ou partiellement modifiés), garde ce qui est correct, puis termine le travail.

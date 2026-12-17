@@ -16,3 +16,6 @@ Uniquement les fichiers `.md` sous `DOCUMENTATION/` (sauf `DOCUMENTATION/agent_r
 
 ## Rendu
 Rapport final : fichiers créés, fichiers modifiés, nombre de remplacements du nom, onglets pour lesquels le code ne t'a pas permis d'écrire un guide sûr.
+
+## Reprise
+Une première exécution de ce brief a été interrompue en cours de route. Commence par regarder ce qui existe déjà dans le périmètre d'écriture (fichiers créés ou partiellement modifiés), garde ce qui est correct, puis termine le travail.

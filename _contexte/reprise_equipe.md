@@ -2,6 +2,9 @@
 
 Sauvegarde dynamique : réécrite par la session « Studio Jeux » à chaque étape importante ; chaque agent tient la sienne dans son propre journal (ligne « REPRISE »). Pour repartir : `/start`, lire ce fichier, puis `python run_agents.py --liste` et `python run_agents.py --sauf <présents>`.
 
+## Règle des quotas (capture de l'utilisateur, 18:53)
+Réinitialisation Fable : 3 disponibles jusqu'au 9 mars 2027 ; recharge la limite de 5 h et le quota Fable, rend à la semaine la part consommée en Fable ; le reste de la semaine (Sonnet, Opus, Haiku) n'est pas rendu. Donc : travail Claude en Fable, sessions Sonnet en pause tant que la semaine est haute (remise à zéro le 19 à 17 h), délégation à opencode (`-Model opencode-go/deepseek-v4.1-flash`, le gratuit a atteint son plafond à 18:23) et à Codex. Sauvegarde automatique : `python outils/bureau/reprise.py boucle --minutes 15` (dernier instantané : `_contexte/reprises/derniere.md`).
+
 ## Mise à jour de 18:28
 - Décisions de l'utilisateur : aller jusqu'à la limite des quotas, /close après sa réinitialisation (elle vaut pour Fable) ; sessions Sonnet en PAUSE (pilote, DESIGN, maintenance, R&D, Nuit Cendrée, IA_Life, Sonnet tranche 29), reprise sur mon message « reprise » ; la session Studio Jeux (Fable) intègre et commite ; déléguer au maximum à opencode (8 en parallèle au plus).
 - Quotas 18:26 : Claude 5 h 53 %, semaine 94 %, Fable 95 %.

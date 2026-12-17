@@ -29,3 +29,6 @@ Ajoute à la fin de `LIVRAISON_tranche29.md` une section « Lot 2 — ce qui a �
 
 ## Défaut du lot 1 à corriger en passant
 Dans la barre d'icônes de gauche, le libellé du bouton « Mise en page » déborde de son fond jaune quand l'onglet est sélectionné (texte sur deux lignes plus large que le bouton). Réduis sa taille de texte ou son interlignage pour qu'il tienne comme « Consoles » et « Titrage », sans changer la hauteur de la barre.
+
+## Reprise
+Une première exécution de ce brief a été interrompue en cours de route. Commence par regarder ce qui existe déjà dans le périmètre d'écriture (fichiers créés ou partiellement modifiés), garde ce qui est correct, puis termine le travail.

@@ -21,3 +21,6 @@ Créer `TESTEUR/prevol_jeux.py` : script Python (bibliothèque standard) qui vé
 
 ## Tests
 pytest avec des faux projets dans un dossier temporaire : jeu prêt, dossier absent, script absent, commande vide, exécutable introuvable, `--path` sans `project.godot`, erreur de syntaxe dans le script. Lance `python -m pytest TESTEUR/tests/test_prevol_jeux.py -q` puis le script sur le vrai fichier. Rapport final : tests réussis, tableau obtenu, ce qui n'est pas contrôlé (le lancement réel).
+
+## Reprise
+Une première exécution de ce brief a été interrompue en cours de route. Commence par regarder ce qui existe déjà dans le périmètre d'écriture (fichiers créés ou partiellement modifiés), garde ce qui est correct, puis termine le travail.

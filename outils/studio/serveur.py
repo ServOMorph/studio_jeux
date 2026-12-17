@@ -16,6 +16,7 @@ from manette import brancher_manette
 from monde import brancher_monde
 from nouveautes import brancher_nouveautes
 from orchestrateur import brancher_orchestrateur, detail_tranche, vue_ensemble
+from permanents import brancher_permanents
 from retours import STATUTS, FichierIllisible, Retours, RetourInconnu
 from phases import modes_projet
 from quotas import brancher_quotas
@@ -359,6 +360,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
     brancher_titrages(app, donnees)
     brancher_ecrans(app, donnees)
     brancher_orchestrateur(app, racine, donnees)
+    brancher_permanents(app, donnees, racine)
     brancher_monde(app, racine, donnees, chat)
     brancher_nouveautes(app, donnees)
     brancher_assets(app, projets, donnees, Path(racine) / "jeux")

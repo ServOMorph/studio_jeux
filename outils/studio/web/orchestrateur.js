@@ -2,7 +2,8 @@
 const orchestrateur = { ensemble: null, ouvert: null, detail: null, source: null, demande: 0,
   quotas: null, consigne: 'normal', quotasOuvert: false, quotasDate: 0, demandeQuotas: 0,
   vitesses: null, vitessesOuvert: false, vitessesDate: 0, vitessesErreur: '', vitesseEnvoi: false,
-  demandeVitesses: 0, groupesOuverts: {} };
+  demandeVitesses: 0, groupesOuverts: {},
+  permanents: null, permanentsOuvert: true, permanentsDate: 0, demandePermanents: 0, permanentsOuverts: {} };
 
 const nonDisponible = '<p class="muted">non disponible</p>';
 
@@ -189,6 +190,50 @@ function panneauVitesses() {
     + `<span class="orc-etat">${ouvert ? 'Replier' : 'Déplier'}</span></button>${ouvert ? contenuVitesses() : ''}</section>`;
 }
 
+function pointPermanent(etat) {
+  const nom = etat === 'en réserve' ? 'reserve' : etat;
+  return `<span class="orc-permanent-point orc-permanent-${nom}" aria-hidden="true"></span>`;
+}
+
+function lignePermanente(a) {
+  const ouvert = Boolean(orchestrateur.permanentsOuverts[a.id]);
+  const alerte = a.signal ? `<span class="orc-permanent-alerte">${echapper(a.signal)}</span>` : '';
+  const tache = a.tache ? echapper(a.tache) : 'Aucune tâche déclarée.';
+  const depuis = a.depuis ? `depuis ${echapper(a.depuis)}` : 'activité inconnue';
+  const detail = ouvert
+    ? `<div class="orc-permanent-detail"><p><strong>Rôle :</strong> ${echapper(a.role || 'inconnu')}</p>`
+      + `<p><strong>Dossier :</strong> ${echapper(a.dossier || 'inconnu')}</p></div>`
+    : '';
+  return `<div class="orc-permanent-item"><button class="orc-ligne orc-permanent" data-orc="permanent" data-cle="${echapper(a.id)}" aria-expanded="${ouvert}">`
+    + `<span class="orc-permanent-tete">${pointPermanent(a.etat)}<strong>${echapper(a.nom || a.id)}</strong>`
+    + `<span class="orc-permanent-role" title="${echapper(a.role)}">${echapper(a.role || 'Rôle inconnu.')}</span></span>`
+    + `<span class="orc-permanent-meta">${echapper(a.modele || 'modèle inconnu')} · ${libelleVitesse(a.vitesse)} · ${depuis}</span>`
+    + `<span class="orc-permanent-tache">${tache}</span>${alerte}</button>${detail}</div>`;
+}
+
+function contenuPermanents() {
+  const p = orchestrateur.permanents;
+  if (!p) return '<p class="muted orc-quotas-info">Lecture des agents permanents en cours.</p>';
+  if (p.erreur) return nonDisponible;
+  if (!Array.isArray(p.agents) || !p.agents.length) {
+    return `<p class="muted orc-quotas-info">${echapper(p.message || 'Aucun agent permanent.')}</p>`;
+  }
+  const avertissement = p.message ? `<p class="muted orc-quotas-info">${echapper(p.message)}</p>` : '';
+  return `<div class="orc-permanents-corps">${avertissement}${p.agents.map(lignePermanente).join('')}</div>`;
+}
+
+function panneauPermanents() {
+  const ouvert = orchestrateur.permanentsOuvert;
+  const p = orchestrateur.permanents;
+  const liste = p && !p.erreur && Array.isArray(p.agents) ? p.agents : [];
+  const actifs = liste.filter(a => a.actif).length;
+  const travail = liste.filter(a => a.etat === 'travaille').length;
+  const resume = liste.length ? `${actifs} actifs sur ${liste.length}, ${travail} au travail` : 'Agents qui tournent en permanence';
+  return `<section class="orc-permanents" data-repere="permanents"><button class="orc-ligne orc-permanents-tete" data-orc="permanents" aria-expanded="${ouvert}">`
+    + `<strong>Agents permanents</strong><span class="orc-texte">${echapper(resume)}</span>`
+    + `<span class="orc-etat">${ouvert ? 'Replier' : 'Déplier'}</span></button>${ouvert ? contenuPermanents() : ''}</section>`;
+}
+
 function tableauElements(liste, vide) {
   if (!liste) return nonDisponible;
   if (!liste.length) return `<p class="muted">${vide}</p>`;
@@ -216,7 +261,7 @@ function ensembleOrchestrateur(e) {
   const demandes = d
     ? `<button class="orc-ligne" data-orc="demandes"><strong>${d.total} demande(s)</strong><span class="orc-texte">${d.urgentes} urgente(s), ${d.rangees} rangée(s)</span></button>`
     : nonDisponible;
-  return `<section><h2>Tâche en cours</h2>${tache}</section>${panneauVitesses()}${panneauQuotas()}<div class="orc-colonnes"><div class="orc-cadre"><h2>Agents</h2>${agents}`
+  return `<section><h2>Tâche en cours</h2>${tache}</section>${panneauVitesses()}${panneauQuotas()}${panneauPermanents()}<div class="orc-colonnes"><div class="orc-cadre"><h2>Agents</h2>${agents}`
     + `<h2>Ce qui vous attend</h2>${attente}<h2>Demandes en attente</h2>${demandes}</div><div class="orc-cadre" id="orc-tranches"><h2>Tranches</h2>${tranches}</div></div>`;
 }
 
@@ -291,6 +336,17 @@ async function chargerOrchestrateur() {
   if (change && !orchestrateur.ouvert) redessinerOrchestrateur();
   if (!orchestrateur.ouvert && Date.now() - orchestrateur.quotasDate > 30000) chargerQuotas();
   if (!orchestrateur.ouvert && Date.now() - orchestrateur.vitessesDate > 30000) chargerVitesses();
+  if (!orchestrateur.ouvert && Date.now() - orchestrateur.permanentsDate > 15000) chargerPermanents();
+}
+
+async function chargerPermanents() {
+  const demande = ++orchestrateur.demandePermanents;
+  orchestrateur.permanentsDate = Date.now();
+  const permanents = await lireNiveau('/api/permanents');
+  if (demande !== orchestrateur.demandePermanents) return;
+  const change = JSON.stringify(permanents) !== JSON.stringify(orchestrateur.permanents);
+  orchestrateur.permanents = permanents;
+  if (change && vue.page === 'orchestrateur') redessinerOrchestrateur();
 }
 
 async function lireNiveau(url) {
@@ -388,6 +444,17 @@ contenu.addEventListener('click', async e => {
     orchestrateur.vitessesOuvert = !orchestrateur.vitessesOuvert;
     redessinerOrchestrateur();
     if (orchestrateur.vitessesOuvert) chargerVitesses();
+    return;
+  }
+  if (orc === 'permanents') {
+    orchestrateur.permanentsOuvert = !orchestrateur.permanentsOuvert;
+    redessinerOrchestrateur();
+    if (orchestrateur.permanentsOuvert) chargerPermanents();
+    return;
+  }
+  if (orc === 'permanent') {
+    orchestrateur.permanentsOuverts[cle] = !orchestrateur.permanentsOuverts[cle];
+    redessinerOrchestrateur();
     return;
   }
   if (orc === 'vitgroupe') {

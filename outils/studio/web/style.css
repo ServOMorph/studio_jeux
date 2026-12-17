@@ -253,6 +253,23 @@ html.ecran,html.ecran body{height:100%;overflow:hidden}
 .orc-mesure{overflow-wrap:anywhere}
 .orc-quota-erreur{color:#9b2c1c;font-weight:bold;overflow-wrap:anywhere}
 .orc-perime{color:#9b2c1c}
+/* Agents permanents dans l'Orchestrateur. */
+.orc-permanents{margin:0 0 8px}
+.orc-permanents-tete{margin:0}
+.orc-permanents-corps{margin-top:4px;padding:6px 8px;border:1px solid #bd8f47;border-radius:7px;background:#fff0c899}
+.orc-permanent{flex-direction:column;align-items:stretch;gap:2px}
+.orc-permanent-tete{display:flex;gap:8px;align-items:baseline;min-width:0}
+.orc-permanent-role{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:max(14px,var(--mini))}
+.orc-permanent-meta{font-size:max(13px,var(--mini));font-style:italic}
+.orc-permanent-tache{font-size:max(14px,var(--mini));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.orc-permanent-alerte{color:#9b2c1c;font-weight:bold}
+.orc-permanent-point{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none;background:#8d93a0}
+.orc-permanent-travaille{background:#57c46a}
+.orc-permanent-attend{background:#f8b521}
+.orc-permanent-inconnu{background:#8d93a0}
+.orc-permanent-reserve{background:transparent;border:2px solid #8d93a0}
+.orc-permanent-detail{margin:0 0 6px;padding:6px 10px;border:1px solid #bd8f4766;border-radius:7px;background:#fff8e6;font-size:max(14px,var(--mini))}
+.orc-permanent-detail p{margin:2px 0;overflow-wrap:anywhere}
 /* Vitesses par groupe et par agent. */
 .orc-vitesses{margin:0 0 8px}
 .orc-vitesses-tete{margin:0}

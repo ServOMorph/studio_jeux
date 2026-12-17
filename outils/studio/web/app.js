@@ -7,7 +7,7 @@ let projets = [];
 let vue = { page: 'jeux', id: null };
 
 const esc = echapper;
-const PAGES = { jeux: 'Jeux', tests: 'Tests', equipe: 'Équipe', studio: 'Studio', assets: 'Assets', design: 'Design' };
+const PAGES = { jeux: 'Jeux', tests: 'Tests', equipe: 'Équipe', studio: 'Studio', assets: 'Assets', design: 'Design', orchestrateur: 'Orchestrateur' };
 const STATUTS = { new: 'nouveau', in_analysis: 'en analyse', waiting_validation: 'à valider', resolved: 'résolu', blocked: 'bloqué' };
 const reponses = {};
 
@@ -174,7 +174,8 @@ function ecranCourant() {
   const page = vue.page === 'fiche' ? 'jeux' : vue.page;
   let element = vue.page === 'fiche' ? vue.id : '';
   if (page === 'assets' && typeof etatAssets !== 'undefined') element = etatAssets.projet;
-  const nom = projets.find(p => p.id === element)?.nom || element;
+  if (page === 'orchestrateur' && typeof orchestrateur !== 'undefined' && orchestrateur.ouvert?.type === 'tranche') element = `tranche-${orchestrateur.ouvert.cle}`;
+  const nom = projets.find(p => p.id === element)?.nom || element.replace('tranche-', 'Tranche ');
   return { id: element ? `${page}/${element}` : page, titre: element ? `${PAGES[page]} : ${nom}` : PAGES[page] };
 }
 
@@ -202,6 +203,7 @@ function afficher() {
   else if (vue.page === 'equipe') contenu.innerHTML = pageEquipe();
   else if (vue.page === 'studio') contenu.innerHTML = pageStudio();
   else if (vue.page === 'design') contenu.innerHTML = pageDesign();
+  else if (vue.page === 'orchestrateur') contenu.innerHTML = pageOrchestrateur();
   else if (vue.page === 'assets') { if (!document.getElementById('assets-page')) contenu.innerHTML = pageAssets(); }
   else contenu.innerHTML = `<div class="cards">${projets.map(carte).join('')}</div>`;
   contenu.querySelectorAll('[data-image]').forEach(n => { n.style.backgroundImage = `url("/img/${encodeURIComponent(n.dataset.image)}")`; });
@@ -377,6 +379,7 @@ document.addEventListener('click', e => {
   if (vue.page === 'equipe') chargerEquipe();
   if (vue.page === 'studio') chargerStudio();
   if (vue.page === 'assets') chargerAssets();
+  if (vue.page === 'orchestrateur') chargerOrchestrateur();
   haut();
 });
 

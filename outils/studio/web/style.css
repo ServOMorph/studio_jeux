@@ -221,3 +221,20 @@ html.ecran,html.ecran body{height:100%;overflow:hidden}
 /* Duree de reponse et aiguillage vers la session. */
 .message .duree{display:block;font-size:max(11px,var(--mini));opacity:.65}
 #session-info{margin:2px 0}
+/* Orchestrateur. */
+.orc-titre{text-align:center}
+.orc h2{font-size:20px;margin:10px 0 6px}
+.orc-tache{margin:0 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.orc-colonnes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ecran .paper.orc{display:flex;flex-direction:column}.ecran .paper.orc>*{flex:none}
+.ecran .paper.orc>.orc-colonnes{flex:1;min-height:200px;grid-template-rows:minmax(0,1fr)}
+.ecran .orc-cadre{min-height:0;overflow:auto}
+.orc-ligne{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;background:#fff0c899;border:1px solid #bd8f47;border-radius:7px;padding:6px 10px;margin:0 0 5px;color:#011a37;font-size:16px}
+.orc-ligne:hover,.orc-ligne:focus-visible{background:#fff8e6;outline:2px solid #704b22}
+.orc-ligne strong{flex:none;min-width:2em}
+.orc-texte{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.orc-etat,.orc-statut{flex:none;font-style:italic}
+.orc-statut{display:inline-block;font:bold max(13px,var(--mini)) Arial,sans-serif;font-style:normal;padding:2px 8px;border-radius:10px;color:#fff;background:#6b5a3a}
+.orc-en_cours{background:#9a5b00}.orc-livree{background:#1f5f7a}.orc-integree{background:#2f6b32}.orc-controlee{background:#1d4a22}
+.orc-fil{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.ecran .paper.orc .page-doc{max-height:none}

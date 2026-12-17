@@ -11,6 +11,7 @@ from chat import ACCUEIL, Chat, ReponseEnCours, SessionAbsente
 from contexte import assembler, bloc_projet
 from equipe import lire_equipe
 from etat import etat_projet, version
+from orchestrateur import brancher_orchestrateur, detail_tranche, vue_ensemble
 from retours import STATUTS, FichierIllisible, Retours, RetourInconnu
 from phases import modes_projet
 from routes_tranche4 import brancher
@@ -24,7 +25,7 @@ PORT = 4100
 TEXTE_MAX = 8000
 ECRAN_ID = re.compile(r"[a-z]{1,20}(/[A-Za-z0-9_.-]{1,64})?")
 PAGES = {"jeux": "Jeux", "tests": "Tests", "equipe": "Équipe", "studio": "Studio", "assets": "Assets",
-         "design": "Design"}
+         "design": "Design", "orchestrateur": "Orchestrateur"}
 
 
 def charger_registre(chemin: Path) -> dict[str, dict]:
@@ -84,7 +85,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
 
     def ecran_designe(identifiant) -> dict:
         page, _, element = ecran_valide(identifiant).partition("/")
-        nom = projets.get(element, {}).get("nom", element)
+        nom = projets.get(element, {}).get("nom", element.replace("tranche-", "Tranche "))
         return {"id": identifiant, "titre": f"{PAGES[page]} : {nom}" if element else PAGES[page]}
 
     def fiche(projet: dict) -> dict:
@@ -98,11 +99,28 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
             "etat": etat_projet(projet),
         }
 
+    def contexte_orchestrateur(element: str) -> list[str]:
+        numero = element.removeprefix("tranche-")
+        if numero.isdigit():
+            t = detail_tranche(Path(racine), donnees, int(numero))
+            if t:
+                commit = t["commit"]["message"] if t["commit"] else "aucun"
+                return ([f"{t['titre']} : {t['libelle']}", f"Commit : {commit}",
+                         f"Contrôle : {t['controle'] or 'pas de bilan'}",
+                         f"Fichiers : CODEUR/brief_tranche{numero}.md, TESTEUR/bilan_tranche{numero}*.md"] + t["resume"])
+        vue = vue_ensemble(Path(racine), donnees)
+        lignes = [f"Tâche en cours : {vue['tache']['texte']}"] if vue["tache"] else []
+        lignes += [f"- {a['nom']} : {a['etat'] or 'non déclaré'} {a['tache']}" for a in vue["agents"]]
+        lignes += [f"Tranche {t['numero']} : {t['libelle']}" for t in (vue["tranches"] or [])[:8]]
+        return lignes + ["Fichiers : roadmap_dynamique.md, _contexte/journal_session.md"]
+
     def contexte_ecran(ecran: dict) -> str:
         page, _, element = ecran["id"].partition("/")
         if element in projets:
             recentes = [t for t in taches.recentes() if t["projet"] == element]
             return assembler(ecran, bloc_projet(fiche(projets[element]), recentes))
+        if page == "orchestrateur":
+            return assembler(ecran, contexte_orchestrateur(element))
         lignes = []
         if page in ("jeux", "tests") and not element:
             lignes = [f"- {p.get('nom', i)} : {p.get('dossier', '')}" for i, p in projets.items()]
@@ -278,6 +296,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
 
     brancher(app, projets)
     brancher_captures(app, donnees)
+    brancher_orchestrateur(app, racine, donnees)
     brancher_assets(app, projets, donnees, Path(racine) / "jeux")
     brancher_documents(app, projets, racine)
     return app

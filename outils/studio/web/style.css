@@ -484,3 +484,7 @@ html.manette:not(.ecran) body{padding-bottom:24px}
 .ecran .zone-contenu{min-height:0}
 .ecran .content{flex:1;min-height:0}
 .side button[data-groupe] .repli,.app .side button[data-groupe] .repli{display:inline;font-size:15px}
+/* Pastille des sous-onglets logee dans le bouton, a droite du texte (correctif DESIGN). */
+.sous-onglets{height:52px;margin:-4px 0 6px;padding:4px 5px}
+.sous-onglets button.nouveau{padding-right:66px}
+.sous-onglets button.nouveau::after{top:50%;right:6px;transform:translateY(-50%)}

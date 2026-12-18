@@ -234,3 +234,11 @@ Appuyer sur F5.
 - « Bilan » liste chaque contrôle avec son verdict ; fermer puis rouvrir reprend au premier contrôle sans verdict.
 - À la manette : les boutons du guidage se choisissent et se valident.
 - Bas de la page Tests, « C-Studio et hors jeux », « Me guider » : les contrôles de l'appli et du Duel de la Clairière défilent de la même façon.
+
+## Reprise à l'identique de studio_jeux après un redémarrage (2026-12-18)
+
+- Avant d'éteindre : `python run_systeme.py voir` liste les sessions, « oui » devant celles à rouvrir.
+- Après le redémarrage et le `/start` : chaque agent marqué « oui » revient dans une fenêtre de terminal, avec sa conversation, à la place et à la taille d'avant (réduit s'il l'était) ; C-Studio se rouvre à sa place.
+- DESIGN, qui tournait dans VS Code, revient dans un terminal avec sa conversation.
+- Aucun agent ne reprend une action seul : chacun attend un message.
+- Créer le fichier vide `_contexte/pas_de_relance` puis refaire `/start` : rien n'est relancé.

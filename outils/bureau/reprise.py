@@ -345,6 +345,18 @@ def ecrire(racine: Path) -> Path:
     return chemin
 
 
+def relever_systeme(racine: Path) -> None:
+    """Releve des sessions et des fenetres, s'il existe ; un echec ne casse pas la boucle."""
+    script = Path(racine) / "run_systeme.py"
+    if not script.is_file():
+        return
+    try:
+        subprocess.run([sys.executable, "-X", "utf8", str(script), "relever"], cwd=str(racine),
+                       capture_output=True, timeout=120, check=False)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
 def lire(racine: Path) -> str | None:
     chemin = Path(racine) / "_contexte" / "reprises" / "derniere.md"
     try:
@@ -394,6 +406,7 @@ def main(arguments: list[str] | None = None) -> int:
             while True:
                 chemin = ecrire(racine)
                 print(chemin, flush=True)
+                relever_systeme(racine)
                 time.sleep(minutes * 60)
         except KeyboardInterrupt:
             return 0

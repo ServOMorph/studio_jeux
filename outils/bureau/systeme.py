@@ -144,12 +144,21 @@ def composer(sessions: list[dict], processus: dict, fenetres: list[dict], regist
     return entrees
 
 
-def fusionner(anciennes: list[dict], nouvelles: list[dict]) -> list[dict]:
-    """Les entrees vues sont mises a jour, les absentes gardees ; le choix « rouvrir » de l'utilisateur est conserve."""
+def fusionner(anciennes: list[dict], nouvelles: list[dict], actifs: set[str] | None = None) -> list[dict]:
+    """Les entrees vues sont mises a jour, les absentes gardees ; le choix « rouvrir » de l'utilisateur est conserve.
+
+    Une session jamais vue n'est a rouvrir que si elle tient un agent actif du registre qu'aucune autre
+    entree a rouvrir ne tient deja. Une ancienne session principale disparue est oubliee.
+    """
     par_id = {e["id"]: e for e in anciennes}
+    tenus = {e.get("agent") for e in anciennes if e.get("rouvrir") and e.get("agent")}
     resultat, vues = [], set()
     for e in nouvelles:
         ancienne = par_id.get(e["id"])
+        if ancienne is None and e["genre"] == "session" and not e.get("principale") and actifs is not None:
+            e["rouvrir"] = bool(e.get("agent")) and e["agent"] in actifs and e["agent"] not in tenus
+            if e["rouvrir"]:
+                tenus.add(e["agent"])
         if ancienne:
             e["rouvrir"] = ancienne.get("rouvrir", True)
             if e.get("fenetre") is None:
@@ -159,7 +168,8 @@ def fusionner(anciennes: list[dict], nouvelles: list[dict]) -> list[dict]:
                     e[champ] = ancienne[champ]
         resultat.append(e)
         vues.add(e["id"])
-    return resultat + [e for e in anciennes if e["id"] not in vues]
+    gardees = [e for e in anciennes if e["id"] not in vues and not e.get("principale")]
+    return resultat + gardees
 
 
 def charger(fichier: Path = FICHIER) -> list[dict]:
@@ -211,8 +221,9 @@ def relever(fichier: Path = FICHIER) -> list[dict]:
     for f in bureau.fenetres():
         p = processus.get(f["pid"], {})
         fenetres.append({**f, "programme": (p.get("Name") or "").lower(), "commande": p.get("CommandLine") or ""})
-    nouvelles = composer(sessions, processus, fenetres, lire_registre(), moi=session_parente(processus, sessions))
-    entrees = fusionner(charger(fichier), nouvelles)
+    registre = lire_registre()
+    nouvelles = composer(sessions, processus, fenetres, registre, moi=session_parente(processus, sessions))
+    entrees = fusionner(charger(fichier), nouvelles, {a["id"] for a in registre if a.get("actif")})
     sauver(entrees, fichier)
     return entrees
 

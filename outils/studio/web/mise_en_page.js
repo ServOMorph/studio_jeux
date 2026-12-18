@@ -26,7 +26,14 @@ const miseEnPage = (() => {
   const elementDe = id => document.querySelector(`.app [data-ui="${id}"], .app[data-ui="${id}"]`);
   const zoom = () => Number(application.style.zoom) || 1;
   const grand = () => document.documentElement.classList.contains('ecran');
-  const objetsDe = ecran => catalogue ? { ...catalogue.communs, ...(catalogue.propres[ecran] || {}) } : {};
+  const ENTETE = 'entete';
+  const objetsDe = ecran => {
+    if (!catalogue) return {};
+    const entete = catalogue.entete || [];
+    const communs = Object.entries(catalogue.communs);
+    if (ecran === ENTETE) return Object.fromEntries(communs.filter(([id]) => entete.includes(id)));
+    return { ...Object.fromEntries(communs.filter(([id]) => !entete.includes(id))), ...(catalogue.propres[ecran] || {}) };
+  };
   const nomDe = id => objetsDe(edition?.ecran || vue.page)[id]?.nom || id;
   const copie = v => JSON.parse(JSON.stringify(v));
 
@@ -97,11 +104,13 @@ const miseEnPage = (() => {
     if (grand()) {
       const ecran = vue.page;
       const connus = catalogue.ecrans[ecran] ? objetsDe(ecran) : {};
+      const entete = objetsDe(ENTETE);
       const { L, H } = dimensions();
+      const regles = (source, admis) => Object.entries(source || {})
+        .filter(([id]) => /^[a-z0-9-]{1,32}$/.test(id) && admis[id])
+        .map(([id, r]) => reglesObjet(id, r, L, H));
       feuille.textContent = reglesTheme(reglages.theme || {})
-        + Object.entries(reglages.ecrans[ecran] || {})
-          .filter(([id]) => /^[a-z0-9-]{1,32}$/.test(id) && connus[id])
-          .map(([id, r]) => reglesObjet(id, r, L, H)).join('\n');
+        + [...regles(reglages.ecrans[ENTETE], entete), ...regles(reglages.ecrans[ecran], connus)].join('\n');
     }
     if (paginer) pages.paginer();
   }
@@ -311,7 +320,7 @@ const miseEnPage = (() => {
   function monter() {
     const ecran = edition.ecran;
     application.inert = false;
-    document.querySelector(`[data-ui="sous-onglets"] [data-page="${ecran}"]`).click();
+    document.querySelector(`[data-ui="sous-onglets"] [data-page="${ecran === ENTETE ? 'jeux' : ecran}"]`).click();
     application.inert = true;
     edition.calque = creer('div', 'mep-calque', document.body);
     const guideV = creer('div', '', edition.calque);

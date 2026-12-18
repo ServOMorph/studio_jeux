@@ -14,6 +14,11 @@ ECRANS = {"jeux": "Jeux", "tests": "Tests", "equipe": "Équipe", "studio": "Stud
           "manette": "Manette"}
 
 
+ENTETE = "entete"
+EDITABLES = {ENTETE: "Header", **ECRANS}
+OBJETS_ENTETE = ("entete", "logo", "titre", "ecrans")
+
+
 def _objet(nom: str, visuel: bool) -> dict:
     return {"nom": nom, "visuel": visuel}
 
@@ -115,7 +120,9 @@ class Inconnu(Exception):
 
 
 def objets(ecran: str) -> dict[str, dict]:
-    return {**COMMUNS, **PROPRES.get(ecran, {})}
+    if ecran == ENTETE:
+        return {i: COMMUNS[i] for i in OBJETS_ENTETE}
+    return {**{i: o for i, o in COMMUNS.items() if i not in OBJETS_ENTETE}, **PROPRES.get(ecran, {})}
 
 
 def document_vide() -> dict:
@@ -186,10 +193,12 @@ def valider(valeur) -> dict:
         raise ValueError("ecrans : objet attendu.")
     document = document_vide()
     for ecran, reglages in ecrans.items():
-        if ecran not in ECRANS:
+        if ecran not in EDITABLES:
             raise ValueError(f"Écran inconnu : {ecran[:40]}.")
         if not isinstance(reglages, dict):
             raise ValueError(f"Réglage invalide : {ecran}.")
+        if ecran != ENTETE:
+            reglages = {i: v for i, v in reglages.items() if i not in OBJETS_ENTETE}
         propres = {i: _objet_valide(ecran, i, v) for i, v in reglages.items()}
         propres = {i: v for i, v in propres.items() if v}
         if propres.get("barre", {}).get("masque") and propres.get("contenu", {}).get("masque"):
@@ -227,7 +236,7 @@ class MiseEnPage:
     def reinitialiser(self, portee: str, ecran: str | None = None, objet: str | None = None) -> dict:
         if portee not in PORTEES:
             raise ValueError("Portée inconnue.")
-        if portee != "tout" and (not isinstance(ecran, str) or ecran not in ECRANS):
+        if portee != "tout" and (not isinstance(ecran, str) or ecran not in EDITABLES):
             raise Inconnu("Écran inconnu.")
         if portee == "objet" and (not isinstance(objet, str) or objet not in objets(ecran)):
             raise Inconnu("Objet inconnu.")
@@ -255,7 +264,7 @@ def brancher_mise_en_page(app: Flask, donnees: Path) -> None:
         reglages, erreur = mise_en_page.etat()
         corps = {
             "reglages": reglages,
-            "catalogue": {"ecrans": ECRANS, "communs": COMMUNS, "propres": PROPRES},
+            "catalogue": {"ecrans": EDITABLES, "communs": COMMUNS, "propres": PROPRES, "entete": list(OBJETS_ENTETE)},
             "bornes": BORNES,
         }
         if erreur:

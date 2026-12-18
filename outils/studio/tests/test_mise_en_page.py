@@ -6,7 +6,7 @@ import pytest
 from flask import Flask
 
 import serveur
-from mise_en_page import COMMUNS, ECRANS, PROPRES, brancher_mise_en_page
+from mise_en_page import COMMUNS, ECRANS, EDITABLES, OBJETS_ENTETE, PROPRES, brancher_mise_en_page
 
 ICI = Path(__file__).resolve().parents[1]
 VIDE = {"version": 1, "ecrans": {}, "theme": {}}
@@ -33,7 +33,9 @@ def test_lecture_sans_fichier(studio):
     corps = client.get("/api/mise_en_page").get_json()
     assert corps["reglages"] == VIDE
     assert "erreur" not in corps
-    assert corps["catalogue"]["ecrans"] == ECRANS
+    assert corps["catalogue"]["ecrans"] == EDITABLES
+    assert corps["catalogue"]["entete"] == list(OBJETS_ENTETE)
+    assert list(EDITABLES)[0] == "entete"
     assert corps["catalogue"]["communs"] == COMMUNS
     assert corps["catalogue"]["propres"] == PROPRES
     assert corps["bornes"]["largeur"] == [0.01, 1, 4]
@@ -70,7 +72,7 @@ def test_enregistrement_normalise_et_relu(studio):
     document({"jeux": {"chat": {"x": 10 ** 400}}}),
     document({"jeux": {"chat": {"pile": 1.5}}}),
     document({"jeux": {"chat": {"masque": False}}}),
-    document({"jeux": {"logo": {"texte": 20}}}),
+    document({"entete": {"logo": {"texte": 20}}}),
     document({"jeux": {"chat": 3}}),
     document({"jeux": []}),
     document(theme={"or": "#12345"}),
@@ -149,13 +151,13 @@ def test_objets_et_ecrans_vides_retires(studio):
 def test_reinitialiser(studio):
     client, _ = studio
     client.post("/api/mise_en_page", json=document(
-        {"jeux": {"chat": {"x": 0.1}, "logo": {"y": 0.1}}, "tests": {"chat": {"x": 0.2}}},
+        {"jeux": {"chat": {"x": 0.1}, "version": {"y": 0.1}}, "tests": {"chat": {"x": 0.2}}},
         theme={"or": "#000000"}))
 
     def remettre(**corps):
         return client.post("/api/mise_en_page/reinitialiser", json=corps)
 
-    assert set(remettre(portee="objet", ecran="jeux", objet="chat").get_json()["reglages"]["ecrans"]["jeux"]) == {"logo"}
+    assert set(remettre(portee="objet", ecran="jeux", objet="chat").get_json()["reglages"]["ecrans"]["jeux"]) == {"version"}
     assert remettre(portee="objet", ecran="jeux", objet="chat").status_code == 200
     assert set(remettre(portee="ecran", ecran="jeux").get_json()["reglages"]["ecrans"]) == {"tests"}
     assert remettre(portee="ecran", ecran="xyz").status_code == 404
@@ -195,3 +197,16 @@ def test_page_connue_du_studio(tmp_path):
     assert client.post("/api/chat/lu", json={"ecran": "miseenpage"}, headers=entetes).status_code == 200
     assert client.get("/api/mise_en_page", headers=entetes).status_code == 200
     assert client.get("/api/mise_en_page", headers={"Host": "ailleurs"}).status_code == 403
+
+
+def test_entete_regle_une_fois_pour_tous_les_onglets(studio):
+    client, _ = studio
+    envoye = document({"entete": {"logo": {"x": 0.02}, "titre": {"texte": 30}},
+                       "videos": {"logo": {"x": 0.5}, "titre": {"texte": 12}, "chat": {"x": 0.1}}})
+    reglages = client.post("/api/mise_en_page", json=envoye).get_json()["reglages"]
+    assert reglages["ecrans"] == {"entete": {"logo": {"x": 0.02}, "titre": {"texte": 30.0}}, "videos": {"chat": {"x": 0.1}}}
+    assert client.post("/api/mise_en_page", json=document({"entete": {"chat": {"x": 0.1}}})).status_code == 400
+    remis = client.post("/api/mise_en_page/reinitialiser", json={"portee": "objet", "ecran": "entete", "objet": "logo"})
+    assert remis.get_json()["reglages"]["ecrans"]["entete"] == {"titre": {"texte": 30.0}}
+    assert client.post("/api/mise_en_page/reinitialiser", json={"portee": "objet", "ecran": "jeux", "objet": "logo"}).status_code == 404
+

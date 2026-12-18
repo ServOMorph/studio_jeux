@@ -526,3 +526,6 @@ html.manette:not(.ecran) body{padding-bottom:24px}
 .replier.nouveau::after{content:attr(data-nouveau);position:absolute;top:50%;right:6px;transform:translateY(-50%);min-width:28px;height:28px;padding:0 6px;border-radius:14px;background:#d8321c;border:3px solid #fff4d8;color:#fff;font:bold 15px/22px Arial,sans-serif;text-align:center;box-shadow:0 0 0 2px #011a37}
 .app .replier.nouveau::after{font-size:max(15px,var(--mini))}
 .pastille.a-lire{background:#d8321c}
+/* En-tete identique sur tous les onglets (DESIGN). */
+#titre-page{box-sizing:border-box;width:430px;height:94px;flex:none;display:flex;align-items:center;justify-content:center;padding:0 34px;overflow:hidden}
+@media(max-width:850px){#titre-page{width:220px;height:50px;padding:0 14px}}

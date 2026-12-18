@@ -52,6 +52,8 @@ deux tâches), puis retirées d'ici.
 - 2026-12-18 · moi (chat de l'appli, écran Jeux, 02:03, urgent) · la pastille doit disparaître une fois les réponses lues ; ajouter une pastille dans le chat quand des messages sont à lire — fait à 02:06 (`outils/studio/web/chat.js`, `style.css`) : réponse non lue d'une fiche affichée aussi sur l'écran parent avec « À lire », réponse vide non comptée, pastille sur le titre « Chat » ; contrôle en navigateur invisible ; non commité ; F5 à faire.
 - 2026-12-18 · session DESIGN (02:06, dit relayer une demande directe de l'utilisateur, à valider) : en-tête identique sur tous les onglets — intégrer `DESIGN/appli_studio/entete_uniforme.css` et `.js` (boîte de titre fixe 430x94), retirer l'entrée `videos.logo` de `outils/studio/donnees/mise_en_page.json`.
 - 2026-12-18 · session DESIGN (02:10, dit relayer une demande directe de l'utilisateur, à valider) : Réglages > Mise en page, ajouter « Header » aux écrans modifiables (logo, titre, boutons Écran réglés une fois pour tous les onglets), supprimer les surcharges d'en-tête par onglet et ne plus les rendre réglables par onglet (`mise_en_page.js`).
+- 2026-12-18 · moi (session, 02:25) · en-tête identique sur tous les onglets et écran « Header » dans Réglages > Mise en page : accord donné (« Oui, les deux ») — fait à 09:58 (`mise_en_page.py`, `web/mise_en_page.js`, `web/entete_uniforme.js`, `style.css`, `videos.logo` retiré) : 372 tests réussis, contrôle en navigateur invisible sur les 16 pages (même boîte de titre, même logo), serveur redémarré ; non commité.
+- 2026-12-18 · moi (session, 09:56) · plan d'animations de l'interface (`Downloads/plan-animations-c-studio.md`) à intégrer au projet et à la roadmap — copié dans `_docs/plan_animations_cstudio.md` ; lots rangés en E15 à E18 (« À faire ») ; rien de codé.
 
 ## Cap : présentation du 2026-12-23
 Décision de l'utilisateur du 2026-12-17. Toute la roadmap est ordonnée pour cette date.
@@ -86,22 +88,26 @@ Samedi 19 : la démonstration
 - E6 (S). Déroulé de présentation écrit, 10 à 15 minutes : accroche (clip), parcours dans l'appli, un jeu lancé et joué à la manette, monde des agents, une demande passée en direct à un agent. Critère : `_docs/presentation_2026-12-23.md` validé par l'utilisateur. Tests : relecture.
 - E7 (P). Chaque jeu montré se lance depuis l'appli sans erreur (Nuit Cendrée, CoreDive 3D, Ponganoid, Nino 2D au moins). Critère : Lancer constaté pour chacun. Tests : TESTEUR, sur l'écran 3.
 - E8 (P). Habillage final : icônes manquantes (Manette, Vidéos, Orchestrateur), titrage choisi par l'utilisateur. Dépend de DESIGN. Tests : captures.
+- E15 (S). Animations de l'interface, lots 0 à 2 de `_docs/plan_animations_cstudio.md` (fondations et interrupteur complètes / discrètes / aucune, changement d'onglet, plier-déplier, boutons, focus, validation, erreur, messages, pastilles, pouls des agents). Avant : renseigner les rôles (sélecteurs réels) depuis le code. Critère : contrôles C1 à C9 du plan par lot, rapport de lot. Tests : pytest, navigateur invisible, manette par U.
 
 Dimanche 20 : répétition
 - E9 (P). Répétition générale du déroulé par le TESTEUR, de bout en bout, à 1920x1080. Critère : liste des accrocs. Tests : bilan.
 - E10 (P). Correction des accrocs de la répétition. Tests : pytest, TESTEUR.
 - E11 (P). Documentation à jour (tranches 8 à 18), ancien nom « Studio Jeux » remplacé par « C-Studio », section de `tests_manuels.md` citant un retour supprimé réécrite. Tests : relecture.
+- E16 (S). Animations, lots 3 et 4 (cartes, pastille d'écran, « Actualiser », barre d'étapes des Consoles, nouveautés, braise des agents). Avant le lot 4 : cartes du monde des agents en DOM/SVG ou en canvas, à relever dans `web/monde.js`. Critère et tests : comme E15.
 
 Lundi 21 : finitions, gel à 20 h
 - E12 (P). Derniers défauts, plan de secours écrit (que montrer si la voix, VertIA ou un jeu tombe). Critère : `_docs/presentation_2026-12-23.md`, section « Secours ». Tests : relecture.
 - E13 (S). Clip promo, version finale. Tests : visionnage par l'utilisateur.
 - E14 (S). `/close` des zones et commit de tout ce qui doit l'être, sur décision de l'utilisateur.
+- E17 (S). Animations, lot 5 (ouverture, pastille qui s'embrase, fin importante d'un agent), seulement si E15 et E16 sont passés avant 20 h ; sinon après l'événement. Décisions de U à prendre avant (section 6 du plan : couleurs, place de l'interrupteur, ouverture une fois par session).
 
 Mardi 22, 8 h : test de débogage complet (U avec P et S), corrections seulement.
 Mercredi 23 : présentation.
 Jeudi 24 : remettre le modèle gratuit par défaut dans `_codex/run_opencode.ps1` (décision de l'utilisateur relayée par VibeObs : Go jusqu'au 23/12, puis retour au gratuit ; détail `D:\ServOMorph\VibeObs\_docs\com_sv\modeles.md`) — à lui faire confirmer ici avant de changer.
 
 Après l'événement
+- E18 (S). Animations, lot 6 (bonus : bandeau de titre révélé, liens qui défilent, premier lancement d'un jeu, mode démo de l'Orchestrateur).
 - Écran Publication ; prise en charge des autres projets dans l'application.
 - Duel : corrections après le premier essai humain ; son et musique ; arc, arme et effets des ultis ; décor à partir d'assets libres. Voir `_docs/veille_github.md`.
 - Intégrer les projets existants au studio (un dossier `jeux/<nom>/` et un `DESIGN/<nom>/cadrage.md` par projet).

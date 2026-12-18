@@ -198,3 +198,11 @@ Appuyer sur F5. Sous « Écran 1 2 3 », l'interrupteur « Animations : Complèt
 - « Aucune » : plus rien ne bouge (le robot non plus). Le choix est gardé après F5.
 - À la manette : vérifier que rien n'est ralenti ni décalé ; dire si l'interrupteur est mal placé.
 
+## C-Studio : animations, lot 2 (2026-12-18)
+Appuyer sur F5.
+- Consoles : « Ça marche » montre une coche dorée sur le bouton ; un enregistrement refusé secoue le bouton et laisse un liseré rouge brique.
+- Chat : une réponse qui arrive glisse avec un fond or qui s'estompe ; l'historique ne s'anime pas à l'ouverture. Un envoi refusé secoue le formulaire.
+- Pastille rouge : petit rebond quand son nombre augmente.
+- Orchestrateur : le point vert d'un agent qui travaille pulse dans la liste ; un point or apparaît sur l'icône « Agents » de la barre (mis à jour seulement quand l'Orchestrateur est affiché).
+- Dire si le rouge brique et l'or clair conviennent sur le parchemin.
+

@@ -29,6 +29,8 @@
   const aLire = m => m.lu === false && Boolean(m.texte);
   const sousEcran = (m, id) => ecranDe(m).startsWith(`${id}/`);
   const montres = new Set();
+  let connus = null;
+  const cleMessage = m => `${m.id}|${m.etat === 'en_cours'}`;
 
   function vignette(nom) {
     const lien = document.createElement('a');
@@ -72,7 +74,9 @@
         bloc.append(rang);
       }
       boite.append(bloc);
+      if (connus && m.id && !connus.has(cleMessage(m)) && window.Fx?.message) Fx.message(bloc, { urgent: m.priorite === 'urgent' });
     }
+    connus = new Set(messages.filter(m => m.id).map(cleMessage));
     if (erreur) {
       const p = document.createElement('p');
       p.textContent = erreur;
@@ -110,8 +114,10 @@
       const lot = nonLus.filter(m => ecranDe(m).split('/')[0] === page);
       const nom = PAGES[page];
       const libelle = lot.length ? `${nom} : réponse non lue (${[...new Set(lot.map(m => m.ecran?.titre || 'Jeux'))].join(', ')})` : nom;
+      const monte = lot.length > Number(b.dataset.nouveau || 0);
       b.classList.toggle('nouveau', lot.length > 0);
       b.dataset.nouveau = lot.length || '';
+      if (monte && window.Fx?.play) Fx.play(b, 'fx-badge-go', 300);
       b.title = libelle;
       b.setAttribute('aria-label', libelle);
       if (lot.length) parGroupe[b.dataset.groupe] = (parGroupe[b.dataset.groupe] || 0) + lot.length;
@@ -121,6 +127,7 @@
       const total = parGroupe[groupe] || 0;
       const nom = b.querySelector('.repli')?.textContent || groupe;
       const libelle = total ? `${nom} : réponse non lue (${total})` : nom;
+      if (total > Number(b.dataset.nouveau || 0) && window.Fx?.play) Fx.play(b, 'fx-badge-go', 300);
       b.classList.toggle('nouveau', total > 0);
       b.dataset.nouveau = total || '';
       b.title = libelle;
@@ -287,10 +294,12 @@
         body: JSON.stringify({ message, ecran: cible, captures, session, urgent })
       });
       saisie.captures.splice(0, captures.length);
+      window.Fx?.clearError?.(champ.form);
       if (ecran.id !== cible.id) saisie.texte = '';
       else if (champ.value.trim() === message) champ.value = '';
     } catch (erreur) {
       saisie.erreur = erreur.message;
+      window.Fx?.error?.(champ.form);
     }
     envois.delete(cible.id);
     actualiser();

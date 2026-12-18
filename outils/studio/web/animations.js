@@ -1,4 +1,4 @@
-// Animations de C-Studio : moteur commun (plan _docs/plan_animations_cstudio.md), lots 0 et 1.
+// Animations de C-Studio : moteur commun (plan _docs/plan_animations_cstudio.md), lots 0 à 2.
 (function () {
   'use strict';
 
@@ -23,7 +23,7 @@
     foldArrow: { sel: null },
     badge:     { sel: null, layer: true },
     agentCard: { sel: null, layer: true },
-    statusDot: { sel: null },
+    statusDot: { sel: '.monde-point' },
     stepSeg:   { sel: null, layer: true }
   };
   Fx.SWITCH_HOST = '.top';
@@ -300,6 +300,52 @@
   }, true);
   /* ===== LOT 1 : fin ===== */
   /* ===== LOT 2 : début ===== */
+  /* V1 : coche */
+  Fx.check = function (el, linger) {
+    if (!el) return;
+    var layer = Fx.layer(el), old = layer.querySelector('.fx-check');
+    if (old) old.remove();
+    var s = document.createElementNS(SVGNS, 'svg');
+    s.setAttribute('class', 'fx-check'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
+    s.innerHTML = '<circle cx="12" cy="12" r="11"/><path d="M6.5 12.5l3.8 3.8 7.2-7.6"/>';
+    layer.appendChild(s);
+    setTimeout(function () { s.remove(); }, linger || 1400);
+  };
+  Fx.ok = function (el) { Fx.flash(el, { ms: 400 }); Fx.check(el, 1400); };
+  
+  /* V2 */
+  Fx.error = function (el) { if (!el) return; Fx.layer(el); el.setAttribute('data-fx-error', 'true'); Fx.play(el, 'fx-shake-go', 300); };
+  Fx.clearError = function (el) { if (el) el.removeAttribute('data-fx-error'); };
+  
+  /* M1 (M5 s'y ajoute au lot 6 via data-urgent) */
+  Fx.message = function (el, o) {
+    if (!el) return;
+    o = o || {};
+    if (o.urgent) el.setAttribute('data-urgent', 'true');
+    Fx.flash(el, { out: true, flat: true, ms: 1200 });
+    Fx.play(el, 'fx-msg-go', o.urgent ? 400 : 200);
+  };
+  
+  /* M2 (le lot 5 enrichit Fx.badge pour N1) */
+  Fx.pop = function (el) { Fx.play(el, 'fx-pop-go', 300); };
+  Fx.badge = function (el) { if (el) { Fx.layer(el); Fx.pop(el); } };
+  
+  /* A2 + socle des états d'agent (les lots 4 et 6 s'y accrochent) */
+  Fx._deferred = new Map();
+  Fx.agentState = function (els, state, o) {
+    o = o || {};
+    var list = (els && els.nodeType) ? [els] : Array.prototype.slice.call(els || []);
+    if (Fx._lock && !o.demo) { list.forEach(function (el) { Fx._deferred.set(el, [state, o]); }); return; }   // démo en cours (lot 6)
+    list.forEach(function (el) {
+      var prev = el.getAttribute('data-agent-state');
+      if (prev === state) return;
+      el.setAttribute('data-agent-state', state);
+      Fx.watchLoop(el, state === 'working');
+      if (el.classList.contains('fx-nav-icon') || el.classList.contains('fx-agent-card')) Fx.layer(el);
+      if (!o.silent && Fx.mode() !== 'none') Fx.hooks.agentState.forEach(function (h) { h(el, prev, state, o); });
+    });
+  };
+  Fx.flushDeferred = function () { var m = Fx._deferred; Fx._deferred = new Map(); m.forEach(function (v, el) { Fx.agentState(el, v[0], v[1]); }); };
   /* ===== LOT 2 : fin ===== */
   /* ===== LOT 3 : début ===== */
   /* ===== LOT 3 : fin ===== */

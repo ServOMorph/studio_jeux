@@ -667,3 +667,24 @@ html[data-input="pad"] :where(a[href], button, input, textarea, select, summary,
   box-shadow: 0 0 0 2px var(--fx-nuit), 0 0 12px 4px rgba(248, 181, 33, .45) !important;
 }
 html:not([data-anim="none"]) :focus-visible { transition: box-shadow var(--fx-d-fast) linear; }
+/* Lot 2 : retours d'etat */
+/* V1 : coche */
+.fx-check { position: absolute; right: -7px; top: -7px; width: 18px; height: 18px; overflow: visible; }
+.fx-check circle { fill: var(--fx-or); stroke: var(--fx-nuit); stroke-width: 1; }
+.fx-check path { fill: none; stroke: var(--fx-nuit); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 18; stroke-dashoffset: 0; }
+html:not([data-anim="none"]) .fx-check { animation: fx-pop var(--fx-d-slow) var(--fx-ease-spring) backwards; }
+html:not([data-anim="none"]) .fx-check path { animation: fx-draw 300ms var(--fx-ease-out) 100ms backwards; }
+/* V2 */
+[data-fx-error="true"] > .fx-layer > .fx-ring { --fx-ring-color: var(--fx-brique); opacity: 1; }
+html:not([data-anim="none"]) .fx-shake-go { animation: fx-shake 300ms var(--fx-ease-out); }
+/* M1 */
+html:not([data-anim="none"]) .fx-msg-go { animation: fx-msg-in 200ms var(--fx-ease-out) backwards; }
+/* M2 */
+html:not([data-anim="none"]) .fx-pop-go { animation: fx-pop 300ms var(--fx-ease-spring) backwards; }
+/* A2 */
+.fx-nav-icon[data-agent-state="working"] > .fx-layer > .fx-dot { opacity: 1; }
+html[data-anim="full"] .fx-status-dot[data-agent-state="working"].fx-live { animation: fx-pulse 2s var(--fx-ease-in-out) infinite; }
+html[data-anim="full"] .fx-nav-icon[data-agent-state="working"].fx-live > .fx-layer > .fx-dot { animation: fx-pulse 2s var(--fx-ease-in-out) infinite; }
+/* M2 : les pastilles de C-Studio sont des pseudo-elements des boutons */
+@keyframes fx-pop-s { 0% { scale: .3; opacity: 0; } 60% { scale: 1.2; opacity: 1; } 100% { scale: 1; opacity: 1; } }
+html:not([data-anim="none"]) .fx-badge-go.nouveau::after { animation: fx-pop-s 300ms var(--fx-ease-spring) backwards; }

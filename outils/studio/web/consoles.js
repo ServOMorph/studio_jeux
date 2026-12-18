@@ -330,8 +330,12 @@ async function enregistrerEtape(resultat) {
   } catch (erreur) {
     consoles.erreur = erreur.message;
   }
+  const echec = Boolean(consoles.erreur);
   consoles.envoi = false;
   dessinerConsoles();
+  const retour = document.querySelector(resultat === 'ok' ? '.consoles-marche' : '.consoles-bloque');
+  if (echec) window.Fx?.error?.(retour);
+  else if (resultat === 'ok') window.Fx?.ok?.(retour);
 }
 
 contenu.addEventListener('click', e => {

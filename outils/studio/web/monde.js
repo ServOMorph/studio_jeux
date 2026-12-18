@@ -725,6 +725,10 @@ const monde = (() => {
     boite.innerHTML = `<p class="monde-compte">${actions} en action &#183; ${attentes} en attente</p>`
       + (lignes || `<p>${echapper(erreur || 'Lecture en cours.')}</p>`);
     if (actifId) boite.querySelector(`[data-cle="${CSS.escape(actifId)}"]`)?.focus();
+    if (window.Fx?.agentState) {
+      boite.querySelectorAll('.monde-point').forEach(p => Fx.agentState(p, p.classList.contains('monde-travaille') ? 'working' : p.classList.contains('monde-attend') ? 'waiting' : 'idle', { silent: true }));
+      Fx.agentState(document.querySelector('.side button[data-groupe="agents"]'), actions ? 'working' : 'idle', { silent: true });
+    }
   }
 
   function dessinerFiche() {

@@ -3,12 +3,17 @@ extends Node3D
 
 const SENSIBILITE := 0.0028
 const SENSIBILITE_MANETTE := 2.6
+const DISTANCE_MIN := 1.5
+const DISTANCE_MAX := 8.0
+const PAS_ZOOM := 0.5
+const VITESSE_ZOOM := 10.0
+const HAUTEUR_PIVOT := 1.6
 
 var yaw := 0.0
-var tangage := -0.28
+var tangage := -0.3
 var bras: SpringArm3D
 var camera: Camera3D
-var distance := 6.2
+var distance := 4.0
 var _avant := {}
 var _secousse := 0.0
 
@@ -20,7 +25,7 @@ func _ready() -> void:
 	bras.collision_mask = Fabrique.COUCHE_MONDE
 	add_child(bras)
 	camera = Camera3D.new()
-	camera.fov = 68.0
+	camera.fov = 65.0
 	camera.far = 400.0
 	bras.add_child(camera)
 	camera.current = true
@@ -40,8 +45,13 @@ func _unhandled_input(evenement: InputEvent) -> void:
 	if evenement is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		yaw -= evenement.relative.x * SENSIBILITE
 		tangage = clampf(tangage - evenement.relative.y * SENSIBILITE, -1.25, 0.7)
+	elif evenement is InputEventMouseButton and evenement.pressed and evenement.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		zoomer(-PAS_ZOOM if evenement.button_index == MOUSE_BUTTON_WHEEL_UP else PAS_ZOOM)
 	elif evenement is InputEventMouseButton and evenement.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		capturer(true)
+
+func zoomer(pas: float) -> void:
+	distance = clampf(distance + pas, DISTANCE_MIN, DISTANCE_MAX)
 
 func _front(nom: String, valeur: bool) -> bool:
 	var avant: bool = _avant.get(nom, false)
@@ -60,7 +70,8 @@ func lire(joueur: Joueur, delta: float) -> Dictionary:
 	tangage = clampf(tangage - droite_y * SENSIBILITE_MANETTE * 0.7 * delta, -1.25, 0.7)
 	_secousse = maxf(0.0, _secousse - delta * 1.6)
 	var tremblement := Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * _secousse * 0.25
-	global_position = joueur.global_position + Vector3(0, 1.7, 0) + tremblement
+	bras.spring_length = move_toward(bras.spring_length, distance, VITESSE_ZOOM * delta)
+	global_position = joueur.global_position + Vector3(0, HAUTEUR_PIVOT, 0) + tremblement
 	rotation = Vector3(tangage, yaw, 0.0)
 	var capture := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	var x := float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)) + _axe(manette, JOY_AXIS_LEFT_X)

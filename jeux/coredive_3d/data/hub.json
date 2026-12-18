@@ -1,6 +1,6 @@
 {"portails": [
   {"biome": "biome1", "nom": "Galeries Verdoyantes", "angle_deg": 0, "couleur": "#7ad65a"},
   {"biome": "biome2", "nom": "Mines Obscures", "angle_deg": 180, "couleur": "#ffb03a"},
-  {"biome": "biome3", "nom": "Îles Célestes", "angle_deg": 270, "couleur": "#6fe3ff"},
-  {"biome": "biome4", "nom": "Descente vers le Noyau", "angle_deg": 90, "couleur": "#ff6a2a"}],
+  {"biome": "biome3", "nom": "Îles Célestes", "angle_deg": 300, "couleur": "#6fe3ff"},
+  {"biome": "biome4", "nom": "Descente vers le Noyau", "angle_deg": 240, "couleur": "#ff6a2a"}],
  "rayon": 15.0, "etabli_niveau": 1, "miroir": {"nom": "Le Miroir du Noyau", "couleur": "#c9f0ff"}}

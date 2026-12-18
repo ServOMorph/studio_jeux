@@ -100,6 +100,7 @@ func _dans_hub(robot: Robot) -> void:
 		return
 	if _hub_prepare != hub:
 		_hub_prepare = hub
+		robot.suivre([Vector3(0, 0, 9.0), Vector3.ZERO])
 		_fabriquer()
 		if not bool(Flux.dev.get("infini", false)) and Flux.options.has("dev-infini"):
 			Flux.dev["infini"] = true
@@ -112,7 +113,7 @@ func _dans_hub(robot: Robot) -> void:
 	else:
 		_terminer(true, "parcours partiel termine")
 		return
-	if but != null and robot.interactif != but:
+	if but != null and robot.interactif != but and robot.arrive():
 		robot.utiliser(but)
 
 func _fabriquer() -> void:

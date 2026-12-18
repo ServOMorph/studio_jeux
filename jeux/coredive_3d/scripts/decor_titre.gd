@@ -25,7 +25,7 @@ func _ready() -> void:
 	var couleurs := ["#7ad65a", "#ffb03a", "#6fe3ff", "#ff6a2a"]
 	for i in 4:
 		var angle := TAU * float(i) / 4.0 + 0.6
-		var portail := Fabrique.portail(Color(couleurs[i]), 4.0)
+		var portail := Modeles.portail(Color(couleurs[i]), 4.0)
 		portail.position = Vector3(cos(angle) * 9.5, 0, sin(angle) * 9.5)
 		portail.rotation.y = -angle + PI * 0.5
 		add_child(portail)

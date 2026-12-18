@@ -7,8 +7,14 @@ Modèles et animations Mixamo (paladin, warrok, akai, maria), recopiés depuis
 de l'utilisateur ; elles n'ont pas été relues pendant cette mission.
 
 ## Décors, ennemis, effets, interface
-Construits par le code (`addons/studio_monde3d/fabrique.gd`, `data/ennemis.json`, `scripts/ui/`).
-Aucun fichier tiers.
+Construits par le code (`addons/studio_monde3d/fabrique.gd`, `data/ennemis.json`, `scripts/ui/`),
+sauf les deux modèles de `assets/modeles/`, chargés par `scripts/modeles.gd` (repli sur les formes
+construites par le code si un fichier manque).
+
+| Fichier | Œuvre d'origine | Auteur | Page | Licence lue | Traitement |
+|---|---|---|---|---|---|
+| modeles/arch_gate.glb (et sa texture extraite à l'import) | Arch Gate | Kay Lousberg | https://poly.pizza/m/fdpw2itXb8 | CC0 1.0, lue dans les données de la page le 2026-12-18 | fichier d'origine ; les deux grilles sont retirées par le code, surface lumineuse du portail faite par le code |
+| modeles/etabli.glb | CoreDiveEtabli.glb, production interne (Codex, atelier Anim3D, `D:\ServOMorph\Anim3D\productions\20261218-005726-RetoucheEtabli\`) | studio | — | production du studio | cristal recoloré par niveau d'établi par le code |
 
 ## Polices
 Police par défaut de Godot.

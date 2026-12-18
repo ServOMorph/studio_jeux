@@ -100,7 +100,7 @@ func _placer_portes(s: Dictionary) -> void:
 			discret = true
 		elif String(slot) == "nord":
 			couleur = Color("#ffe08a")
-		var portail := Fabrique.portail(couleur, 3.4, discret)
+		var portail := Modeles.portail(couleur, 3.4, discret)
 		portail.position = p
 		var vers_centre := (plan["centre"] as Vector3) - p
 		if String(slot) in ["haut", "bas"]:
@@ -203,6 +203,9 @@ func _placer_special(s: Dictionary) -> void:
 			Son.musique("boss")
 
 static func modele_etabli(niveau_etabli: int) -> Node3D:
+	var modele := Modeles.etabli(Color(["#ffd27a", "#7fd6ff", "#ff7a3a"][clampi(niveau_etabli - 1, 0, 2)]))
+	if modele != null:
+		return modele
 	var racine := Node3D.new()
 	var bois := Fabrique.materiau_roche(Color("#7a5a34"), Color("#3a2614"), 0.9)
 	racine.add_child(Fabrique.piece("b", Vector3(0, 0.95, 0), Vector3(2.2, 0.16, 1.1), bois))
@@ -224,7 +227,7 @@ func _creer_portail_retour(position_locale: Vector3, texte: String) -> void:
 	portail_retour.texte = texte
 	portail_retour.portee = 0.8
 	portail_retour.position = position_locale
-	portail_retour.add_child(Fabrique.portail(Color("#ffe6b0"), 3.0))
+	portail_retour.add_child(Modeles.portail(Color("#ffe6b0"), 3.0))
 	portail_retour.active.connect(func(_j: Joueur) -> void:
 		Son.jouer("portail")
 		Flux.aller_hub())

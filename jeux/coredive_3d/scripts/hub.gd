@@ -41,7 +41,7 @@ func _ready() -> void:
 		interactif.donnees = {"biome": String(entree["biome"])}
 		interactif.position = p
 		interactif.rotation.y = -angle + PI * 0.5
-		interactif.add_child(Fabrique.portail(couleur, 4.2))
+		interactif.add_child(Modeles.portail(couleur, 4.2))
 		var nom := Fabrique.etiquette(String(entree["nom"]), couleur, 56)
 		nom.position.y = 5.6
 		interactif.add_child(nom)
@@ -80,7 +80,7 @@ func _ready() -> void:
 		portail_miroir.texte = "Affronter : %s" % String(config["miroir"]["nom"])
 		portail_miroir.portee = 1.0
 		portail_miroir.position = Vector3(0, 0, -9.0)
-		portail_miroir.add_child(Fabrique.portail(Donnees.couleur(config["miroir"]["couleur"]), 5.0))
+		portail_miroir.add_child(Modeles.portail(Donnees.couleur(config["miroir"]["couleur"]), 5.0))
 		var titre := Fabrique.etiquette(String(config["miroir"]["nom"]), Donnees.couleur(config["miroir"]["couleur"]), 60)
 		titre.position.y = 6.6
 		portail_miroir.add_child(titre)

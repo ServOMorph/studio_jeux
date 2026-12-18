@@ -49,6 +49,11 @@ function manuels(sections, id) {
   return sections.map(s => `<h3>${document ? `<button class="link" data-ouvrir="${document}" data-projet="${esc(id)}" data-section="${esc(s.titre)}">${esc(s.titre)}</button>` : esc(s.titre)}</h3><div class="texte">${markdown(s.texte)}</div>`).join('');
 }
 
+function boutonGuider(p) {
+  const n = p.etat.tests_manuels.length;
+  return n ? `<button class="action" data-guider="${esc(p.id)}" data-nom="${esc(p.nom)}">Me guider (${n})</button>` : '';
+}
+
 function boutonTester(p) {
   return `<button class="action" data-action="tester" data-id="${esc(p.id)}" ${p.peut_tester && !enCours(p.id, 'tester') ? '' : 'disabled'}>&#9879; Tester</button>`;
 }
@@ -135,13 +140,13 @@ function fiche(p) {
     + `<section><h2>Modes de jeu</h2><div class="box"><ol>${p.modes.map(m => `<li>${esc(m.nom)} : ${esc(m.valeur)}</li>`).join('')}</ol></div></section>`
     + `<p>${boutons(p, 'action')}</p>${resultat(p.id)}`
     + `<div class="columns">${liste('Actions ouvertes', e.actions, i => liensReferences(p.id, i))}${liste('À faire', e.a_faire)}</div>`
-    + (e.tests_manuels.length ? `<h2>Tests manuels</h2>${manuels(e.tests_manuels, p.id)}` : '')
+    + (e.tests_manuels.length ? `<h2>Tests manuels</h2><p>${boutonGuider(p)}</p>${manuels(e.tests_manuels, p.id)}` : '')
     + '</article>';
 }
 
 function tests() {
   const blocs = projets.filter(p => p.etat.tests_manuels.length || p.peut_tester).map(p =>
-    `<h2>${titre(p.nom)}</h2><p>${boutonTester(p)}`
+    `<h2>${titre(p.nom)}</h2><p>${boutonTester(p)}${boutonGuider(p)}`
     + `<button class="link" data-detail="${esc(p.id)}">Voir la fiche &#8594;</button></p>${resultat(p.id)}${manuels(p.etat.tests_manuels)}`);
   return `<article class="paper" data-ui="panneau"><h1>Tests</h1>${blocs.join('')}</article>`;
 }

@@ -16,6 +16,7 @@ from etat import etat_projet, version
 from manette import brancher_manette
 from mise_en_page import brancher_mise_en_page
 from monde import brancher_monde
+from guidage import brancher_guidage
 from nouveautes import brancher_nouveautes
 from orchestrateur import brancher_orchestrateur, detail_tranche, vue_ensemble
 from permanents import brancher_permanents
@@ -395,6 +396,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
     brancher_vram(app, projets, taches)
     brancher_monde(app, racine, donnees, chat)
     brancher_nouveautes(app, donnees)
+    brancher_guidage(app, donnees, projets)
     brancher_assets(app, projets, donnees, Path(racine) / "jeux")
     brancher_versions(app, Path(racine) / "DESIGN" / "appli_studio" / "assets_versions.json")
     brancher_atelier(app, projets, donnees, precharger=True)

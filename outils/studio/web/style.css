@@ -745,3 +745,22 @@ html[data-anim="full"] .fx-badge-burst > .fx-layer > .fx-halo { animation: fx-bu
   background: var(--fx-or-clair); box-shadow: 0 0 6px 1px var(--fx-or); }
 html[data-anim="full"] .fx-layer > .fx-spark { animation: fx-spark var(--sd, 1500ms) var(--fx-ease-out) var(--sdel, 0ms) both; }
 html[data-anim="full"] .fx-milestone > .fx-layer > .fx-halo { animation: fx-burst 2000ms var(--fx-ease-out); }
+
+/* Guidage pas a pas des tests manuels */
+#guidage{width:min(860px,92vw);max-height:88vh;overflow:auto;color:var(--ink);background:radial-gradient(ellipse at center,#ffe7b3,#e5b35c);border:7px double #704b22;outline:3px solid #e8c58a;border-radius:13px;padding:22px 28px;box-shadow:7px 9px 0 #00132b}
+#guidage::backdrop{background:rgb(1 26 55 / .78)}
+#guidage h2{margin:10px 0;font-size:clamp(24px,2.4vw,34px)}
+#guidage .texte{font-size:max(19px,1.15em);line-height:1.45}
+.guidage-rang{margin:0;font:bold 16px Arial,sans-serif}
+.guidage-barre{height:10px;margin:8px 0;border:2px solid #704b22;border-radius:6px;background:#fff4d8;overflow:hidden}
+.guidage-barre span{display:block;height:100%;background:#2e7d4f}
+.guidage-note{display:block;margin-top:12px;font:bold 15px Arial,sans-serif}
+.guidage-note textarea{display:block;width:100%;margin-top:4px;padding:8px;border:2px solid #704b22;border-radius:6px;background:#fff4d8;color:var(--ink)}
+.guidage-erreur{min-height:1.2em;margin:6px 0;color:#a01c0c;font-weight:bold}
+.guidage-boutons{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 0}
+#guidage .guidage-ok{filter:hue-rotate(75deg)}
+#guidage .guidage-bloque{filter:hue-rotate(-40deg) saturate(1.3)}
+.guidage-verdict{font-weight:bold}
+.guidage-verdict.ok{color:#1f6b3c}
+.guidage-verdict.bloque{color:#a01c0c}
+.guidage-bilan li{margin:6px 0}

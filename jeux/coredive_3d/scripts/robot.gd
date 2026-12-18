@@ -14,6 +14,8 @@ var _temps_menace := 0.0
 var _recaler := false
 var _bloque := 0.0
 var _sur_point := 0.0
+var _chutes_vues := 0
+var _chutes_serie := 0
 var _avant_saut := false
 var _esquive := 0.0
 var _cote := 1.0
@@ -24,6 +26,8 @@ func suivre(points: Array) -> void:
 	chemin = points.duplicate()
 	indice = 0
 	_recaler = true
+	if points.is_empty():
+		_chutes_serie = 0
 	_ignores = _ignores.filter(func(e: Variant) -> bool: return is_instance_valid(e))
 	cible = null
 	interactif = null
@@ -142,8 +146,18 @@ func lire(joueur: Joueur, delta: float) -> Dictionary:
 					objectif = chemin[k]
 					_sur_point = 0.0
 					break
+		var chutes := int(Flux.compteur_evenements.get("chute", 0))
+		_chutes_serie += maxi(0, chutes - _chutes_vues)
+		_chutes_vues = chutes
+		if _chutes_serie >= 6:
+			_chutes_serie = 0
+			joueur.placer(objectif + Vector3(0, 0.4, 0), joueur.rotation.y)
+			assistances += 1
+			_sur_point = 0.0
+			Flux.emettre("robot_assistance", {"point": objectif})
 		var plat := Vector2(objectif.x - position.x, objectif.z - position.z).length()
-		if plat < 0.9 and absf(objectif.y - position.y) < 1.1:
+		var au_dessus := position.y - objectif.y
+		if plat < 0.9 and (absf(au_dessus) < 1.1 or (joueur.is_on_floor() and au_dessus > 0.0 and au_dessus < 3.0)):
 			indice += 1
 			_sur_point = 0.0
 			_bloque = 0.0

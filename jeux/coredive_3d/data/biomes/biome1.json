@@ -3,4 +3,4 @@
  "ennemis": {"limace": 4, "scarabee": 3, "chauve_souris": 3, "creature_vegetale": 2}, "ennemis_par_salle": [2, 4], "elite_proba": 0.12, "elite_mult": {"pv": 2.0, "degats": 1.5},
  "gisements": {"bois": 6, "pierre": 6, "cuivre": 5}, "gisements_par_salle": [2, 4],
  "boss": "gardien_racines", "porteurs": {"archiviste_perdu": 0.6}, "etabli": 0, "decouvertes": "Salle B1",
- "theme": {"sol": "#3d5a34", "sol2": "#55492f", "mur": "#4a4436", "accent": "#7ad65a", "brouillard": "#27402a", "densite": 0.018, "ambiante": "#6f8f6a", "energie_ambiante": 0.55, "soleil": "#fff2c8", "energie_soleil": 1.5, "ciel": "#1c2b1e", "decor": ["champignon", "racine", "fougere", "rocher", "lueur"], "plafond": true, "musique": "biome1"}}
+ "theme": {"sol": "#3c7432", "sol2": "#4a4a2a", "mur": "#56664a", "accent": "#7ad65a", "brouillard": "#2f5c36", "densite": 0.014, "ambiante": "#8fb884", "energie_ambiante": 0.5, "soleil": "#fff2c8", "energie_soleil": 1.5, "ciel": "#2a5a34", "decor": ["arbre", "arche_mousse", "mousse", "grand_cristal", "champignon", "racine", "fougere", "rocher", "lueur"], "plafond": true, "musique": "biome1"}}

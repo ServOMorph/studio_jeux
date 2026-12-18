@@ -49,26 +49,5 @@
  "etabli": 2,
  "decouvertes": "Salle B3",
  "vide": true,
- "theme": {
-  "sol": "#4f5a78",
-  "sol2": "#7884a4",
-  "mur": "#66728e",
-  "accent": "#6fe3ff",
-  "brouillard": "#9cc4f0",
-  "densite": 0.006,
-  "ambiante": "#c8dcff",
-  "energie_ambiante": 0.28,
-  "soleil": "#fff6e0",
-  "energie_soleil": 0.75,
-  "ciel": "#5aa0e8",
-  "decor": [
-   "cristal",
-   "ruine",
-   "nuage",
-   "herbe_claire"
-  ],
-  "plafond": false,
-  "musique": "biome3",
-  "energie_appoint": 0.12
- }
+ "theme": {"sol": "#4f5a78", "sol2": "#7884a4", "mur": "#66728e", "accent": "#6fe3ff", "brouillard": "#9cc4f0", "densite": 0.006, "ambiante": "#c8dcff", "energie_ambiante": 0.45, "soleil": "#fff6e0", "energie_soleil": 0.75, "ciel": "#5aa0e8", "decor": ["arche_brisee", "grand_cristal", "cristal", "ruine", "nuage", "herbe_claire"], "plafond": false, "musique": "biome3", "energie_appoint": 0.12}
 }

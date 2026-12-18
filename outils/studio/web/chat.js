@@ -26,6 +26,9 @@
   const ecranDe = m => m.ecran?.id || 'jeux';
   const enAttente = id => messages.some(m => m.etat === 'en_cours' && ecranDe(m) === id);
   const consulte = () => !panneau.classList.contains('replie') && !document.hidden;
+  const aLire = m => m.lu === false && Boolean(m.texte);
+  const sousEcran = (m, id) => ecranDe(m).startsWith(`${id}/`);
+  const montres = new Set();
 
   function vignette(nom) {
     const lien = document.createElement('a');
@@ -39,9 +42,10 @@
   }
 
   function dessinerMessages() {
-    const liste = messages.filter(m => ecranDe(m) === ecran.id);
+    messages.filter(m => aLire(m) && sousEcran(m, ecran.id)).forEach(m => montres.add(m.id));
+    const liste = [...messages.filter(m => ecranDe(m) === ecran.id), ...messages.filter(m => m.id && montres.has(m.id) && sousEcran(m, ecran.id))];
     const erreur = panne ? 'Le chat ne répond pas.' : brouillon(ecran.id).erreur;
-    const etat = JSON.stringify([ecran.id, liste.map(m => [m.role, m.texte, m.etat, m.via, m.captures, m.mesure?.duree, m.relais]), erreur]);
+    const etat = JSON.stringify([ecran.id, liste.map(m => [m.role, m.texte, m.etat, m.via, m.captures, m.mesure?.duree, m.relais, ecranDe(m)]), erreur]);
     if (etat === affiche) return;
     affiche = etat;
     boite.textContent = '';
@@ -49,6 +53,7 @@
       const bloc = document.createElement('div');
       bloc.className = 'message';
       bloc.innerHTML = `<strong>${m.role === 'user' ? 'Vous' : m.via === 'session' ? 'Claude (session)' : 'Claude'} :</strong>`
+        + (ecranDe(m) !== ecran.id ? ` <span class="pastille a-lire">À lire</span> <span class="muted">${echapper(m.ecran?.titre || '')}</span>` : '')
         + (m.relais ? `<p class="relais">${echapper(m.relais)}</p>` : '');
       const corps = document.createElement('div');
       corps.innerHTML = markdown(m.texte || (m.etat === 'en_cours' ? 'réponse en cours...' : ''));
@@ -95,7 +100,10 @@
 
   // La pastille compte les reponses enregistrees non lues : elle survit au rechargement de la page.
   function pastilles() {
-    const nonLus = messages.filter(m => m.lu === false);
+    const nonLus = messages.filter(aLire);
+    replier.classList.toggle('nouveau', nonLus.length > 0);
+    replier.dataset.nouveau = nonLus.length || '';
+    replier.title = nonLus.length ? `Chat : ${nonLus.length} réponse${nonLus.length > 1 ? 's' : ''} à lire (${[...new Set(nonLus.map(m => m.ecran?.titre || 'Jeux'))].join(', ')})` : 'Chat';
     const parGroupe = {};
     document.querySelectorAll('[data-ui="sous-onglets"] [data-page]').forEach(b => {
       const page = b.dataset.page;
@@ -122,14 +130,16 @@
 
   function marquerLu() {
     const id = ecran.id;
-    const lot = messages.filter(m => m.lu === false && ecranDe(m) === id);
+    const lot = messages.filter(m => m.lu === false && (ecranDe(m) === id || sousEcran(m, id)));
     if (!lot.length || !consulte()) return;
     lot.forEach(m => { m.lu = true; });
-    lireJson('/api/chat/lu', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ecran: id })
-    }).catch(erreur => console.error(erreur));
+    for (const lu of new Set(lot.map(ecranDe))) {
+      lireJson('/api/chat/lu', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ecran: lu })
+      }).catch(erreur => console.error(erreur));
+    }
   }
 
   function activer() {
@@ -141,6 +151,7 @@
   }
 
   function dessiner() {
+    messages.filter(m => aLire(m) && sousEcran(m, ecran.id)).forEach(m => montres.add(m.id));
     marquerLu();
     pastilles();
     document.getElementById('chat-ecran').textContent = `Écran : ${ecran.titre}`;
@@ -317,6 +328,7 @@
       brouillon(ecran.id).texte = champ.value;
       champ.value = brouillon(suivant.id).texte;
       infoCapture.textContent = '';
+      montres.clear();
     }
     ecran = suivant;
     dessiner();

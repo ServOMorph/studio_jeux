@@ -52,27 +52,5 @@
  "etabli": 2,
  "decouvertes": "Salle B2",
  "sombre": true,
- "theme": {
-  "sol": "#3a3630",
-  "sol2": "#2a2622",
-  "mur": "#2c2a28",
-  "accent": "#ffb03a",
-  "brouillard": "#14121a",
-  "densite": 0.016,
-  "ambiante": "#5c5c78",
-  "energie_ambiante": 0.85,
-  "soleil": "#9aa8d0",
-  "energie_soleil": 0.8,
-  "ciel": "#0a0a10",
-  "decor": [
-   "etai",
-   "rail",
-   "rocher",
-   "lanterne",
-   "caisse"
-  ],
-  "plafond": true,
-  "musique": "biome2",
-  "energie_appoint": 0.5
- }
+ "theme": {"sol": "#4a3a2c", "sol2": "#2e241c", "mur": "#3a2e26", "accent": "#ffb03a", "brouillard": "#2a1a10", "densite": 0.016, "ambiante": "#a87c4c", "energie_ambiante": 0.85, "soleil": "#ffc070", "energie_soleil": 0.8, "ciel": "#0a0a10", "decor": ["portique", "eboulis", "grand_cristal", "etai", "rail", "rocher", "lanterne", "caisse"], "plafond": true, "musique": "biome2", "energie_appoint": 0.5}
 }

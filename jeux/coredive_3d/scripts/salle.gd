@@ -142,6 +142,7 @@ static func construire(plan: Dictionary, theme: Dictionary, graine: int, options
 	var genres: Array = theme.get("decor", [])
 	var poses := 0
 	var essais := 0
+	var grands := 0
 	var voulu := int(options.get("decors", 34))
 	while poses < voulu and essais < 300 and not genres.is_empty():
 		essais += 1
@@ -153,7 +154,11 @@ static func construire(plan: Dictionary, theme: Dictionary, graine: int, options
 			continue
 		if absf(p.z) < 2.5 and genre in ["etai", "monolithe", "ruine", "racine", "lanterne", "caisse"]:
 			continue
-		var d := Fabrique.decor(genre, alea, theme)
+		if genre in Decors.GRANDS and (absf(p.z) < 5.0 or grands >= 5):
+			continue
+		if genre in Decors.GRANDS:
+			grands += 1
+		var d := Decors.decor(genre, alea, theme)
 		d.position = p
 		d.rotation.y = alea.randf() * TAU
 		racine.add_child(d)

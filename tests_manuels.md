@@ -180,3 +180,9 @@ Lancer « Jeu pour Nino (3D, CoreDive) » depuis C-Studio, arriver au HUB.
 - On peut tomber dans le vide entre les îlots : on reprend au dernier sol, avec une blessure. Dire si c'est gênant (garde-fous à ajouter ou non).
 - Lisibilité : noms des portails, taille des ponts, cristal et anneaux au-dessus du centre, ruines au loin.
 
+## CoreDive 3D : décors des 4 mondes selon la charte (2026-12-18)
+Entrer dans chaque monde depuis le HUB.
+- Galeries Verdoyantes : vert, grands arbres, arches moussues, cristal vert. Mines Obscures : ambre, portiques de poutres avec lanterne, éboulis. Îles Célestes : bleu, arches brisées. Descente vers le Noyau : rouge, pics, flaques de lave.
+- Dire si une couleur est trop forte ou trop sombre, et si un grand décor gêne (ils se traversent, sans collision).
+- Jouer le 3e monde en entier : le parcours automatique y a échoué 1 fois sur 3 cette nuit.
+

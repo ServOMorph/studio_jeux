@@ -522,3 +522,7 @@ html.manette:not(.ecran) body{padding-bottom:24px}
 :root{--voile:.9}
 .app .card .art{opacity:var(--voile)}
 .app .panneau-chat .messages,.app .panneau-chat textarea{background-color:rgb(255 244 216 / var(--voile))}
+.replier{position:relative}
+.replier.nouveau::after{content:attr(data-nouveau);position:absolute;top:50%;right:6px;transform:translateY(-50%);min-width:28px;height:28px;padding:0 6px;border-radius:14px;background:#d8321c;border:3px solid #fff4d8;color:#fff;font:bold 15px/22px Arial,sans-serif;text-align:center;box-shadow:0 0 0 2px #011a37}
+.app .replier.nouveau::after{font-size:max(15px,var(--mini))}
+.pastille.a-lire{background:#d8321c}

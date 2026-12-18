@@ -1,0 +1,313 @@
+// Animations de C-Studio : moteur commun (plan _docs/plan_animations_cstudio.md), lots 0 et 1.
+(function () {
+  'use strict';
+
+  var root = document.documentElement;
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var KEY_MODE = 'cstudio.animations';
+  var MODES = ['full', 'subtle', 'none'];
+  var MAX_LOOPS = 16;
+  var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var Fx = window.Fx = { hooks: { agentState: [] }, t0: performance.now() };
+
+  /* ---------- Rôles : le SEUL endroit où renseigner les vrais sélecteurs (voir 3.7) ---------- */
+  var ROLES = Fx.ROLES = {
+    app:       { sel: '.app' },
+    logo:      { sel: '[data-ui="logo"]' },
+    panel:     { sel: null, layer: true },
+    navIcon:   { sel: '.side button[data-groupe]', layer: true },
+    btn:       { sel: '.action, .launch', layer: true },
+    sendBtn:   { sel: null },
+    card:      { sel: null, layer: true },
+    details:   { sel: '.arbre details' },
+    foldArrow: { sel: null },
+    badge:     { sel: null, layer: true },
+    agentCard: { sel: null, layer: true },
+    statusDot: { sel: null },
+    stepSeg:   { sel: null, layer: true }
+  };
+  Fx.SWITCH_HOST = '.top';
+  Fx.SWITCH_BTN_CLASS = '';
+
+  Fx.q = function (role) { var r = ROLES[role]; return r && r.sel ? document.querySelector(r.sel) : null; };
+  Fx.qa = function (role) { var r = ROLES[role]; return r && r.sel ? Array.prototype.slice.call(document.querySelectorAll(r.sel)) : []; };
+  function dashed(n) { return n.replace(/[A-Z]/g, function (c) { return '-' + c.toLowerCase(); }); }
+
+  /* ---------- Mode d'animation ---------- */
+  function stored() { try { var v = localStorage.getItem(KEY_MODE); return MODES.indexOf(v) >= 0 ? v : null; } catch (e) { return null; } }
+  function systemMode() { return (mq && mq.matches) ? 'none' : 'full'; }
+  function apply(m) {
+    if (root.getAttribute('data-anim') === m) return;
+    root.setAttribute('data-anim', m);
+    document.dispatchEvent(new CustomEvent('fx:mode', { detail: { mode: m } }));
+  }
+  Fx.mode = function () { return root.getAttribute('data-anim') || 'full'; };
+  Fx.setMode = function (m) {
+    if (MODES.indexOf(m) < 0) return;
+    try { localStorage.setItem(KEY_MODE, m); } catch (e) {}
+    apply(m);
+    if (m !== 'full') Fx.skipSpec();
+  };
+  apply(stored() || systemMode());   // exécuté dès le chargement : pas de clignotement
+  if (mq && mq.addEventListener) mq.addEventListener('change', function () { if (!stored()) apply(systemMode()); });
+  window.addEventListener('storage', function (e) { if (e.key === KEY_MODE) apply(stored() || systemMode()); });
+
+  /* ---------- Type d'entrée courant (souris / clavier / manette) ---------- */
+  Fx.setInput = function (kind) { if (root.getAttribute('data-input') !== kind) root.setAttribute('data-input', kind); };
+  document.addEventListener('pointerdown', function () { Fx.setInput('mouse'); }, true);
+  document.addEventListener('keydown', function () { Fx.setInput('kbd'); }, true);
+
+  /* ---------- Onglet du navigateur masqué : pause des boucles ---------- */
+  document.addEventListener('visibilitychange', function () { root.toggleAttribute('data-fx-hidden', document.hidden); });
+
+  /* ---------- Lancer une animation ponctuelle par classe ---------- */
+  var tm = new WeakMap();
+  Fx.play = function (el, cls, ms, after) {
+    if (!el || Fx.mode() === 'none') return;
+    var m = tm.get(el) || {};
+    clearTimeout(m[cls]);
+    el.classList.remove(cls);
+    void el.offsetWidth;                       // relance l'animation (un seul élément à la fois)
+    el.classList.add(cls);
+    m[cls] = setTimeout(function () { el.classList.remove(cls); if (after) after(); }, ms);
+    tm.set(el, m);
+  };
+
+  /* ---------- Couche d'effets décorative ---------- */
+  Fx.layer = function (el) {
+    var l = el.querySelector(':scope > .fx-layer');
+    if (l) return l;
+    if (getComputedStyle(el).position === 'static') el.classList.add('fx-rel');
+    l = document.createElement('span');
+    l.className = 'fx-layer';
+    l.setAttribute('aria-hidden', 'true');
+    l.innerHTML = '<i class="fx-halo"></i><i class="fx-flash"></i><i class="fx-ring"></i><i class="fx-dot"></i>';
+    el.appendChild(l);
+    return l;
+  };
+
+  /* Éclat bref : o.ms durée, o.flat fond uni (messages), o.out fondu seul (sans pic) */
+  Fx.flash = function (el, o) {
+    if (!el || Fx.mode() === 'none') return;
+    o = o || {};
+    var f = Fx.layer(el).querySelector('.fx-flash');
+    f.style.setProperty('--fx-flash-ms', (o.ms || 400) + 'ms');
+    if (o.flat) f.style.setProperty('--fx-flash-bg', 'rgba(248, 181, 33, .35)'); else f.style.removeProperty('--fx-flash-bg');
+    Fx.play(f, o.out ? 'fx-go-out' : 'fx-go-pulse', o.ms || 400);
+  };
+
+  /* ---------- Boucles : seulement à l'écran, 16 au plus ---------- */
+  var live = new Set();
+  function refreshLive() { var n = 0; live.forEach(function (el) { el.classList.toggle('fx-live', n < MAX_LOOPS); n++; }); }
+  var io = window.IntersectionObserver ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (e.isIntersecting) live.add(e.target);
+      else { live.delete(e.target); e.target.classList.remove('fx-live'); }
+    });
+    refreshLive();
+  }) : null;
+  Fx.watchLoop = function (el, on) {
+    if (!el) return;
+    if (!io) { el.classList.toggle('fx-live', !!on); return; }
+    if (on) io.observe(el);
+    else { io.unobserve(el); live.delete(el); el.classList.remove('fx-live'); refreshLive(); }
+  };
+
+  /* ---------- Moments spectaculaires : file d'attente, délai de rejeu, interruption ---------- */
+  var queue = [], running = null, last = {}, startedAt = 0, padRaf = 0, padPrev = {};
+  function snapshot() {
+    var m = {}, pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    for (var i = 0; i < pads.length; i++) { var p = pads[i]; if (!p) continue; for (var b = 0; b < p.buttons.length; b++) if (p.buttons[b].pressed) m[i + ':' + b] = 1; }
+    return m;
+  }
+  function padTick() {            // tourne uniquement pendant un moment spectaculaire
+    var now = snapshot(), k;
+    for (k in now) if (!padPrev[k]) { padPrev = now; Fx.skipSpec(); return; }
+    padPrev = now; padRaf = requestAnimationFrame(padTick);
+  }
+  function onInput() { if (performance.now() - startedAt > 300) Fx.skipSpec(); }   // ne bloque rien : aucun preventDefault
+  function watchStart() {
+    startedAt = performance.now(); padPrev = snapshot();
+    document.addEventListener('keydown', onInput, true);
+    document.addEventListener('pointerdown', onInput, true);
+    if (navigator.getGamepads) padRaf = requestAnimationFrame(padTick);
+  }
+  function watchStop() {
+    document.removeEventListener('keydown', onInput, true);
+    document.removeEventListener('pointerdown', onInput, true);
+    cancelAnimationFrame(padRaf);
+  }
+  function next() {
+    if (running || !queue.length) return;
+    var item = queue.shift(), finished = false, guard;
+    running = item; last[item.id] = Date.now();
+    watchStart();
+    item.done = function () {
+      if (finished) return; finished = true; clearTimeout(guard);
+      running = null; watchStop(); next();
+    };
+    guard = setTimeout(function () { Fx.skipSpec(); }, item.opts.max || 12000);
+    try { item.cancel = item.run(item.done); } catch (e) { item.done(); }
+  }
+  /* run(done) lance le moment et renvoie une fonction d'annulation.
+     opts : cooldown (ms, 60000 par défaut), fallback (état fixe si non joué), anyMode (jouer aussi hors « complètes »), max (garde-fou). */
+  Fx.spec = function (id, run, opts) {
+    opts = opts || {};
+    var cd = opts.cooldown == null ? 60000 : opts.cooldown;
+    var blocked = (Fx.mode() !== 'full' && !opts.anyMode) || (last[id] && Date.now() - last[id] < cd);
+    if (blocked) { if (opts.fallback) opts.fallback(); return false; }
+    queue.push({ id: id, run: run, opts: opts });
+    next();
+    return true;
+  };
+  Fx.skipSpec = function () {
+    queue.length = 0;
+    if (!running) return;
+    var r = running;
+    try { if (typeof r.cancel === 'function') r.cancel(); } catch (e) {}
+    r.done();
+  };
+
+  /* ---------- Rôles : pose des classes fx-* et des calques ---------- */
+  Fx.scan = function (scope) {
+    scope = scope || document;
+    Object.keys(ROLES).forEach(function (name) {
+      var r = ROLES[name];
+      if (!r.sel) return;
+      var list = [], cls = 'fx-' + dashed(name);
+      if (scope.nodeType === 1 && scope.matches(r.sel)) list.push(scope);
+      Array.prototype.push.apply(list, scope.querySelectorAll(r.sel));
+      list.forEach(function (el) {
+        el.classList.add(cls);
+        if (r.layer) Fx.layer(el);
+      });
+    });
+  };
+  var pending = [], raf = 0;
+  function flush() { raf = 0; var nodes = pending; pending = []; nodes.forEach(function (n) { if (n.isConnected) Fx.scan(n); }); }
+  Fx.observe = function () {
+    if (!window.MutationObserver || Fx._mo) return;
+    Fx._mo = new MutationObserver(function (muts) {
+      muts.forEach(function (m) {
+        m.addedNodes.forEach(function (n) {
+          if (n.nodeType !== 1 || n.hasAttribute('data-fx-ignore') || n.closest('.fx-layer')) return;
+          pending.push(n);
+        });
+      });
+      if (pending.length && !raf) raf = requestAnimationFrame(flush);
+    });
+    Fx._mo.observe(document.body, { childList: true, subtree: true });
+  };
+
+  /* ---------- Interrupteur « Animations » ---------- */
+  Fx.mountSwitch = function (host) {
+    if (!host || host.querySelector('.fx-switch')) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'fx-switch';
+    wrap.setAttribute('role', 'group');
+    wrap.setAttribute('aria-label', 'Animations');
+    var lab = document.createElement('span');
+    lab.className = 'fx-switch-label';
+    lab.textContent = 'Animations :';
+    wrap.appendChild(lab);
+    var defs = [['full', 'Complètes'], ['subtle', 'Discrètes'], ['none', 'Aucune']];
+    var btns = defs.map(function (d) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'fx-switch-btn ' + Fx.SWITCH_BTN_CLASS;
+      b.textContent = d[1];
+      b.setAttribute('data-mode', d[0]);
+      b.addEventListener('click', function () { Fx.setMode(d[0]); });   // le focus reste sur le bouton cliqué
+      wrap.appendChild(b);
+      return b;
+    });
+    function sync() { btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === Fx.mode())); }); }
+    document.addEventListener('fx:mode', sync);
+    sync();
+    host.appendChild(wrap);
+  };
+
+  /* ---------- Outil de contrôle (console) ---------- */
+  Fx.debug = {
+    /* Lancer AVANT de déclencher une animation, sans toucher au clavier ni à la souris. */
+    watch: function (ms) {
+      var se = document.scrollingElement, max = 0, focusEvents = 0, start = document.activeElement, frames = 0, slow = 0, t0 = performance.now(), prev = t0;
+      function f() { focusEvents++; }
+      document.addEventListener('focusin', f, true);
+      (function tick(t) {
+        frames++; if (t - prev > 20) slow++; prev = t;
+        var over = Math.max(se.scrollHeight - window.innerHeight, se.scrollWidth - window.innerWidth);
+        if (over > max) max = over;
+        if (t - t0 < (ms || 5000)) requestAnimationFrame(tick);
+        else {
+          document.removeEventListener('focusin', f, true);
+          console.log({ debordementMaxPx: max, changementsDeFocus: focusEvents, focusInchange: document.activeElement === start, images: frames, imagesLentes: slow });
+        }
+      })(t0);
+    },
+    /* Animations réellement en cours (doit être 0 en mode « aucune » et sur un écran inactif). */
+    running: function () { return document.getAnimations().filter(function (a) { return a.playState === 'running'; }).length; }
+  };
+
+  /* ---------- Démarrage ---------- */
+  document.addEventListener('DOMContentLoaded', function () {
+    Fx.scan(document);
+    Fx.observe();
+    if (Fx.SWITCH_HOST) Fx.mountSwitch(document.querySelector(Fx.SWITCH_HOST));
+    if (Fx.intro) Fx.intro();                 // défini au lot 5
+  });
+
+  /* ===== LOT 1 : début ===== */
+  Fx.tab = function (pane, icon, banner) {
+    Fx.qa('navIcon').forEach(function (i) { i.removeAttribute('data-active'); });
+    if (icon) icon.setAttribute('data-active', 'true');
+    Fx.play(pane, 'fx-tab-in', 160);
+    if (banner && Fx.brush) Fx.brush(banner);
+  };
+
+  /* P1 + P2 : corps = élément qui se déroule ; ouvert = booléen ; o.arrow, o.top (hauteur d'en-tête pour <details>), o.delay */
+  Fx.fold = function (body, open, o) {
+    o = o || {};
+    if (o.arrow) o.arrow.setAttribute('data-open', open ? 'true' : 'false');
+    if (!open || !body || Fx.mode() === 'none') return;
+    if (getComputedStyle(body).position === 'static') body.classList.add('fx-rel');
+    body.style.setProperty('--fx-top', (o.top || 0) + 'px');
+    body.style.setProperty('--fx-h', body.offsetHeight + 'px');
+    body.style.setProperty('--fx-delay', (o.delay || 0) + 'ms');
+    Fx.play(body, 'fx-unfolding', 260 + (o.delay || 0), function () {
+      body.style.removeProperty('--fx-top'); body.style.removeProperty('--fx-h'); body.style.removeProperty('--fx-delay');
+    });
+  };
+  
+  /* <details> : écouteur automatique, seulement après une action de l'utilisateur */
+  var lastAct = 0, tBatch = [], tRaf = 0;
+  ['click', 'keydown'].forEach(function (t) { document.addEventListener(t, function () { lastAct = performance.now(); }, true); });
+  document.addEventListener('toggle', function (e) {
+    var d = e.target;
+    if (!(d instanceof HTMLDetailsElement) || !d.classList.contains('fx-details')) return;
+    if (performance.now() - lastAct > 500) return;
+    tBatch.push(d);
+    if (tRaf) return;
+    tRaf = requestAnimationFrame(function () {
+      var list = tBatch; tBatch = []; tRaf = 0;
+      var many = list.length > 12;                  // dépliage massif : pas d'animation
+      list.forEach(function (d, i) {
+        var s = d.querySelector(':scope > summary');
+        var arrow = d.querySelector(':scope > summary .fx-fold-arrow');
+        Fx.fold(many ? null : d, d.open, { arrow: arrow, top: s ? s.offsetHeight : 0, delay: (Fx.mode() === 'full' && list.length > 1) ? Math.min(i, 5) * 30 : 0 });
+      });
+    });
+  }, true);
+  /* ===== LOT 1 : fin ===== */
+  /* ===== LOT 2 : début ===== */
+  /* ===== LOT 2 : fin ===== */
+  /* ===== LOT 3 : début ===== */
+  /* ===== LOT 3 : fin ===== */
+  /* ===== LOT 4 : début ===== */
+  /* ===== LOT 4 : fin ===== */
+  /* ===== LOT 5 : début ===== */
+  /* ===== LOT 5 : fin ===== */
+  /* ===== LOT 6 : début ===== */
+  /* ===== LOT 6 : fin ===== */
+  /* ===== FIN DES LOTS ===== */
+})();

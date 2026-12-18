@@ -57,6 +57,8 @@ const plier = (() => {
     return [typeof ecranCourant === 'function' ? ecranCourant().id : '', ...parents, nom].join('/');
   }
 
+  let animer = false;
+
   function creerBouton() {
     const b = document.createElement('button');
     b.type = 'button';
@@ -80,7 +82,11 @@ const plier = (() => {
 
   function regler(bouton, cibles, replie) {
     if (bouton.getAttribute('aria-expanded') !== String(!replie)) bouton.setAttribute('aria-expanded', String(!replie));
-    cibles.forEach(n => n.classList.toggle('pli-cache', replie));
+    cibles.forEach(n => {
+      const ouvre = animer && !replie && n.classList.contains('pli-cache');
+      n.classList.toggle('pli-cache', replie);
+      if (ouvre && typeof Fx !== 'undefined' && Fx.fold) Fx.fold(n, true);
+    });
   }
 
   function sections() {
@@ -176,7 +182,9 @@ const plier = (() => {
       }
       if (!bouton?.dataset.pliCle) return;
       noter(bouton.dataset.pliCle, bouton.getAttribute('aria-expanded') === 'true');
+      animer = true;
       appliquer();
+      animer = false;
     });
     zone.addEventListener('toggle', e => {
       if (e.target.dataset?.pliCle) noter(e.target.dataset.pliCle, !e.target.open);

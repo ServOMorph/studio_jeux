@@ -186,3 +186,15 @@ Entrer dans chaque monde depuis le HUB.
 - Dire si une couleur est trop forte ou trop sombre, et si un grand décor gêne (ils se traversent, sans collision).
 - Jouer le 3e monde en entier : le parcours automatique y a échoué 1 fois sur 3 cette nuit.
 
+## C-Studio : en-tête identique et écran « Header » (2026-12-18)
+- Passer d'un onglet à l'autre : le logo et le titre ne bougent plus ; un nom long est écrit plus petit dans la même boîte.
+- Réglages > Mise en page > « Header » : déplacer le logo ou le titre, enregistrer, vérifier sur trois onglets que le réglage est le même partout.
+
+## C-Studio : animations, lots 0 et 1 (2026-12-18)
+Appuyer sur F5. Sous « Écran 1 2 3 », l'interrupteur « Animations : Complètes / Discrètes / Aucune ».
+- Changer d'onglet : le contenu arrive en fondu glissé, l'icône du groupe actif s'allume en or.
+- Déplier une section (Studio, Tests) : elle se déroule avec un liseré doré, le triangle tourne. Replier : immédiat.
+- Boutons dorés : lueur et légère montée au survol, enfoncement au clic. Touche Tab : anneau doré net partout.
+- « Aucune » : plus rien ne bouge (le robot non plus). Le choix est gardé après F5.
+- À la manette : vérifier que rien n'est ralenti ni décalé ; dire si l'interrupteur est mal placé.
+

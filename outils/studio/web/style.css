@@ -529,3 +529,141 @@ html.manette:not(.ecran) body{padding-bottom:24px}
 /* En-tete identique sur tous les onglets (DESIGN). */
 #titre-page{box-sizing:border-box;width:430px;height:94px;flex:none;display:flex;align-items:center;justify-content:center;padding:0 34px;overflow:hidden}
 @media(max-width:850px){#titre-page{width:220px;height:50px;padding:0 14px}}
+
+/* ===== ANIMATIONS C-STUDIO ===== */
+/* Lot 0 : fondations */
+:root {
+  /* Couleurs */
+  --fx-nuit: #011a37;
+  --fx-creme: #fadba4;
+  --fx-or: #f8b521;
+  --fx-or-clair: #ffe08a;                       /* éclats brefs — À VALIDER visuellement */
+  --fx-braise: rgba(248, 181, 33, .55);          /* lueur courante */
+  --fx-braise-forte: rgba(248, 181, 33, .85);    /* lueur d'élément actif */
+  --fx-brique: #b5432a;                          /* erreur, urgent — À VALIDER sur parchemin */
+  --fx-brique-lueur: rgba(214, 86, 52, .8);
+
+  /* Durées */
+  --fx-d-instant: 80ms;
+  --fx-d-fast: 120ms;
+  --fx-d-base: 160ms;
+  --fx-d-med: 220ms;
+  --fx-d-slow: 400ms;
+  --fx-d-long: 1200ms;
+  --fx-d-epic: 2500ms;
+
+  /* Courbes d'accélération */
+  --fx-ease-out: cubic-bezier(.22, .61, .36, 1);       /* arrivée douce : défaut */
+  --fx-ease-in-out: cubic-bezier(.65, 0, .35, 1);      /* boucles, déplacements */
+  --fx-ease-spring: cubic-bezier(.34, 1.56, .64, 1);   /* rebond léger (M2, V1) */
+}
+@keyframes fx-fade-in     { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fx-tab-in      { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: none; } }
+@keyframes fx-rise        { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* P1 : révélation de haut en bas (clip-path) et liseré qui descend */
+@keyframes fx-unfold      { from { clip-path: inset(0 0 calc(100% - var(--fx-top, 0px)) 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes fx-unfold-line { from { transform: translateY(var(--fx-top, 0px)); opacity: 1; }
+                            85%  { opacity: 1; }
+                            to   { transform: translateY(var(--fx-h, 0px)); opacity: 0; } }
+
+@keyframes fx-pop         { 0% { transform: scale(.3); opacity: 0; } 60% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes fx-msg-in      { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes fx-msg-urgent-in { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+
+@keyframes fx-flash-pulse { 0% { opacity: 0; } 25% { opacity: .8; } 100% { opacity: 0; } }
+@keyframes fx-flash-out   { from { opacity: .6; } to { opacity: 0; } }
+
+@keyframes fx-breathe     { 0%, 100% { opacity: .35; } 50% { opacity: .9; } }                 /* A1 */
+@keyframes fx-pulse       { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: .65; } }  /* A2 */
+@keyframes fx-ember-out   { from { opacity: .7; } to { opacity: 0; } }                        /* A5, A7 */
+@keyframes fx-beat        { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.18); } }                /* M3 */
+@keyframes fx-shake       { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-3px); } 40% { transform: translateX(3px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(2px); } }   /* V2 */
+@keyframes fx-draw        { from { stroke-dashoffset: 18; } to { stroke-dashoffset: 0; } }    /* coche */
+@keyframes fx-spin        { to { transform: rotate(360deg); } }                               /* V4 */
+@keyframes fx-new-settle  { from { opacity: 1; } to { opacity: .55; } }                       /* N2 */
+@keyframes fx-brush-in    { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }       /* T3 */
+@keyframes fx-flow        { from { stroke-dashoffset: 0; } to { stroke-dashoffset: calc(-1 * var(--fx-dash-period, 12px)); } }  /* A3 */
+@keyframes fx-spark       { from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } to { opacity: 0; transform: translate3d(var(--sx, 0px), -80px, 0) scale(.3); } }  /* A6 */
+@keyframes fx-burst       { 0% { opacity: 0; transform: scale(.98); } 20% { opacity: 1; transform: scale(1.04); } 100% { opacity: 0; transform: scale(1); } }  /* A6, N1, D1 */
+@keyframes fx-radiate     { from { opacity: .8; transform: scale(1); } to { opacity: 0; transform: scale(1.35); } }  /* D1 */
+@keyframes fx-trace-draw  { from { stroke-dashoffset: var(--fx-len, 0px); } to { stroke-dashoffset: 0; } }  /* O2, D1 */
+@keyframes fx-trace-fade  { to { opacity: 0; } }
+@keyframes fx-curtain-out { from { opacity: 1; } to { opacity: 0; } }                         /* O1 */
+@keyframes fx-intro-halo  { 0% { opacity: 0; transform: scale(.6); } 40% { opacity: .65; transform: scale(1); } 100% { opacity: 0; transform: scale(1.25); } }  /* O1 */
+/* --- 1. Mode « aucune » : coupe tout, y compris d'éventuelles animations préexistantes --- */
+html[data-anim="none"] *,
+html[data-anim="none"] *::before,
+html[data-anim="none"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* --- 2. Filet de sécurité : le JS n'a pas posé data-anim et le système demande moins de mouvement --- */
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-anim]) *, html:not([data-anim]) *::before, html:not([data-anim]) *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* --- 3. Pause de toutes les animations quand l'onglet du navigateur est masqué --- */
+html[data-fx-hidden] *, html[data-fx-hidden] *::before, html[data-fx-hidden] *::after {
+  animation-play-state: paused !important;
+}
+
+/* --- 4. Couche d'effets : un calque décoratif ajouté dans un élément (voir Fx.layer) --- */
+.fx-rel { position: relative; }
+.fx-layer { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; z-index: 2; }
+.fx-layer > i { position: absolute; display: block; opacity: 0; }
+.fx-layer > .fx-halo,
+.fx-layer > .fx-flash,
+.fx-layer > .fx-ring { inset: 0; border-radius: inherit; }
+.fx-layer > .fx-halo  { box-shadow: 0 0 16px 4px var(--fx-glow, var(--fx-braise)); }
+.fx-layer > .fx-flash { background: var(--fx-flash-bg, radial-gradient(closest-side, var(--fx-or-clair), transparent 80%)); }
+.fx-layer > .fx-ring  { box-shadow: 0 0 0 2px var(--fx-ring-color, var(--fx-or)); }
+.fx-layer > .fx-dot   { right: 3px; bottom: 3px; width: 7px; height: 7px; border-radius: 50%; background: var(--fx-or); box-shadow: 0 0 0 1px var(--fx-nuit); }
+html:not([data-anim="none"]) .fx-layer > i { transition: opacity var(--fx-d-fast) var(--fx-ease-out); }
+
+/* --- 5. Utilitaires --- */
+html:not([data-anim="none"]) .fx-fade-go { animation: fx-fade-in var(--fx-d-base) linear backwards; }
+html:not([data-anim="none"]) .fx-flash.fx-go-pulse { animation: fx-flash-pulse var(--fx-flash-ms, 400ms) var(--fx-ease-out) backwards; }
+html:not([data-anim="none"]) .fx-flash.fx-go-out   { animation: fx-flash-out var(--fx-flash-ms, 1200ms) var(--fx-ease-out) backwards; }
+/* --- Interrupteur --- */
+.fx-switch { display: inline-flex; align-items: center; gap: 6px; }
+.fx-switch-label { font-family: Georgia, serif; color: var(--fx-creme); }
+.fx-switch-btn[aria-pressed="true"] { background: var(--fx-or); color: var(--fx-nuit); font-weight: bold; text-decoration: underline; }
+.top { position: relative; }
+.top > .fx-switch { position: absolute; right: 4%; bottom: 4px; font: 13px Arial, sans-serif; }
+.fx-switch-btn { padding: 2px 8px; background: none; color: var(--fx-creme); border: 1px solid #c99738; border-radius: 8px; font: inherit; }
+/* Lot 1 : navigation et interaction de base */
+/* T1 */
+html:not([data-anim="none"]) .fx-tab-in { animation: fx-tab-in var(--fx-d-base) var(--fx-ease-out) backwards; }
+/* T2 */
+.fx-nav-icon > .fx-layer > .fx-halo { --fx-glow: var(--fx-braise-forte); }
+.fx-nav-icon[data-active="true"] > .fx-layer > .fx-halo { opacity: 1; }
+html:not([data-anim="none"]) .fx-nav-icon > .fx-layer > .fx-halo { transition-duration: var(--fx-d-med); }
+/* P1 */
+html:not([data-anim="none"]) .fx-unfolding { animation: fx-unfold var(--fx-d-med) var(--fx-ease-out) var(--fx-delay, 0ms) backwards; }
+html[data-anim="full"] .fx-unfolding::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; z-index: 3; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--fx-or), transparent);
+  animation: fx-unfold-line var(--fx-d-med) var(--fx-ease-out) var(--fx-delay, 0ms) backwards;
+}
+/* P2 : le triangle des sections de plier.js tourne au lieu de changer de caractere */
+.pli:not(.pli-suite)::before { content: '▸'; }
+.pli:not(.pli-suite)[aria-expanded=true]::before { transform: rotate(90deg); }
+html:not([data-anim="none"]) .pli:not(.pli-suite)::before { transition: transform var(--fx-d-base) var(--fx-ease-out); }
+/* H1 */
+.fx-btn:is(:hover, :focus-visible):not(:disabled):not([aria-disabled="true"]) > .fx-layer > .fx-halo { opacity: .7; }
+html:not([data-anim="none"]) .fx-btn { transition: translate var(--fx-d-fast) var(--fx-ease-out), scale var(--fx-d-fast) var(--fx-ease-out); }
+html:not([data-anim="none"]) .fx-btn:hover:not(:disabled):not([aria-disabled="true"]) { translate: 0 -1px; }
+html:not([data-anim="none"]) .fx-btn:active:not(:disabled):not([aria-disabled="true"]) { translate: 0 1px; scale: .98; transition-duration: var(--fx-d-instant); }
+/* H2 */
+:where(a[href], button, input, textarea, select, summary, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible,
+html[data-input="pad"] :where(a[href], button, input, textarea, select, summary, [role="button"], [tabindex]:not([tabindex="-1"])):focus {
+  outline: 3px solid var(--fx-or) !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 2px var(--fx-nuit), 0 0 12px 4px rgba(248, 181, 33, .45) !important;
+}
+html:not([data-anim="none"]) :focus-visible { transition: box-shadow var(--fx-d-fast) linear; }

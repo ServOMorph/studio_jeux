@@ -198,6 +198,7 @@ function signalerEcran() {
 function afficher() {
   signalerEcran();
   const ecran = `${vue.page}|${vue.id}|${vue.onglet}`;
+  const nouvelEcran = ecran !== ecranAffiche;
   const position = ecran === ecranAffiche ? panneauCentral()?.scrollTop : 0;
   ecranAffiche = ecran;
   const actif = contenu.contains(document.activeElement) ? document.activeElement.id : '';
@@ -220,6 +221,7 @@ function afficher() {
     if (choisi) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
+  if (nouvelEcran && window.Fx?.tab) Fx.tab(contenu, document.querySelector('.side button.active'), document.getElementById('titre-page'));
   const lu = vue.page === 'design' ? 'design' : vue.page === 'fiche' && vue.onglet === 'documents' ? vue.id : '';
   if (lu && document.getElementById('documents')?.dataset.projet === lu) return;
   if (vue.page === 'fiche') contenu.innerHTML = fiche(projets.find(p => p.id === vue.id));

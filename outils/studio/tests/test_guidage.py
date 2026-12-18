@@ -70,3 +70,36 @@ def test_fichier_illisible_non_ecrase(client, tmp_path):
     assert client.get("/api/projets/faux/guidage").status_code == 409
     assert client.post("/api/projets/faux/guidage", json={"titre": "Jeu A", "verdict": "ok"}).status_code == 409
     assert chemin.read_text(encoding="utf-8") == "{casse"
+
+
+@pytest.fixture
+def client_racine(tmp_path):
+    racine = tmp_path / "racine"
+    jeu = racine / "jeux" / "a"
+    jeu.mkdir(parents=True)
+    (racine / "tests_manuels.md").write_text(
+        "# T\n## Jeu A : saut\nsauter\n## Appli : radio\necouter\n## Autre\nvoir\n", encoding="utf-8")
+    projet = {"id": "a", "nom": "A", "dossier": str(jeu),
+              "etat": {"tests_manuels": "../../tests_manuels.md", "filtre_tests_manuels": "Jeu A"}}
+    registre = tmp_path / "projets.json"
+    registre.write_text(json.dumps({"projets": [projet]}), encoding="utf-8")
+    return creer_app(registre, tmp_path / "sorties", donnees=tmp_path / "donnees", racine=racine).test_client()
+
+
+def test_hors_jeux_reprend_les_sections_sans_projet(client_racine):
+    assert [c["titre"] for c in client_racine.get("/api/projets/a/guidage").get_json()] == ["Jeu A : saut"]
+    hors = client_racine.get("/api/projets/c_studio/guidage").get_json()
+    assert [c["titre"] for c in hors] == ["Appli : radio", "Autre"]
+    assert client_racine.post("/api/projets/c_studio/guidage",
+                              json={"titre": "Appli : radio", "verdict": "ok"}).status_code == 200
+    assert client_racine.post("/api/projets/c_studio/guidage",
+                              json={"titre": "Jeu A : saut", "verdict": "ok"}).status_code == 404
+    assert client_racine.get("/api/projets/c_studio/guidage").get_json()[0]["verdict"] == "ok"
+
+
+def test_hors_jeux_vide_sans_fichier(tmp_path):
+    registre = tmp_path / "projets.json"
+    registre.write_text(json.dumps({"projets": []}), encoding="utf-8")
+    client = creer_app(registre, tmp_path / "sorties", donnees=tmp_path / "donnees",
+                       racine=tmp_path / "absent").test_client()
+    assert client.get("/api/projets/c_studio/guidage").get_json() == []

@@ -6,10 +6,11 @@ from pathlib import Path
 
 from flask import Blueprint, Flask, abort, jsonify, request
 
-from etat import etat_projet
+from etat import etat_projet, lire, sections as lire_sections
 from stockage import ecrire_json
 
 VERDICTS = ("ok", "bloque", "passe")
+HORS_JEUX = "c_studio"
 NOTE_MAX = 2000
 
 
@@ -57,12 +58,29 @@ class Guidage:
             ecrire_json(self.chemin, tout)
 
 
-def brancher_guidage(app: Flask, donnees: Path, projets: dict) -> None:
+def hors_jeux(racine: Path, projets: dict) -> list[dict]:
+    """Sections du fichier de la racine qu'aucun projet du registre ne reprend."""
+    fichier = (Path(racine) / "tests_manuels.md").resolve()
+    filtres, tout_pris = [], False
+    for projet in projets.values():
+        nom = projet.get("etat", {}).get("tests_manuels", "")
+        if nom and (Path(projet["dossier"]) / nom).resolve() == fichier:
+            filtre = projet["etat"].get("filtre_tests_manuels", "").lower()
+            tout_pris = tout_pris or not filtre
+            filtres.append(filtre)
+    if tout_pris:
+        return []
+    return [s for s in lire_sections(lire(fichier)) if not any(f in s["titre"].lower() for f in filtres)]
+
+
+def brancher_guidage(app: Flask, donnees: Path, projets: dict, racine: Path) -> None:
     """A appeler apres la creation de l'application : les controles Host et Origin restent ceux de l'application."""
     routes = Blueprint("guidage", __name__, url_prefix="/api/projets/<identifiant>/guidage")
     guidage = Guidage(donnees)
 
     def sections(identifiant: str) -> list[dict]:
+        if identifiant == HORS_JEUX and HORS_JEUX not in projets:
+            return hors_jeux(racine, projets)
         projet = projets.get(identifiant)
         if projet is None:
             abort(404)

@@ -396,7 +396,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
     brancher_vram(app, projets, taches)
     brancher_monde(app, racine, donnees, chat)
     brancher_nouveautes(app, donnees)
-    brancher_guidage(app, donnees, projets)
+    brancher_guidage(app, donnees, projets, racine)
     brancher_assets(app, projets, donnees, Path(racine) / "jeux")
     brancher_versions(app, Path(racine) / "DESIGN" / "appli_studio" / "assets_versions.json")
     brancher_atelier(app, projets, donnees, precharger=True)

@@ -148,7 +148,9 @@ function tests() {
   const blocs = projets.filter(p => p.etat.tests_manuels.length || p.peut_tester).map(p =>
     `<h2>${titre(p.nom)}</h2><p>${boutonTester(p)}${boutonGuider(p)}`
     + `<button class="link" data-detail="${esc(p.id)}">Voir la fiche &#8594;</button></p>${resultat(p.id)}${manuels(p.etat.tests_manuels)}`);
-  return `<article class="paper" data-ui="panneau"><h1>Tests</h1>${blocs.join('')}</article>`;
+  const horsJeux = '<h2>C-Studio et hors jeux</h2><p><button class="action" data-guider="c_studio" data-nom="C-Studio et hors jeux">Me guider</button></p>'
+    + '<p class="muted">Contrôles de l\'appli elle-même et ceux qui ne sont rattachés à aucun jeu de la liste.</p>';
+  return `<article class="paper" data-ui="panneau"><h1>Tests</h1>${blocs.join('')}${horsJeux}</article>`;
 }
 
 // Le panneau central defile a la place de la page : un nouveau rendu du meme ecran garde sa position.

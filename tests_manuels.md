@@ -226,3 +226,10 @@ Appuyer sur F5.
 
 - Jouer le 3e monde jusqu'à une salle faite d'îles flottantes : aucune île ne recouvre un portail, et l'arrivée dans la salle se fait sur une île, pas dans un bloc.
 - Dans une salle de ce type avec un escalier en spirale : il se monte sans saut impossible.
+
+## C-Studio : guidage pas à pas des tests manuels (2026-12-18)
+
+- Page Tests, déplier un jeu, « Me guider » : un contrôle à la fois, avec son rang et une barre d'avancement.
+- « Ça marche » passe au suivant ; « Ça bloque » sans remarque demande une phrase ; « Plus tard » passe sans valider.
+- « Bilan » liste chaque contrôle avec son verdict ; fermer puis rouvrir reprend au premier contrôle sans verdict.
+- À la manette : les boutons du guidage se choisissent et se valident.

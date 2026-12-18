@@ -136,8 +136,17 @@ Vérifié à ce jour : fausse manette seulement.
 - Contrôle : une ligne « relance de la session » datée dans `_contexte/demarrage.log`.
 - Pour désactiver : supprimer le raccourci « C-Studio - relance du studio » du dossier Démarrage (`shell:startup`).
 
-## Réservation de la carte graphique au lancement d'un jeu (2026-12-17)
-- Dans C-Studio, onglet Jeux, cliquer sur « Lancer » de « Jeu pour Nino (3D, CoreDive) ».
-- Attendu : un panneau « Carte graphique » s'affiche avec le nom du programme qui l'occupe, une barre et le temps d'attente ; le jeu démarre seul quand la carte est libre, puis le panneau se ferme.
-- « Annuler » ferme le panneau sans lancer ; « Lancer sans attendre » démarre le jeu tout de suite.
-- À la fermeture du jeu, la carte est rendue (l'entraînement de VertIA reprend).
+## Séquence de lancement d'un jeu (2026-12-18, remplace « Réservation de la carte graphique » du 17/12)
+Préalable : serveur de C-Studio redémarré.
+- Onglet Jeux, cliquer sur « Lancer » d'un jeu (à faire pour Nuit Cendrée, CoreDive 3D, Jeu pour Nino 2D, Ponganoid).
+- Attendu : panneau « Préparation du lancement » avec une barre et 5 étapes cochées dans l'ordre (jeton, carte graphique disponible, mémoire vive optimisée, vérifications, lancement) ; le message indique les Mo de mémoire libérés.
+- Attendu : le jeu s'ouvre seul sur l'écran principal, sans bordure, à la taille exacte de l'écran, image non déformée ni rognée (point à regarder surtout pour les jeux Pygame).
+- Carte graphique prise par un autre programme : le panneau attend à l'étape 1 ou 2, puis lance seul.
+- « Annuler » ferme le panneau sans lancer ; « Lancer sans attendre » démarre tout de suite (fenêtre placée aussi).
+- Jeu fermé : la carte graphique est rendue (plus de détenteur « studio_jeux » chez VertIA).
+
+## CoreDive 3D : arche des portails et établi (2026-12-18)
+- Lancer « Jeu pour Nino (3D, CoreDive) ». Au HUB : les portails sont des arches de pierre (« Arch Gate », CC0) avec la surface lumineuse dans l'ouverture ; l'établi est le nouveau modèle (plateau en planches, enclume, cristal).
+- À juger par l'utilisateur avant acceptation : l'arche convient-elle (forme, taille, couleur de pierre selon les biomes, portails de salle en version discrète) ? La lueur du portail déborde-t-elle de l'arche ?
+- Établi : le cristal change de couleur avec le niveau d'établi (jaune, bleu, orange).
+- Non fait : rejeu automatique par l'exécutable reconstruit (`python run_coredive.py robot-exe`).

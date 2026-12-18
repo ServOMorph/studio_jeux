@@ -214,3 +214,10 @@ Appuyer sur F5.
 - Consoles : valider une étape remplit son numéro d'or ; « Actualiser » montre une flèche qui tourne pendant la lecture.
 - À la manette : appuyer sur A dès qu'une carte est choisie, vérifier que l'action part tout de suite.
 
+
+## C-Studio : animations, lot 5, ouverture (2026-12-18)
+
+- Fermer puis rouvrir C-Studio : le logo apparaît seul sur fond nuit avec un halo, puis les panneaux se dessinent ; durée d'environ 1 seconde, sans saccade.
+- Appuyer sur F5 dans la même session : l'ouverture ne se rejoue pas.
+- Cliquer ou appuyer sur une touche après le début : l'ouverture s'interrompt et l'appli est utilisable tout de suite.
+- Interrupteur sur « aucune » puis réouverture : pas d'ouverture.

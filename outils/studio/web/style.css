@@ -716,3 +716,32 @@ html:not([data-anim="none"]) .is-busy > .fx-spinner { animation: fx-spin 900ms l
 html:not([data-anim="none"]) [data-new="true"].fx-new-go > .fx-layer > .fx-ring { animation: fx-new-settle 4s var(--fx-ease-out) backwards; }
 [data-new="seen"] > .fx-layer > .fx-ring { opacity: 0; }
 html:not([data-anim="none"]) [data-new="seen"] > .fx-layer > .fx-ring { transition: opacity 250ms var(--fx-ease-out); }
+/* Lot 4 : monde des agents (socle ; les cartes sont sur un canvas) */
+/* A1 */
+.fx-agent-card[data-agent-state="working"] > .fx-layer > .fx-halo { opacity: .55; }
+html[data-anim="full"] .fx-agent-card[data-agent-state="working"].fx-live > .fx-layer > .fx-halo { animation: fx-breathe 3.5s var(--fx-ease-in-out) infinite; }
+/* A5 + A7 : extinction douce du halo (durée dans --fx-ember-ms) */
+html:not([data-anim="none"]) .fx-ember-go > .fx-layer > .fx-halo { animation: fx-ember-out var(--fx-ember-ms, 300ms) var(--fx-ease-out) both; }
+/* Lot 5 : moments spectaculaires */
+/* O1 : rideau (présent dès le premier affichage grâce à la classe posée par le JS en <head>) */
+html.fx-intro-pending::before { content: ""; position: fixed; inset: 0; background: var(--fx-nuit, #011a37); z-index: 2147482999; pointer-events: none; }
+html.fx-intro-run::before { animation: fx-curtain-out 600ms linear 900ms forwards; }
+.fx-intro-halo { position: fixed; left: 50%; top: 50%; width: 46vmin; height: 46vmin; margin: -23vmin 0 0 -23vmin; border-radius: 50%; z-index: 2147483000; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(248, 181, 33, .55), transparent 75%); animation: fx-intro-halo 1800ms var(--fx-ease-out) both; }
+
+/* O3 : cascade des panneaux (--fx-i = rang du panneau, posé par le JS) */
+html.fx-intro-run .fx-panel { animation: fx-rise var(--fx-d-slow) var(--fx-ease-out) calc(900ms + var(--fx-i, 0) * 80ms) backwards; }
+
+/* O2 : tracé à l'encre (aussi utilisé par D1) */
+.fx-trace { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.fx-trace rect { fill: none; stroke: var(--fx-or); stroke-width: 2; stroke-dasharray: var(--fx-len); stroke-dashoffset: 0; }
+html[data-anim="full"] .fx-trace rect { animation: fx-trace-draw var(--fx-trace-ms, 1200ms) var(--fx-ease-in-out) var(--fx-trace-delay, 0ms) backwards; }
+html[data-anim="full"] .fx-trace { animation: fx-trace-fade 400ms linear calc(var(--fx-trace-ms, 1200ms) + var(--fx-trace-delay, 0ms)) forwards; }
+/* N1 */
+.fx-badge[data-discover="true"] > .fx-layer > .fx-halo { --fx-glow: var(--fx-brique-lueur); opacity: .45; }
+html[data-anim="full"] .fx-badge-burst > .fx-layer > .fx-halo { animation: fx-burst 1500ms var(--fx-ease-out); }
+/* A6 */
+.fx-layer > .fx-spark { position: absolute; bottom: 30%; width: 4px; height: 4px; border-radius: 50%; pointer-events: none;
+  background: var(--fx-or-clair); box-shadow: 0 0 6px 1px var(--fx-or); }
+html[data-anim="full"] .fx-layer > .fx-spark { animation: fx-spark var(--sd, 1500ms) var(--fx-ease-out) var(--sdel, 0ms) both; }
+html[data-anim="full"] .fx-milestone > .fx-layer > .fx-halo { animation: fx-burst 2000ms var(--fx-ease-out); }

@@ -80,7 +80,7 @@ Lundi 21 : finitions, gel à 20 h
 - E12 (P). Derniers défauts, plan de secours écrit (que montrer si la voix, VertIA ou un jeu tombe). Critère : `_docs/presentation_2026-12-23.md`, section « Secours ». Tests : relecture.
 - E13 (S). [délégué à la file Shorts le 18/12 à 10:27, demande `20261218-102704-d58815` ; suivi par `demande.py voir <id>` ; traitée seulement si une session Shorts est ouverte] Clip promo, version finale. Tests : visionnage par l'utilisateur.
 - E14 (S). `/close` des zones et commit de tout ce qui doit l'être, sur décision de l'utilisateur.
-- E17 (S). Animations, lot 5 (ouverture, pastille qui s'embrase, fin importante d'un agent), seulement si E15 et E16 sont passés avant 20 h ; sinon après l'événement. Décisions de U à prendre avant (section 6 du plan : couleurs, place de l'interrupteur, ouverture une fois par session).
+- E17 (S). [ouverture faite le 18/12 : jouée une fois par session, environ 1,2 s, contrôle en navigateur invisible ; pastille qui s'embrase (N1) et fin importante d'un agent (A6) présentes dans `animations.js` mais non branchées] Animations, lot 5 (ouverture, pastille qui s'embrase, fin importante d'un agent), seulement si E15 et E16 sont passés avant 20 h ; sinon après l'événement. Décisions de U à prendre avant (section 6 du plan : couleurs, place de l'interrupteur, ouverture une fois par session).
 
 Mardi 22, 8 h : test de débogage complet (U avec P et S), corrections seulement.
 Mercredi 23 : présentation.

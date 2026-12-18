@@ -1,4 +1,4 @@
-// Animations de C-Studio : moteur commun (plan _docs/plan_animations_cstudio.md), lots 0 à 3.
+// Animations de C-Studio : moteur commun (plan _docs/plan_animations_cstudio.md), lots 0 à 5.
 (function () {
   'use strict';
 
@@ -14,7 +14,7 @@
   var ROLES = Fx.ROLES = {
     app:       { sel: '.app' },
     logo:      { sel: '[data-ui="logo"]' },
-    panel:     { sel: null, layer: true },
+    panel:     { sel: '.side, #content, #chat', layer: false },
     navIcon:   { sel: '.side button[data-groupe]', layer: true },
     btn:       { sel: '.action, .launch', layer: true },
     sendBtn:   { sel: '#chat-envoyer' },
@@ -421,8 +421,130 @@
   };
   /* ===== LOT 3 : fin ===== */
   /* ===== LOT 4 : début ===== */
+  Fx.emberOut = function (el, ms) {
+    el.style.setProperty('--fx-ember-ms', ms + 'ms');
+    Fx.play(el, 'fx-ember-go', ms);
+  };
+  Fx.hooks.agentState.push(function (el, prev, next, o) {
+    if (!el.classList.contains('fx-agent-card')) return;
+    if (next === 'working') { Fx.flash(el, { ms: 400 }); return; }                              // A4
+    if (prev !== 'working') return;
+    if (next === 'done' && o.important && Fx.milestone && Fx.milestone(el)) return;           // A6 (lot 5) prend la main
+    Fx.emberOut(el, next === 'done' ? 600 : 300);                                              // A5 : 600 ms ; A7 : 300 ms
+    if (next === 'done') Fx.check(el, 1400);                                                   // A5 : coche
+  });
   /* ===== LOT 4 : fin ===== */
   /* ===== LOT 5 : début ===== */
+  var KEY_INTRO = 'cstudio.intro.done';
+  var introPlayed = false;
+  try { introPlayed = sessionStorage.getItem(KEY_INTRO) === '1'; } catch (e) {}
+  if (Fx.mode() === 'full' && !introPlayed) {
+    root.classList.add('fx-intro-pending');                       // rideau dès le premier affichage
+    Fx._introGuard = setTimeout(function () { root.classList.remove('fx-intro-pending'); }, 3500);
+  }
+  
+  /* O2 / D1 : tracé d'un cadre (el = élément cadré) */
+  Fx.trace = function (el, ms, delay) {
+    if (!el || Fx.mode() !== 'full') return;
+    var w = el.offsetWidth, h = el.offsetHeight;
+    if (!w || !h) return;
+    var svg = document.createElementNS(SVGNS, 'svg'), rect = document.createElementNS(SVGNS, 'rect');
+    svg.setAttribute('class', 'fx-trace'); svg.setAttribute('width', w); svg.setAttribute('height', h);
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h); svg.setAttribute('aria-hidden', 'true');
+    rect.setAttribute('x', 1); rect.setAttribute('y', 1); rect.setAttribute('width', w - 2); rect.setAttribute('height', h - 2); rect.setAttribute('rx', 6);
+    svg.appendChild(rect);
+    svg.style.setProperty('--fx-len', Math.round(2 * (w + h)) + 'px');
+    svg.style.setProperty('--fx-trace-ms', (ms || 1200) + 'ms');
+    svg.style.setProperty('--fx-trace-delay', (delay || 0) + 'ms');
+    Fx.layer(el).appendChild(svg);
+    setTimeout(function () { svg.remove(); }, (ms || 1200) + (delay || 0) + 500);
+  };
+  
+  /* O1 + O2 + O3 */
+  Fx.intro = function () {
+    clearTimeout(Fx._introGuard);
+    if (introPlayed) { root.classList.remove('fx-intro-pending'); return; }
+    introPlayed = true;
+    try { sessionStorage.setItem(KEY_INTRO, '1'); } catch (e) {}
+    if (Fx.mode() === 'subtle') Fx.play(Fx.q('app'), 'fx-fade-go', 160);
+    if (Fx.mode() !== 'full') { root.classList.remove('fx-intro-pending'); return; }
+    Fx.spec('intro', function (done) {
+      var nodes = [], anim = null, panels = Fx.qa('panel');
+      root.classList.add('fx-intro-run');
+      panels.forEach(function (p, i) { p.style.setProperty('--fx-i', i); Fx.trace(p, 1200, 900); });
+      var halo = document.createElement('div');
+      halo.className = 'fx-intro-halo'; halo.setAttribute('aria-hidden', 'true'); halo.setAttribute('data-fx-ignore', '');
+      document.body.appendChild(halo); nodes.push(halo);
+      var logo = Fx.q('logo'), r = logo ? logo.getBoundingClientRect() : null;
+      if (r && r.width > 0) {
+        var S = Math.min(2.4, (window.innerWidth * 0.5) / r.width);
+        var tx = window.innerWidth / 2 - (r.left + r.width * S / 2), ty = window.innerHeight / 2 - (r.top + r.height * S / 2);
+        var c = logo.cloneNode(true);
+        c.removeAttribute('id');
+        Array.prototype.forEach.call(c.querySelectorAll('[id]'), function (n) { n.removeAttribute('id'); });
+        c.setAttribute('aria-hidden', 'true'); c.setAttribute('inert', ''); c.setAttribute('data-fx-ignore', '');
+        c.style.cssText += ';position:fixed;margin:0;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;z-index:2147483001;pointer-events:none;transform-origin:0 0;';
+        document.body.appendChild(c); nodes.push(c);
+        var big = 'translate(' + tx + 'px,' + ty + 'px) scale(' + S + ')', home = 'translate(0,0) scale(1)';
+        anim = c.animate([
+          { transform: big, opacity: 0, offset: 0 },
+          { transform: big, opacity: 1, offset: 0.34 },
+          { transform: big, opacity: 1, offset: 0.40, easing: 'cubic-bezier(.65,0,.35,1)' },
+          { transform: home, opacity: 1, offset: 0.66 },
+          { transform: home, opacity: 0, offset: 0.78 },
+          { transform: home, opacity: 0, offset: 1 }
+        ], { duration: 2500, fill: 'both' });
+      }
+      var t = setTimeout(end, 2500);
+      function end() {
+        clearTimeout(t);
+        if (anim) anim.cancel();
+        nodes.forEach(function (n) { n.remove(); });
+        panels.forEach(function (p) { p.style.removeProperty('--fx-i'); });
+        Array.prototype.forEach.call(document.querySelectorAll('.fx-trace'), function (n) { n.remove(); });
+        root.classList.remove('fx-intro-run', 'fx-intro-pending');
+        done();
+      }
+      return end;
+    }, { max: 4000, fallback: function () { root.classList.remove('fx-intro-pending'); } });
+  };
+  
+  var baseBadge = Fx.badge;
+  Fx.badge = function (el, o) {
+    baseBadge(el);
+    if (!el || !(o && o.discover)) return;
+    el.setAttribute('data-discover', 'true');
+    Fx.spec('badge:' + (o.id || 'x'), function (done) {
+      el.classList.add('fx-badge-burst');
+      var t = setTimeout(end, 1500);
+      function end() { clearTimeout(t); el.classList.remove('fx-badge-burst'); done(); }
+      return end;
+    });
+  };
+  Fx.badgeSeen = function (el) { if (el) el.removeAttribute('data-discover'); };
+  
+  function milestoneNow(card, done) {
+    var layer = Fx.layer(card), sparks = [], i, s;
+    card.classList.add('fx-milestone');
+    for (i = 0; i < 14; i++) {
+      s = document.createElement('b');
+      s.className = 'fx-spark';
+      s.style.left = (10 + Math.random() * 80) + '%';
+      s.style.setProperty('--sx', Math.round(Math.random() * 80 - 40) + 'px');
+      s.style.setProperty('--sd', Math.round(1100 + Math.random() * 600) + 'ms');
+      s.style.setProperty('--sdel', Math.round(Math.random() * 400) + 'ms');
+      layer.appendChild(s); sparks.push(s);
+    }
+    var t = setTimeout(end, 2000);
+    function end() { clearTimeout(t); card.classList.remove('fx-milestone'); sparks.forEach(function (n) { n.remove(); }); if (done) done(); }
+    return end;
+  }
+  Fx.milestone = function (card) {
+    if (Fx.mode() === 'full' && Fx._lock) { milestoneNow(card); return true; }     // pendant la démo D2 (déjà dans un moment spectaculaire)
+    Fx.spec('milestone', function (done) { return milestoneNow(card, done); },
+      { fallback: function () { Fx.emberOut(card, 600); Fx.check(card, 1400); } });
+    return true;                                                                  // « géré » : le hook du lot 4 ne rejoue pas A5
+  };
   /* ===== LOT 5 : fin ===== */
   /* ===== LOT 6 : début ===== */
   /* ===== LOT 6 : fin ===== */

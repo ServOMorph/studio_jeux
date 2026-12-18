@@ -15,6 +15,9 @@ from stockage import ecrire_json
 
 SOURCE = "http://127.0.0.1:4000/api/quotas"
 CHEMIN_ETAT = Path.home() / ".codex" / "quotas_etat.json"
+ETAT_RYTHME = Path.home() / ".codex" / "etat_rythme.json"
+NIVEAUX = {"ACCELERER": "boost", "NORMAL": "normal", "RALENTIR": "ralenti", "ARRETER": "stop", "RESERVE": "stop"}
+VALIDITE_PILOTE = 1200
 DONNEES = Path(__file__).resolve().parent / "donnees"
 DELAI = 1.5
 FRAICHEUR = 20 * 60
@@ -183,11 +186,32 @@ def lire_quotas(url: str | None = None, chemin_etat: Path | str | None = None,
     }
 
 
+def lire_pilote(chemin: Path | str | None = None, maintenant: float | None = None) -> dict | None:
+    """Niveau Claude donne par Tableau de bord ; None si le pilotage est coupe. Releve absent ou perime : RESERVE."""
+    chemin = ETAT_RYTHME if chemin is None else chemin
+    if chemin is None:
+        return None
+    instant = time.time() if maintenant is None else float(maintenant)
+    donnees, _ = _lire_fichier(Path(chemin))
+    niveau, releve, perime = "RESERVE", None, True
+    if isinstance(donnees, dict):
+        releve = _texte(donnees.get("releve"))
+        valide = _nombre(donnees.get("valide_s")) or VALIDITE_PILOTE
+        age = _age_releve(releve, instant)
+        lu = donnees.get("niveaux", {}).get("claude") if isinstance(donnees.get("niveaux"), dict) else None
+        if age is not None and age <= valide and lu in NIVEAUX:
+            niveau, perime = lu, False
+    return {"niveau": niveau, "consigne": NIVEAUX[niveau], "releve": releve, "perime": perime}
+
+
 def chemin_rythme(donnees: Path | str) -> Path:
     return Path(donnees) / "rythme.json"
 
 
 def lire_rythme(donnees: Path | str = DONNEES) -> str:
+    pilote = lire_pilote()
+    if pilote is not None:
+        return pilote["consigne"]
     try:
         valeur = json.loads(chemin_rythme(donnees).read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):
@@ -214,7 +238,8 @@ def brancher_quotas(app: Flask, donnees: Path, url: str | None = None,
 
     @routes.get("/api/rythme")
     def rythme_lu():
-        return jsonify(consigne=lire_rythme(donnees))
+        pilote = lire_pilote()
+        return jsonify(consigne=lire_rythme(donnees), **({"pilote": pilote} if pilote else {}))
 
     @routes.post("/api/rythme")
     def rythme_ecrit():
@@ -227,6 +252,8 @@ def brancher_quotas(app: Flask, donnees: Path, url: str | None = None,
             valeur = None
         if not isinstance(valeur, str) or valeur not in RYTHMES:
             abort(400)
+        if lire_pilote() is not None:
+            return jsonify(erreur="Le rythme général est donné par Tableau de bord."), 409
         try:
             ecrire_rythme(donnees, valeur)
         except OSError as erreur:

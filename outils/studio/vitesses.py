@@ -9,7 +9,7 @@ from pathlib import Path
 from flask import Blueprint, Flask, abort, jsonify, request
 
 from orchestrateur import noms_agents
-from quotas import RYTHMES, ecrire_rythme, lire_quotas, lire_rythme
+from quotas import RYTHMES, ecrire_rythme, lire_pilote, lire_quotas, lire_rythme
 from stockage import ecrire_json
 
 try:
@@ -236,9 +236,10 @@ def _nom(valeur) -> str:
 
 def _normaliser(valeur, donnees: Path) -> dict:
     general = lire_rythme(donnees)
+    pilote = lire_pilote() is not None
     if not isinstance(valeur, dict):
-        return {"general": general, "groupes": _groupes_defaut(), "agents": {}}
-    if isinstance(valeur.get("general"), str) and valeur["general"] in GENERALES:
+        return {"general": general, "groupes": _groupes_defaut(), "agents": {}, "pilote": pilote}
+    if not pilote and isinstance(valeur.get("general"), str) and valeur["general"] in GENERALES:
         general = valeur["general"]
     groupes = []
     if isinstance(valeur.get("groupes"), list):
@@ -263,7 +264,7 @@ def _normaliser(valeur, donnees: Path) -> dict:
         for alias, consigne in valeur["agents"].items():
             if isinstance(alias, str) and isinstance(consigne, str) and consigne in GENERALES:
                 agents[alias] = consigne
-    return {"general": general, "groupes": groupes, "agents": agents}
+    return {"general": general, "groupes": groupes, "agents": agents, "pilote": pilote}
 
 
 def lire_donnees(donnees: Path | str = DONNEES) -> dict:
@@ -278,7 +279,7 @@ def lire_donnees(donnees: Path | str = DONNEES) -> dict:
 def ecrire_donnees(donnees: Path | str, valeur: dict) -> None:
     dossier = Path(donnees)
     _consigne(valeur.get("general"), avec_herite=False)
-    ecrire_json(chemin_vitesses(dossier), valeur)
+    ecrire_json(chemin_vitesses(dossier), {cle: valeur[cle] for cle in ("general", "groupes", "agents")})
     if valeur["general"] in RYTHMES:
         ecrire_rythme(dossier, valeur["general"])
 
@@ -301,7 +302,10 @@ def consigne_effective(configuration: dict, alias: str, connus: dict, contexte_r
                     break
     if retenue == REPERE:
         infos = contexte_repere if isinstance(contexte_repere, dict) else infos_repere5h()
-        return infos["rythme"], origine
+        retenue = infos["rythme"]
+    if configuration.get("pilote") and general in RYTHMES and retenue in RYTHMES \
+            and RYTHMES.index(retenue) > RYTHMES.index(general):
+        return general, "general"
     return retenue, origine
 
 
@@ -325,11 +329,14 @@ def vue(donnees: Path | str = DONNEES, quotas=None, maintenant=None) -> dict:
         groupe = next((g["id"] for g in configuration["groupes"] if alias in g["agents"]), None)
         fiches.append({"alias": alias, "nom": nom, "consigne": consigne, "origine": origine,
                        "propre": configuration["agents"].get(alias, HERITE), "groupe": groupe})
-    return {"general": configuration["general"], "groupes": groupes, "agents": fiches, "repere5h": infos}
+    return {"general": configuration["general"], "groupes": groupes, "agents": fiches, "repere5h": infos,
+            "pilote": lire_pilote()}
 
 
 def regler_general(donnees: Path | str, valeur: str) -> None:
     configuration = lire_donnees(donnees)
+    if configuration["pilote"]:
+        raise PermissionError("Le rythme général est donné par Tableau de bord.")
     configuration["general"] = _consigne(valeur, avec_herite=False)
     ecrire_donnees(donnees, configuration)
 
@@ -435,6 +442,8 @@ def brancher_vitesses(app: Flask, donnees: Path) -> None:
             resultat = operation()
         except (ValueError, KeyError):
             abort(400)
+        except PermissionError as erreur:
+            return jsonify(erreur=str(erreur)), 409
         except OSError as erreur:
             return jsonify(erreur=f"Enregistrement impossible : {erreur}"), 500
         return jsonify(ok=True, **({} if resultat is None else resultat))

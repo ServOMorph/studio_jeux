@@ -139,3 +139,41 @@ def test_rythme_valeur_refusee_et_origin(tmp_path):
     assert client.post("/api/quotas").status_code == 405
     with pytest.raises(ValueError):
         ecrire_rythme(tmp_path / "donnees", "turbo")
+
+
+def _etat_pilote(tmp_path, niveau, releve="2026-12-18T01:00:00+01:00"):
+    import json as _json
+    chemin = tmp_path / "etat_rythme.json"
+    chemin.write_text(_json.dumps({"releve": releve, "valide_s": 1200, "niveaux": {"claude": niveau}}), encoding="utf-8")
+    return chemin
+
+
+def test_pilote_niveaux_et_releve_perime(tmp_path):
+    import quotas
+    from datetime import datetime
+    instant = datetime.fromisoformat("2026-12-18T01:05:00+01:00").timestamp()
+    for niveau, consigne in quotas.NIVEAUX.items():
+        assert quotas.lire_pilote(_etat_pilote(tmp_path, niveau), instant)["consigne"] == consigne
+    vieux = quotas.lire_pilote(_etat_pilote(tmp_path, "ACCELERER"), instant + 3600)
+    assert vieux == {"niveau": "RESERVE", "consigne": "stop", "releve": "2026-12-18T01:00:00+01:00", "perime": True}
+    assert quotas.lire_pilote(tmp_path / "absent.json", instant)["niveau"] == "RESERVE"
+    assert quotas.lire_pilote(_etat_pilote(tmp_path, "INCONNU"), instant)["consigne"] == "stop"
+
+
+def test_pilote_donne_le_general_et_plafonne_les_agents(tmp_path, monkeypatch):
+    import quotas
+    import vitesses
+    donnees = tmp_path / "donnees"
+    donnees.mkdir()
+    vitesses.regler_general(donnees, "boost")
+    alias = next(iter(vitesses.reglables(donnees)))
+    vitesses.regler_agent(donnees, alias, "boost")
+    monkeypatch.setattr(quotas, "lire_pilote", lambda *a, **k: {"niveau": "RALENTIR", "consigne": "ralenti", "releve": None, "perime": False})
+    monkeypatch.setattr(vitesses, "lire_pilote", quotas.lire_pilote)
+    assert quotas.lire_rythme(donnees) == "ralenti"
+    assert vitesses.lire_vitesse(donnees, alias) == "ralenti"
+    vitesses.regler_agent(donnees, alias, "stop")
+    assert vitesses.lire_vitesse(donnees, alias) == "stop"
+    assert vitesses.vue(donnees)["pilote"]["niveau"] == "RALENTIR"
+    with pytest.raises(PermissionError):
+        vitesses.regler_general(donnees, "boost")

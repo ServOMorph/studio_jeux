@@ -147,7 +147,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
             **{c: projet.get(c, "") for c in ("id", "nom", "dossier", "moteur", "note")},
             "image": image_presente(projet.get("image", "")),
             "peut_lancer": bool(projet.get("lancer")),
-            "reserve_vram": bool(projet.get("vram") and projet.get("lancer")),
+            "reserve_vram": bool(projet.get("lancer")),
             "peut_tester": bool(projet.get("tester")),
             "retours_jeu": bool(projet.get("retours")),
             "en_dev": projet.get("en_dev") is True,

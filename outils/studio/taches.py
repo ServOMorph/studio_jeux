@@ -24,6 +24,7 @@ class Taches:
         self.taches: dict[str, dict] = {}
         self.verrou = threading.Lock()
         self.dernieres: dict[tuple[str, str], str] = {}
+        self.apres_lancer = None
 
     def demarrer(self, projet_id: str, action: str, commande: list[str], cwd: str) -> str:
         with self.verrou:
@@ -44,7 +45,17 @@ class Taches:
                 "fichier": fichier, "debut": time.monotonic(), "expiree": False,
             }
             self.dernieres[(projet_id, action)] = identifiant
-            return identifiant
+        if action == "lancer" and self.apres_lancer:
+            self.apres_lancer(identifiant)
+        return identifiant
+
+    def pids(self, identifiant: str) -> list[int]:
+        tache = self.taches.get(identifiant)
+        return tache["groupe"].pids() if tache and tache["groupe"] else []
+
+    def active(self, identifiant: str) -> bool:
+        tache = self.taches.get(identifiant)
+        return bool(tache) and self._active(tache)
 
     @staticmethod
     def _active(tache: dict) -> bool:

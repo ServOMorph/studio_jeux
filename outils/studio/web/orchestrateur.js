@@ -126,6 +126,13 @@ function barreRepere5h(r) {
 }
 
 function ligneGeneralVitesses(v) {
+  if (v.pilote) {
+    const etat = v.pilote.perime ? 'relevé absent ou périmé' : `niveau ${v.pilote.niveau}`;
+    return `<div class="orc-vit-ligne orc-vit-general"><strong>Tout le studio</strong>`
+      + `<span class="orc-vitesses-boutons"><button class="action orc-vitesse orc-v-${echapper(v.general)}" aria-pressed="true" disabled>${echapper(libelleVitesse(v.general))}</button></span>`
+      + `<span class="orc-texte">Donné par Tableau de bord (${echapper(etat)}) ; les réglages par groupe et par agent ne peuvent que ralentir.</span>`
+      + barreRepere5h(v.repere5h) + '</div>';
+  }
   return `<div class="orc-vit-ligne orc-vit-general"><strong>Tout le studio</strong>`
     + boutonsVitesses(v.general, 'general', '', false) + barreRepere5h(v.repere5h) + '</div>';
 }

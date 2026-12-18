@@ -1,4 +1,4 @@
-"""Reservation de la carte graphique avant le lancement d'un jeu, par le verrou VRAM de VertIA."""
+"""Sequence de lancement d'un jeu : jeton VRAM de VertIA, carte graphique libre, memoire, controles, lancement."""
 import json
 import re
 import subprocess
@@ -10,12 +10,17 @@ from pathlib import Path
 
 from flask import Blueprint, Flask, abort, jsonify
 
+from preparation import optimiser_ram, placer_en_fond, verifier
+
 VERROU = Path(r"D:\ServOMorph\VertIA_v3\_orchestration\vram_lock.py")
 SESSION = "studio_jeux"
 INTERVALLE = 20
 PROLONGER_AVANT = 300
 DELAI_APPEL = 60
 MINUTES_DEFAUT = 30
+GB_DEFAUT = 1.0
+ETAPES = ("Jeton de la carte graphique", "Carte graphique disponible", "Mémoire vive optimisée",
+          "Vérifications", "Lancement")
 JETON = re.compile(r"jeton=([0-9a-f]+)")
 REFUS = {
     7: "La carte graphique est mise en pause par l'utilisateur chez VertIA.",
@@ -46,8 +51,9 @@ class Reservations:
     """Une reservation par projet : attente du jeton, lancement, prolongation, liberation."""
 
     def __init__(self, lancer, actif, appel=appeler, session: str = SESSION,
-                 intervalle: float = INTERVALLE, horloge=time.time, attendre=None):
+                 intervalle: float = INTERVALLE, horloge=time.time, attendre=None, optimiser=None, verifier=None):
         self.lancer, self.actif, self.appel, self.session = lancer, actif, appel, session
+        self.optimiser, self.verifier = optimiser, verifier
         self.intervalle, self.horloge = intervalle, horloge
         self.attendre = attendre
         self.etats: dict[str, dict] = {}
@@ -59,6 +65,8 @@ class Reservations:
             if etat is None:
                 return None
             vue = {c: v for c, v in etat.items() if c not in ("jeton", "arret")}
+        vue["etapes"] = list(ETAPES)
+        vue["progression"] = 100 if vue["etat"] in ("lance", "terminee") else vue["etape"] * 100 // len(ETAPES)
         if vue["etat"] == "attente":
             vue["attendu_s"] = int(self.horloge() - vue["debut"])
             if vue.get("fin_estimee"):
@@ -76,9 +84,10 @@ class Reservations:
                 raise ReservationEnCours(autre)
             return self.lire(projet)
         etat = {"projet": projet, "etat": "attente", "debut": self.horloge(), "message": "Demande envoyée.",
+                "etape": 0,
                 "rang": None, "detenteur": "", "detenteur_long": False, "fin_estimee": None, "tache": None,
                 "jeton": None, "arret": threading.Event(),
-                "gb": float(reglage.get("gb", 0)), "minutes": int(reglage.get("minutes", MINUTES_DEFAUT))}
+                "gb": float(reglage.get("gb", GB_DEFAUT)), "minutes": int(reglage.get("minutes", MINUTES_DEFAUT))}
         with self.verrou:
             self.etats[projet] = etat
         threading.Thread(target=self._suivre, args=(etat,), daemon=True).start()
@@ -116,7 +125,7 @@ class Reservations:
         with self.verrou:
             if etat["etat"] != "attente":
                 return
-            etat.update(message=message, rang=rang, detenteur=detenteur.get("session", ""),
+            etat.update(message=message, rang=rang, etape=1 if code in (3, 4) and not detenteur else 0, detenteur=detenteur.get("session", ""),
                         detenteur_long=bool(detenteur.get("long")),
                         fin_estimee=self.horloge() + reste if reste is not None else None)
 
@@ -148,6 +157,24 @@ class Reservations:
         if annulee:
             self._liberer(etat)
             return
+        if not self._passer(etat, 2, "Optimisation de la mémoire vive…"):
+            return
+        gain = self.optimiser() if self.optimiser else None
+        memoire = f"Mémoire vive : {gain['liberes']} Mo libérés, {gain['apres'] / 1024:.1f} Go libres. " if gain else ""
+        if not self._passer(etat, 3, memoire + "Vérifications avant lancement…"):
+            return
+        try:
+            problemes = self.verifier(etat["projet"]) if self.verifier else []
+        except Exception as erreur:
+            problemes = [f"vérification impossible ({erreur})"]
+        if problemes:
+            self._liberer(etat)
+            with self.verrou:
+                if etat["etat"] == "attente":
+                    etat["etat"], etat["message"] = "refusee", "Lancement impossible : " + " ; ".join(problemes) + "."
+            return
+        if not self._passer(etat, 4, "Tout est prêt, lancement du jeu sur l'écran principal…"):
+            return
         try:
             tache = self.lancer(etat["projet"])
         except Exception as erreur:  # le jeton ne doit jamais rester pris apres un echec de lancement
@@ -167,6 +194,15 @@ class Reservations:
         self._liberer(etat)
         with self.verrou:
             etat["etat"], etat["message"] = "terminee", "Jeu fermé, carte graphique libérée."
+
+    def _passer(self, etat: dict, etape: int, message: str) -> bool:
+        """Passe a l'etape suivante ; rend le jeton et repond False si la reservation a ete annulee."""
+        with self.verrou:
+            if etat["etat"] == "attente":
+                etat.update(etape=etape, message=message, rang=None, detenteur="", fin_estimee=None)
+                return True
+        self._liberer(etat)
+        return False
 
     def _liberer(self, etat: dict) -> None:
         arguments = ["release", self.session]
@@ -188,19 +224,22 @@ def brancher_vram(app: Flask, projets: dict, taches, reservations: Reservations 
         etat = taches.etat(tache)
         return bool(etat) and etat["etat"] == "en_cours"
 
-    reservations = reservations or Reservations(lancer, actif)
+    if reservations is None:
+        reservations = Reservations(lancer, actif, optimiser=optimiser_ram,
+                                    verifier=lambda identifiant: verifier(projets[identifiant]))
+        taches.apres_lancer = lambda tache: placer_en_fond(lambda: taches.pids(tache), lambda: taches.active(tache))
     routes = Blueprint("vram", __name__, url_prefix="/api/vram")
 
     def projet_reserve(identifiant: str) -> dict:
         projet = projets.get(identifiant)
-        if projet is None or not projet.get("vram") or not projet.get("lancer"):
+        if projet is None or not projet.get("lancer"):
             abort(404)
         return projet
 
     @routes.post("/<identifiant>/reserver")
     def reserver(identifiant):
         projet = projet_reserve(identifiant)
-        reglage = projet["vram"] if isinstance(projet["vram"], dict) else {}
+        reglage = projet["vram"] if isinstance(projet.get("vram"), dict) else {}
         try:
             return jsonify(reservations.reserver(identifiant, reglage)), 202
         except ReservationEnCours as erreur:

@@ -57,6 +57,19 @@ class Groupe:
             _noyau.CloseHandle(self.objet)
             self.objet = None
 
+    def pids(self) -> list[int]:
+        """Identifiants des processus vivants du groupe."""
+        if self.objet is None:
+            return [self.processus.pid] if self.processus.poll() is None else []
+
+        class Liste(ctypes.Structure):
+            _fields_ = [("assignes", wintypes.DWORD), ("presents", wintypes.DWORD), ("pids", ctypes.c_size_t * 512)]
+
+        liste = Liste()
+        if not _noyau.QueryInformationJobObject(self.objet, 3, ctypes.byref(liste), ctypes.sizeof(liste), None):
+            return [self.processus.pid] if self.processus.poll() is None else []
+        return list(liste.pids[:liste.presents])
+
     def actif(self) -> bool:
         principal = self.processus.poll() is None
         if self.objet is None:

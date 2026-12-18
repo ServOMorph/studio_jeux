@@ -150,3 +150,33 @@ Préalable : serveur de C-Studio redémarré.
 - À juger par l'utilisateur avant acceptation : l'arche convient-elle (forme, taille, couleur de pierre selon les biomes, portails de salle en version discrète) ? La lueur du portail déborde-t-elle de l'arche ?
 - Établi : le cristal change de couleur avec le niveau d'établi (jaune, bleu, orange).
 - Non fait : rejeu automatique par l'exécutable reconstruit (`python run_coredive.py robot-exe`).
+
+## C-Studio : versions des assets côte à côte (2026-12-18)
+Préalable : serveur de C-Studio redémarré (aucun jeu en cours).
+- Onglet Assets, bouton « Versions » : une section par asset, les assets à plusieurs versions dépliés en premier (CoupFatal, Kaboom, Etabli, PointsDoubles), les autres repliés.
+- Attendu : pour chaque version, l'aperçu (ou « pas d'aperçu »), le modèle utilisé (« inconnu » s'il n'est pas tracé), la date et le dossier de production ; versions de la plus ancienne à la plus récente.
+- À regarder : aucun défilement dans l'écran, sections repliables ; « Actualiser » relit le relevé de DESIGN.
+- Non fait : version Quaternius (CC0) des armes (absente du relevé `DESIGN/appli_studio/assets_versions.json`).
+
+## CoreDive 3D : caméra façon Valheim et zoom à la molette (2026-12-18)
+- Lancer le jeu : la caméra est plus proche qu'avant (4 m au lieu de 6,2 m), pivot à hauteur d'épaule (1,6 m), légère plongée, champ de 65°.
+- Molette vers l'avant : la caméra se rapproche jusqu'à 1,5 m ; vers l'arrière : elle s'éloigne jusqu'à 8 m ; mouvement progressif, par pas de 0,5 m.
+- À juger : distance de départ, hauteur et angle par rapport à Valheim (valeurs posées de mémoire, sans mesure dans Valheim) ; visée et combats au zoom le plus proche et le plus lointain.
+- Non fait : zoom à la manette.
+
+## C-Studio : webradio des musiques des jeux (2026-12-18)
+Préalable : serveur de C-Studio redémarré.
+- Groupe Création, sous-onglet « Radio » : liste des musiques trouvées dans les dossiers de musique des jeux (Nuit Cendrée au moins), filtre par jeu, aucun défilement.
+- Cliquer une piste : elle se joue ; à la fin, la suivante s'enchaîne ; « Précédente » et « Suivante » changent de piste.
+- « Valider » : la piste passe à « validée » (trait vert), encore là après rechargement de la page.
+- « Supprimer et régénérer » : la piste quitte la radio et une nouvelle musique est demandée à VertIA avec la description affichée ; l'état passe de « en file » à « en génération » puis « à écouter », et la nouvelle piste se joue.
+- « Supprimer sans régénérer » : la piste quitte la radio sans nouvelle génération.
+- À savoir : un fichier de musique d'un jeu n'est jamais effacé du jeu, il est seulement retiré de la radio ; une musique générée par le studio part dans `outils/studio/donnees/radio/corbeille/`. Une musique validée n'est pas copiée dans le jeu.
+
+## CoreDive 3D : HUB en îlots selon la charte (2026-12-18)
+Lancer « Jeu pour Nino (3D, CoreDive) » depuis C-Studio, arriver au HUB.
+- Départ sur un îlot : grimoire à gauche, établi à droite, les deux s'ouvrent avec la touche d'interaction.
+- Chemin de dalles jusqu'à la plate-forme ronde aux anneaux orange, puis un pont par portail (orange, rouge, bleu, vert de gauche à droite) ; chaque portail mène à son monde.
+- On peut tomber dans le vide entre les îlots : on reprend au dernier sol, avec une blessure. Dire si c'est gênant (garde-fous à ajouter ou non).
+- Lisibilité : noms des portails, taille des ponts, cristal et anneaux au-dessus du centre, ruines au loin.
+

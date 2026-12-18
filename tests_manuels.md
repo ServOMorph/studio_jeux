@@ -221,3 +221,8 @@ Appuyer sur F5.
 - Appuyer sur F5 dans la même session : l'ouverture ne se rejoue pas.
 - Cliquer ou appuyer sur une touche après le début : l'ouverture s'interrompt et l'appli est utilisable tout de suite.
 - Interrupteur sur « aucune » puis réouverture : pas d'ouverture.
+
+## CoreDive 3D : salles en îlots du 3e monde (2026-12-18)
+
+- Jouer le 3e monde jusqu'à une salle faite d'îles flottantes : aucune île ne recouvre un portail, et l'arrivée dans la salle se fait sur une île, pas dans un bloc.
+- Dans une salle de ce type avec un escalier en spirale : il se monte sans saut impossible.

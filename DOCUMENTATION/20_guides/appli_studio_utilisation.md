@@ -1,6 +1,6 @@
 ---
 type: guide
-description: Utiliser l'application C-Studio : lancement, pages Jeux, Tests, Équipe, Studio, Assets, Design, Vidéos, Orchestrateur et Manette, fiche, documents, retours, chat, captures et voix
+description: Utiliser l'application C-Studio : lancement, barre de gauche, pages Jeux, Tests, Équipe, Studio, Assets, Design, Vidéos, Orchestrateur, R&D, Consoles, Titrage, Prompts et Manette, fiche, documents, retours, chat, Urgent, captures et voix
 tags: appli-studio, utilisation
 maj: 2026-12-17
 ---
@@ -21,7 +21,7 @@ La version affichée (« Version du … (identifiant) ») est la date et l'ident
 
 ## Barre de gauche et chat
 
-Neuf boutons : Jeux, Tests, Équipe, Studio, Assets, Design, Vidéos, Orchestrateur, Manette. Le panneau de droite est le [chat](#chat) ; il se replie par le bouton « Chat ». Une icône absente laisse le libellé du bouton.
+Treize boutons : Jeux, Tests, Équipe, Studio, Assets, Design, Vidéos, Orchestrateur, R&D (« Agent R&D » au survol), Consoles, Titrage, Prompts, Manette. Le panneau de droite est le [chat](#chat) ; il se replie par le bouton « Chat ». Une icône absente laisse le libellé du bouton. Les guides dédiés couvrent [l'Agent R&D](appli_studio_rd.md), [Consoles](appli_studio_consoles.md), [Titrage](appli_studio_titrage.md), [Prompts](appli_studio_prompts.md), [Vidéos](appli_studio_videos.md), [l'Orchestrateur](appli_studio_orchestrateur.md) et [la Manette](appli_studio_manette.md).
 
 ## Page Jeux et fiche d'un jeu
 
@@ -71,13 +71,14 @@ Sur chaque retour : un menu **Statut** (nouveau, en analyse, à valider, résolu
 
 ## Chat
 
-Panneau latéral repliable, une conversation par écran affiché.
+Panneau latéral repliable, une conversation par écran affiché. Guide détaillé : [chat et bouton Urgent](appli_studio_chat_urgent.md).
 
 - L'en-tête indique l'écran courant (« Écran : … »). Seuls les messages de cet écran s'affichent ; le brouillon et les captures jointes restent attachés à leur écran.
 - **Envoyer** (ou Entrée) envoie le message ; Maj+Entrée va à la ligne. Une réponse à la fois par écran ; une réponse en cours sur un autre écran ne bloque pas l'envoi.
 - **Claude rapide** répond par défaut : modèle lu dans `outils/studio/chat_config.json` (`haiku` par défaut), outils `Read`, `Glob`, `Grep` seulement, lecture seule. La réponse s'affiche progressivement et sa durée apparaît en dessous. Le processus est gardé ouvert par conversation, arrêté après 10 minutes sans message, et trois conversations vivantes au plus.
 - Chaque message est précédé d'un bloc court (1 500 caractères au plus) qui décrit l'écran affiché et, pour un projet, sa fiche.
 - **Demander à la session** envoie le message à la session Claude Code qui écoute le chat ; bouton désactivé avec explication si elle n'écoute pas. Les réponses sont libellées « Claude » ou « Claude (session) ».
+- **Urgent** envoie la demande en file urgente pour la session sans le Claude rapide, même si une réponse est en cours sur l'écran.
 - **Nouvelle conversation** vide l'écran courant, archive ses messages dans `donnees/chat_archives/` et oublie sa session.
 - Une réponse non lue sur un autre écran pose une pastille sur le bouton de l'onglet concerné ; elle s'efface quand l'écran est ouvert.
 - **Capture** ouvre la sélection de zone de Windows ; au retour dans la fenêtre, l'image du presse-papiers est jointe. Ctrl+V dans le champ joint aussi une image. Quatre captures au plus par message, message possible avec capture seule. Stockage `donnees/captures/<uuid>.png`, PNG seulement, 10 Mo au plus.
@@ -117,11 +118,27 @@ Lecteur des documents et images de `DESIGN/` de studio_jeux, groupés par dossie
 
 ## Page Vidéos
 
-Liste les fichiers `.mp4` de `outils/promo/sortie`, le plus récent en haut, avec date et durée. Un clic charge la vidéo dans le lecteur du navigateur ; **Actualiser** relit le dossier. Aucune vidéo : « Aucune vidéo ».
+Liste les fichiers `.mp4` de `outils/promo/sortie`, le plus récent en haut, avec date et durée. Un clic charge la vidéo dans le lecteur du navigateur ; **Actualiser** relit le dossier. Aucune vidéo : « Aucune vidéo ». Détail : [Vidéos](appli_studio_videos.md).
 
 ## Page Orchestrateur
 
-Vue d'ensemble, détail par clic, documents sources et monde animé des agents : voir [l'onglet Orchestrateur](appli_studio_orchestrateur.md).
+Vue d'ensemble, détail par clic, documents sources, monde animé des agents, vitesses, quotas et agents permanents : voir [l'onglet Orchestrateur](appli_studio_orchestrateur.md) et [vitesses et repère 5 h](appli_studio_vitesses_repere.md).
+
+## Page Agent R&D
+
+File R&D ordonnée et chat direct avec la zone RECHERCHE : voir [Agent R&D](appli_studio_rd.md).
+
+## Page Consoles
+
+Parcours de dépannage guidés par console, étapes, notes et schémas : voir [Consoles](appli_studio_consoles.md).
+
+## Page Titrage
+
+Polices de titrage à valider, répertoire des polices validées, aperçus des titres et demandes à DESIGN : voir [Titrage](appli_studio_titrage.md).
+
+## Page Prompts
+
+Modèles de prompts, composition avec aperçu, copie, historique et gestion des modèles : voir [Prompts](appli_studio_prompts.md).
 
 ## Page Manette
 
@@ -129,8 +146,8 @@ Vue d'ensemble, détail par clic, documents sources et monde animé des agents :
 - **Apprendre les boutons** : une consigne à la fois pour chaque emplacement (A, B, X, Y, épaules, gâchettes, Start, Select, croix, sticks). « Passer » saute une étape ; maintenir 1,5 s un bouton déjà réglé passe aussi ; Échap ou « Annuler » arrête. Le profil est enregistré par identifiant de manette dans `donnees/manette.json`.
 - **Revenir au réglage par défaut** efface le profil de la manette détectée.
 - La manette n'agit que si la fenêtre de l'application a le focus. Croix ou stick gauche déplace la sélection, A valide, B revient, LB/RB changent d'onglet, LT/RT de sous-onglet, stick droit fait défiler, X lance la dictée, Y ouvre le chat, Start envoie, Select affiche l'aide. Un bandeau en bas rappelle les commandes utiles.
-- Restent à la souris ou au clavier : la saisie de texte (ou sa dictée), la sélection de zone pour une capture, la visionneuse 3D et l'intérieur de la maquette.
+- Restent à la souris ou au clavier : la saisie de texte (ou sa dictée), la sélection de zone pour une capture, la visionneuse 3D et l'intérieur de la maquette. Détail : [Manette](appli_studio_manette.md).
 
 ## Sources
 
-`outils/studio/serveur.py`, `outils/studio/taches.py`, `outils/studio/etat.py`, `outils/studio/retours.py`, `outils/studio/chat.py`, `outils/studio/permanent.py`, `outils/studio/contexte.py`, `outils/studio/captures.py`, `outils/studio/voix.py`, `outils/studio/documents.py`, `outils/studio/routes_documents.py`, `outils/studio/videos.py`, `outils/studio/manette.py`, `outils/studio/equipe.py`, `outils/studio/phases.json`, `outils/studio/web/index.html`, `app.js`, `documents.js`, `chat.js`, `voix.js`, `studio.js`, `assets.js`, `videos.js`, `manette.js`, `manette_logique.js`, `monde.js`, `orchestrateur.js`, `CODEUR/brief_tranche8.md` à `brief_tranche16.md`.
+`outils/studio/serveur.py`, `outils/studio/taches.py`, `outils/studio/etat.py`, `outils/studio/retours.py`, `outils/studio/chat.py`, `outils/studio/permanent.py`, `outils/studio/contexte.py`, `outils/studio/captures.py`, `outils/studio/voix.py`, `outils/studio/documents.py`, `outils/studio/routes_documents.py`, `outils/studio/videos.py`, `outils/studio/manette.py`, `outils/studio/equipe.py`, `outils/studio/phases.json`, `outils/studio/rd.py`, `outils/studio/consoles.py`, `outils/studio/titrages.py`, `outils/studio/prompts.py`, `outils/studio/web/index.html`, `app.js`, `documents.js`, `chat.js`, `voix.js`, `studio.js`, `assets.js`, `videos.js`, `rd.js`, `consoles.js`, `titrage.js`, `prompts.js`, `manette.js`, `manette_logique.js`, `monde.js`, `orchestrateur.js`, `CODEUR/brief_tranche8.md` à `brief_tranche16.md`.

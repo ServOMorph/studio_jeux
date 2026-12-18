@@ -7,7 +7,7 @@ maj: 2026-12-17
 
 # Travailler en tranches
 
-Méthode suivie pour l'application Studio Jeux le 2026-12-17, à reprendre pour les prochains jeux.
+Méthode suivie pour l'application C-Studio le 2026-12-17, à reprendre pour les prochains jeux.
 
 Une tranche est un petit lot livrable, contrôlé et commité avant de compter comme acquis.
 

@@ -1,0 +1,72 @@
+== Jeu pour Nino
+ M game/data/biomes/biome1.json
+ M game/scripts/level.gd
+ M game_art/assets/player/player_dead_sheet.png
+ M game_art/assets/player/player_hurt_sheet.png
+ M game_art/assets/player/player_idle_sheet.png
+?? game/scripts/biome_cleared.gd.uid
+?? game/scripts/equipment_menu.gd.uid
+?? game/scripts/game_flow.gd.uid
+?? game/scripts/grimoire_menu.gd.uid
+?? game/scripts/hub.gd.uid
+?? game/scripts/hub_portal.gd.uid
+?? game/scripts/player_projectile.gd.uid
+?? game/scripts/progression.gd.uid
+?? game/scripts/recipe_catalog.gd.uid
+?? game/tests/test_craft.gd.uid
+?? game/tests/test_game_flow.gd.uid
+?? game_art/assets/generated_raw/player/player_idle_6f_alpha.png
+?? game_art/assets/generated_raw/player/run_frames_alpha/
+?? game_art/assets/generated_raw/player/run_frames_src/
+?? game_art/assets/generated_raw/player/run_frames_v2_alpha/
+?? game_art/assets/generated_raw/player/run_frames_v2_src/
+?? game_art/assets/generated_raw/player/run_frames_v3_probe_alpha/
+?? game_art/assets/generated_raw/player/run_frames_v3_probe_src/
+?? game_art/assets/generated_raw/player/run_imagegen_sheet_test_v2.png
+?? game_art/assets/generated_raw/player/run_imagegen_test_frames/
+?? game_art/assets/generated_raw/player/run_imagegen_test_raw/
+?? game_art/assets/generated_raw/player/run_video_v1/
+?? game_art/assets/player/player_run_sheet.before_candidate_v4.png
+?? game_art/assets/player/player_run_sheet_imagegen_test.png
+?? game_art/audit_report.md
+?? game_art/data/animations.json.tmp
+?? game_art/models/player_adventurer_mpfb2_v1.blend1
+== Ponganoid_v6
+fatal: not a git repository (or any of the parent directories): .git
+== Jeux_2D_Auto_Claude
+ M .claude/claude.md
+ M src/data/saves/autosave.json
+ M src/data/saves/checkpoint_checkpoint_1.json
+ M src/data/saves/checkpoint_checkpoint_2.json
+ M src/data/saves/checkpoint_checkpoint_3.json
+ M src/data/saves/checkpoint_health_test.json
+ M src/data/saves/checkpoint_respawn_test.json
+ M src/data/saves/checkpoint_test_checkpoint.json
+ M src/data/saves/checkpoint_test_enemy_reset.json
+ M src/data/saves/checkpoint_test_gameplay_checkpoint.json
+ M src/data/saves/checkpoint_zone1_sol_jungle_entrance.json
+ M src/data/saves/checkpoint_zone1_start.json
+ M src/data/saves/checkpoint_zone2_caves_racinaires_entrance.json
+?? nul
+?? src/data/saves/checkpoint_loop_test_checkpoint.json
+?? src/engine/skill_tree.py.backup
+== coredive
+total 13
+-rw-r--r-- 1 raph6 197609 251 2025-12-19 18:12:04.543501200 +0100 autosave.json
+-rw-r--r-- 1 raph6 197609 160 2025-12-19 18:12:04.541502700 +0100 checkpoint_checkpoint_1.json
+-rw-r--r-- 1 raph6 197609 160 2025-12-19 18:12:04.542498600 +0100 checkpoint_checkpoint_2.json
+-rw-r--r-- 1 raph6 197609 160 2025-12-19 18:12:04.543501200 +0100 checkpoint_checkpoint_3.json
+-rw-r--r-- 1 raph6 197609 161 2025-12-19 18:12:04.448735000 +0100 checkpoint_health_test.json
+-rw-r--r-- 1 raph6 197609 193 2025-12-19 18:12:03.777782400 +0100 checkpoint_loop_test_checkpoint.json
+-rw-r--r-- 1 raph6 197609 160 2025-12-19 18:12:04.189067000 +0100 checkpoint_respawn_test.json
+-rw-r--r-- 1 raph6 197609 163 2025-12-19 18:12:04.129012700 +0100 checkpoint_test_checkpoint.json
+-rw-r--r-- 1 raph6 197609 160 2025-12-19 18:12:03.603094100 +0100 checkpoint_test_enemy_reset.json
+-rw-r--r-- 1 raph6 197609 172 2025-12-19 18:12:03.525019700 +0100 checkpoint_test_gameplay_checkpoint.json
+-rw-r--r-- 1 raph6 197609 169 2025-12-19 18:01:13.089134300 +0100 checkpoint_zone1_sol_jungle_entrance.json
+-rw-r--r-- 1 raph6 197609 155 2025-12-19 18:12:03.775711100 +0100 checkpoint_zone1_start.json
+-rw-r--r-- 1 raph6 197609 179 2025-12-19 18:01:01.669359900 +0100 checkpoint_zone2_caves_racinaires_entrance.json
+C:\Users\raph6\AppData\Roaming/Godot/app_userdata/CoreDive Challenge:
+drwxr-xr-x 1 raph6 197609   0 2026-09-13 20:43:53.908780200 +0200 logs
+-rw-r--r-- 1 raph6 197609 507 2026-09-13 20:43:54.874320600 +0200 meta_state.json
+drwxr-xr-x 1 raph6 197609   0 2026-06-14 09:50:29.607757200 +0200 shader_cache
+drwxr-xr-x 1 raph6 197609   0 2026-06-14 09:50:26.811325900 +0200 vulkan

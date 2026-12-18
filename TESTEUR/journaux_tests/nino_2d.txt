@@ -1,0 +1,95 @@
+Godot Engine v4.5.stable.official.876b29033 - https://godotengine.org
+
+---  GUT  ---
+[1m[INFO]:  [0musing [C:/Users/raph6/AppData/Local/Temp/claude/s/431179668342/scratchpad/copies/appdata_nino/Godot/app_userdata/CoreDive Challenge] for temporary output.
+Godot version:  4.5.0
+GUT version:  9.7.0
+[4m
+
+res://tests/test_craft.gd
+[0m* test_starters_are_mastered_on_bootstrap
+* test_visible_recipes_only_mastered
+* test_workbench_tier_filters_recipes
+* test_craft_debits_materials_and_grants_item
+* test_craft_fails_without_enough_materials
+* test_craft_multi_material_recipe_requires_all_materials
+* test_master_recipe_costs_skill_points
+* test_master_recipe_fails_without_enough_skill_points
+* test_compute_skill_points_basic_run
+* test_compute_skill_points_victory_bonus
+* test_compute_skill_points_run_failed_applies_multiplier
+* test_compute_skill_points_uses_real_bareme_values
+[1m12/12 passed.
+[0m[4m
+
+res://tests/test_game_flow.gd
+[0m* test_start_run_resets_run_state
+* test_start_run_sets_next_biome
+* test_biome_config_path
+* test_load_biome_config
+* test_revisiting_biome_counts_once
+* test_boss_defeated_persists_in_run
+* test_run_state_survives_biome_round_trip
+* test_end_run_failed_awards_halved_points
+* test_end_run_success_awards_full_points
+[1m9/9 passed.
+[0m[4m
+
+res://tests/test_meta_state.gd
+[0m* test_initial_state
+* test_add_and_spend_skill_points
+* test_spend_fails_when_insufficient
+* test_discover_recipe
+* test_master_recipe
+* test_master_undiscovered_recipe_fails
+* test_discover_is_idempotent
+* test_serialize_deserialize_roundtrip
+* test_reset_for_new_game
+* test_ensure_recipe_can_bootstrap_starter_mastery
+[1m10/10 passed.
+[0m[4m
+
+res://tests/test_run_state.gd
+[0m* test_initial_state_is_empty
+* test_add_and_get_material
+* test_spend_materials_succeeds_when_enough
+* test_spend_materials_is_atomic
+* test_add_item_and_has_item
+* test_consumable_use
+* test_reset_clears_everything
+* test_serialize_deserialize_roundtrip
+* test_deserialize_legacy_resources_maps_to_cuivre
+* test_pickaxe_tier_defaults_to_one
+* test_pickaxe_tier_follows_best_owned_weapon
+* test_equip_item_requires_owned_item
+* test_increment_and_get_counter
+* test_counter_flag_and_get_counters
+* test_reset_clears_counters
+[1m15/15 passed.
+[0m[4m
+
+res://tests/test_save_manager.gd
+[0m* test_save_and_load_preserves_skill_points
+* test_save_and_load_preserves_grimoire
+* test_empty_meta_survives_roundtrip
+[1m3/3 passed.
+[0m
+
+
+
+[33m==============================================
+[0m[33m= Run Summary
+[0m[33m==============================================
+[0m
+Totals
+------
+Scripts               5
+Tests                49
+Passing Tests        49
+Asserts             113
+Time              0.752s
+
+
+[32m---- All tests passed! ----
+[0mGUT 9.5.0:  https://github.com/bitwes/Gut/releases/tag/v9.5.0 is now available!
+

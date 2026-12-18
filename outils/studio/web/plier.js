@@ -58,6 +58,8 @@ const plier = (() => {
   }
 
   let animer = false;
+  let cascade = false;
+  let rang = 0;
 
   function creerBouton() {
     const b = document.createElement('button');
@@ -85,7 +87,7 @@ const plier = (() => {
     cibles.forEach(n => {
       const ouvre = animer && !replie && n.classList.contains('pli-cache');
       n.classList.toggle('pli-cache', replie);
-      if (ouvre && typeof Fx !== 'undefined' && Fx.fold) Fx.fold(n, true);
+      if (ouvre && typeof Fx !== 'undefined' && Fx.fold) Fx.fold(n, true, { delay: cascade && Fx.mode() === 'full' ? Math.min(rang++, 5) * 30 : 0 });
     });
   }
 
@@ -151,7 +153,10 @@ const plier = (() => {
   function tout(replie) {
     sections().forEach(s => noter(s.cle, replie));
     document.querySelectorAll('#content .arbre details').forEach(d => { noter(d.dataset.pliCle, replie); d.open = !replie; });
+    animer = cascade = !replie;
+    rang = 0;
     appliquer();
+    animer = cascade = false;
   }
 
   // Reponse longue du chat : deux lignes, puis « Lire la suite ».

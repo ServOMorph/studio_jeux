@@ -221,6 +221,16 @@ function dessinerConsolesParcours() {
     barre.append(pas);
   });
   zone.append(barre);
+  if (window.Fx?.step) {
+    const faits = parcours.etapes.findIndex(x => x.resultat !== 'ok');
+    const n = faits < 0 ? parcours.etapes.length : faits;
+    const cle = `${consoles.console}/${parcours.id}`;
+    const avant = consoles.fxCle === cle ? Math.min(consoles.fxFaits, n) : n;
+    Fx.step(barre, avant);
+    if (n > avant) { void barre.offsetWidth; Fx.step(barre, n); }
+    consoles.fxCle = cle;
+    consoles.fxFaits = n;
+  }
   zone.append(noeudConsoles('p', 'muted', `Étape ${consoles.etape + 1} sur ${parcours.etapes.length}`));
   const etape = etapeCourante();
   if (!etape) return;
@@ -276,6 +286,8 @@ function dessinerConsoles() {
 async function chargerConsoles() {
   if (consoles.chargement) return;
   consoles.chargement = true;
+  const lien = document.querySelector('[data-consoles-actualiser]');
+  window.Fx?.busy?.(lien, true);
   try {
     const donnees = await lireJson('/api/consoles');
     consoles.donnees = donnees;
@@ -294,6 +306,7 @@ async function chargerConsoles() {
     consoles.erreur = 'Le serveur du studio ne répond pas.';
   }
   consoles.chargement = false;
+  window.Fx?.busy?.(document.querySelector('[data-consoles-actualiser].is-busy'), false);
   dessinerConsoles();
 }
 

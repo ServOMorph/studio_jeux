@@ -1,12 +1,20 @@
 // Selecteur de l'ecran d'affichage : un bouton par ecran branche, de gauche a droite.
 (() => {
   const zone = document.getElementById('ecrans');
+  let dernier = '';
 
   function dessiner(liste, erreur = '') {
     zone.innerHTML = (liste.length ? '<span>Écran</span>' : '')
       + liste.map(e => `<button type="button" data-ecran="${e.numero}" aria-pressed="${e.courant}" `
         + `title="${e.largeur} x ${e.hauteur}${e.principal ? ', principal' : ''}">${e.numero}</button>`).join('')
       + (erreur ? `<span role="alert">${echapper(erreur)}</span>` : '');
+    const actif = zone.querySelector('[aria-pressed="true"]');
+    if (actif && window.Fx?.pill) {
+      const avant = zone.querySelector(`[data-ecran="${dernier}"]`);
+      Fx.pill(zone, avant || actif);
+      if (avant && avant !== actif) Fx.pill(zone, actif);
+      dernier = actif.dataset.ecran;
+    }
   }
 
   async function charger(erreur) {
@@ -34,5 +42,6 @@
 
   // La liste suit un ecran branche ou debranche.
   addEventListener('focus', () => charger());
+  addEventListener('resize', () => { const actif = zone.querySelector('[aria-pressed="true"]'); if (actif && window.Fx?.pill) Fx.pill(zone, actif); });
   charger();
 })();

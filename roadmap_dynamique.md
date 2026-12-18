@@ -96,7 +96,7 @@ Dimanche 20 : répétition
 - E9 (P). Répétition générale du déroulé par le TESTEUR, de bout en bout, à 1920x1080. Critère : liste des accrocs. Tests : bilan.
 - E10 (P). Correction des accrocs de la répétition. Tests : pytest, TESTEUR.
 - E11 (P). Documentation à jour (tranches 8 à 18), ancien nom « Studio Jeux » remplacé par « C-Studio », section de `tests_manuels.md` citant un retour supprimé réécrite. Tests : relecture.
-- E16 (S). Animations, lots 3 et 4 (cartes, pastille d'écran, « Actualiser », barre d'étapes des Consoles, nouveautés, braise des agents). Relevé le 18/12 : le monde des agents est dessiné sur un canvas (`web/monde.js`), donc A1, A3, A4, A6 ne s'appliquent pas tels quels (le canvas pulse déjà) ; à décider par U : les dessiner dans le rendu du canvas ou s'en tenir au pouls de la liste. Critère et tests : comme E15.
+- E16 (S). [lot 3 fait le 18/12 sauf M3 et N2-N3 non branchés (aucun signal « agent attend une réponse » ni « nouveau » défini dans l'appli) et « Actualiser » branché sur Consoles seulement ; lot 4 réduit sur décision de U : pouls de la liste et pulsation du canvas gardés] Animations, lots 3 et 4 (cartes, pastille d'écran, « Actualiser », barre d'étapes des Consoles, nouveautés, braise des agents). Relevé le 18/12 : le monde des agents est dessiné sur un canvas (`web/monde.js`), donc A1, A3, A4, A6 ne s'appliquent pas tels quels (le canvas pulse déjà) ; à décider par U : les dessiner dans le rendu du canvas ou s'en tenir au pouls de la liste. Critère et tests : comme E15.
 
 Lundi 21 : finitions, gel à 20 h
 - E12 (P). Derniers défauts, plan de secours écrit (que montrer si la voix, VertIA ou un jeu tombe). Critère : `_docs/presentation_2026-12-23.md`, section « Secours ». Tests : relecture.

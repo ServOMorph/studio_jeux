@@ -1,4 +1,4 @@
-// Animations de C-Studio : moteur commun (plan _docs/plan_animations_cstudio.md), lots 0 à 2.
+// Animations de C-Studio : moteur commun (plan _docs/plan_animations_cstudio.md), lots 0 à 3.
 (function () {
   'use strict';
 
@@ -17,14 +17,14 @@
     panel:     { sel: null, layer: true },
     navIcon:   { sel: '.side button[data-groupe]', layer: true },
     btn:       { sel: '.action, .launch', layer: true },
-    sendBtn:   { sel: null },
-    card:      { sel: null, layer: true },
+    sendBtn:   { sel: '#chat-envoyer' },
+    card:      { sel: '.cards > .card', layer: true },
     details:   { sel: '.arbre details' },
     foldArrow: { sel: null },
     badge:     { sel: null, layer: true },
     agentCard: { sel: null, layer: true },
     statusDot: { sel: '.monde-point' },
-    stepSeg:   { sel: null, layer: true }
+    stepSeg:   { sel: '.consoles-pas', layer: true }
   };
   Fx.SWITCH_HOST = '.top';
   Fx.SWITCH_BTN_CLASS = '';
@@ -348,6 +348,77 @@
   Fx.flushDeferred = function () { var m = Fx._deferred; Fx._deferred = new Map(); m.forEach(function (v, el) { Fx.agentState(el, v[0], v[1]); }); };
   /* ===== LOT 2 : fin ===== */
   /* ===== LOT 3 : début ===== */
+  /* P3 : sections custom */
+  Fx.foldAll = function (items, open) {
+    items.forEach(function (it, i) {
+      Fx.fold(it.body, open, { arrow: it.arrow, top: it.top || 0, delay: (open && Fx.mode() === 'full') ? Math.min(i, 5) * 30 : 0 });
+    });
+  };
+  
+  /* T4 */
+  Fx.pill = function (bar, active) {
+    if (!bar || !active) return;
+    if (getComputedStyle(bar).position === 'static') bar.classList.add('fx-rel');
+    var s = bar.querySelector(':scope > .fx-slider'), first = false;
+    if (!s) { s = document.createElement('span'); s.className = 'fx-slider'; s.setAttribute('aria-hidden', 'true'); bar.appendChild(s); first = true; }
+    if (first) s.style.transition = 'none';
+    s.style.width = active.offsetWidth + 'px';
+    s.style.height = active.offsetHeight + 'px';
+    s.style.transform = 'translate(' + active.offsetLeft + 'px,' + active.offsetTop + 'px)';
+    if (first) { void s.offsetWidth; s.style.transition = ''; }
+  };
+  
+  /* M3 */
+  Fx.attention = function (icon, on) {
+    if (!icon) return;
+    if (on) {
+      if (icon.getAttribute('data-attention') === 'true') return;
+      Fx.layer(icon); icon.setAttribute('data-attention', 'true'); Fx.play(icon, 'fx-beat-go', 2400);
+    } else icon.removeAttribute('data-attention');
+  };
+  
+  /* M4 : écouteur automatique, ne gêne pas le clic */
+  document.addEventListener('click', function (e) {
+    var r = ROLES.sendBtn;
+    if (!r.sel || !e.target.closest) return;
+    var b = e.target.closest(r.sel);
+    if (b) Fx.flash(b, { ms: 200 });
+  }, true);
+  
+  /* V3 */
+  Fx.step = function (bar, n) {
+    if (!bar || !ROLES.stepSeg.sel) return;
+    Array.prototype.forEach.call(bar.querySelectorAll(ROLES.stepSeg.sel), function (s, i) {
+      Fx.layer(s); s.setAttribute('data-done', i < n ? 'true' : 'false');
+    });
+  };
+  
+  /* V4 */
+  Fx.busy = function (el, on) {
+    if (!el) return;
+    var sp = el.querySelector(':scope > .fx-spinner');
+    clearTimeout(el._fxBusy);
+    if (on) {
+      el.setAttribute('aria-busy', 'true'); el.classList.add('is-busy');
+      if (!sp) { sp = document.createElement('span'); sp.className = 'fx-spinner'; sp.setAttribute('aria-hidden', 'true'); sp.textContent = '↻'; el.insertBefore(sp, el.firstChild); }
+      el._fxBusy = setTimeout(function () { Fx.busy(el, false); }, 30000);
+    } else {
+      el.removeAttribute('aria-busy'); el.classList.remove('is-busy'); if (sp) sp.remove();
+    }
+  };
+  
+  /* N2 + N3 */
+  Fx.seen = function (el) {
+    if (!el || el.getAttribute('data-new') !== 'true') return;
+    el.setAttribute('data-new', 'seen');
+    setTimeout(function () { if (el.getAttribute('data-new') === 'seen') el.removeAttribute('data-new'); }, 300);
+  };
+  Fx.newItem = function (el) {
+    if (!el) return;
+    Fx.layer(el); el.setAttribute('data-new', 'true'); Fx.play(el, 'fx-new-go', 4000);
+    var seen = function () { el.removeEventListener('pointerenter', seen); el.removeEventListener('focusin', seen); Fx.seen(el); };
+    setTimeout(function () { el.addEventListener('pointerenter', seen); el.addEventListener('focusin', seen); }, 600);
+  };
   /* ===== LOT 3 : fin ===== */
   /* ===== LOT 4 : début ===== */
   /* ===== LOT 4 : fin ===== */

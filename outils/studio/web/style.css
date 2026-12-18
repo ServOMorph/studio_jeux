@@ -688,3 +688,31 @@ html[data-anim="full"] .fx-nav-icon[data-agent-state="working"].fx-live > .fx-la
 /* M2 : les pastilles de C-Studio sont des pseudo-elements des boutons */
 @keyframes fx-pop-s { 0% { scale: .3; opacity: 0; } 60% { scale: 1.2; opacity: 1; } 100% { scale: 1; opacity: 1; } }
 html:not([data-anim="none"]) .fx-badge-go.nouveau::after { animation: fx-pop-s 300ms var(--fx-ease-spring) backwards; }
+/* Lot 3 : souhaitables d'usage */
+/* H3 */
+.fx-card:is(:hover, :focus-within) > .fx-layer > .fx-halo { opacity: .6; }
+html:not([data-anim="none"]) .fx-card { transition: translate var(--fx-d-base) var(--fx-ease-out); }
+html:not([data-anim="none"]) .fx-card:is(:hover, :focus-within) { translate: 0 -2px; }
+/* H4 (T2 reste plus fort : l'icône active passe à 100 %) */
+.fx-nav-icon:is(:hover, :focus-visible) > .fx-layer > .fx-halo { opacity: .55; }
+.fx-nav-icon[data-active="true"]:is(:hover, :focus-visible) > .fx-layer > .fx-halo { opacity: 1; }
+/* T4 */
+.fx-slider { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 2; border-radius: 4px;
+  box-shadow: 0 0 0 2px var(--fx-or), 0 0 8px 1px var(--fx-braise); }
+html:not([data-anim="none"]) .fx-slider { transition: transform var(--fx-d-base) var(--fx-ease-out); }
+/* M3 */
+.fx-nav-icon[data-attention="true"] > .fx-layer > .fx-ring { opacity: 1; }
+html[data-anim="full"] .fx-beat-go { animation: fx-beat 800ms var(--fx-ease-in-out) 3; }
+/* V3 */
+.fx-step-seg > .fx-layer > .fx-flash { background: var(--fx-or); transform: scaleX(0); transform-origin: left center; }
+.fx-step-seg[data-done="true"] > .fx-layer > .fx-flash { opacity: .6; transform: scaleX(1); }
+html:not([data-anim="none"]) .fx-step-seg > .fx-layer > .fx-flash { transition: transform 350ms var(--fx-ease-out), opacity 350ms var(--fx-ease-out); }
+/* V4 */
+.fx-spinner { display: inline-block; margin-right: .35em; }
+html:not([data-anim="none"]) .is-busy > .fx-spinner { animation: fx-spin 900ms linear infinite; }
+/* N2 + N3 */
+.fx-card[data-new="true"] > .fx-layer > .fx-ring,
+[data-new="true"] > .fx-layer > .fx-ring { opacity: .55; }
+html:not([data-anim="none"]) [data-new="true"].fx-new-go > .fx-layer > .fx-ring { animation: fx-new-settle 4s var(--fx-ease-out) backwards; }
+[data-new="seen"] > .fx-layer > .fx-ring { opacity: 0; }
+html:not([data-anim="none"]) [data-new="seen"] > .fx-layer > .fx-ring { transition: opacity 250ms var(--fx-ease-out); }

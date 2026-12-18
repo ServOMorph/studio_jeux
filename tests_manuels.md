@@ -206,3 +206,11 @@ Appuyer sur F5.
 - Orchestrateur : le point vert d'un agent qui travaille pulse dans la liste ; un point or apparaît sur l'icône « Agents » de la barre (mis à jour seulement quand l'Orchestrateur est affiché).
 - Dire si le rouge brique et l'or clair conviennent sur le parchemin.
 
+## C-Studio : animations, lot 3 (2026-12-18)
+Appuyer sur F5.
+- Jeux : une carte survolée monte de 2 px avec une lueur ; « Lancer » et « Tester » restent faciles à cliquer.
+- Barre de gauche : lueur douce au survol d'une icône. Sélecteur « Écran » : un cadre doré glisse vers l'écran choisi.
+- « Tout déplier » : les sections s'ouvrent en cascade. « Envoyer » : éclat bref au clic.
+- Consoles : valider une étape remplit son numéro d'or ; « Actualiser » montre une flèche qui tourne pendant la lecture.
+- À la manette : appuyer sur A dès qu'une carte est choisie, vérifier que l'action part tout de suite.
+

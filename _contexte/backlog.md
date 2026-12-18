@@ -18,3 +18,6 @@
 - [amélioration] Maintenance : lots B, C, D (quarantaine de livraisons, ateliers, captures) refusés jusqu'au 2026-12-24 ; `_contexte/demarrage.log` à ajouter à `.gitignore`
   - fait quand: chaque lot est exécuté ou écarté après le 24/12.
   - réf: `_contexte/maintenance_retours.md`
+- [finding] CoreDive 3D : le robot de test tombe en boucle sur l'escalier en spirale au-dessus du vide (graine 211 du 3e monde avant la correction du gabarit, 120 chutes) ; cause non expliquée, masquée par le changement de forme de la salle
+  - fait quand: un parcours robot sur salle en îlots avec la porte « haut » ne chute plus en boucle, ou la cause est écartée.
+  - réf: `jeux/coredive_3d/scripts/robot.gd`

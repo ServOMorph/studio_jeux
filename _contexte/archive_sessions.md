@@ -50,3 +50,31 @@ Le duel à distance avec ton ami a-t-il fonctionné, et quels défauts as-tu rel
 
 ## Question bloquante pour la session suivante
 Aucune (reprise sur signal de l'utilisateur).
+
+---
+# Session du 2026-12-18
+
+## Décisions prises
+- Application « C-Studio » (`python run_studio.py`, Flask 127.0.0.1:4100) construite par tranches : brief, atelier, opencode, contrôle, intégration, commit local.
+- Cap : gel le 21/12 à 20 h, test complet le 22 à 8 h, présentation le 23 à Nino (cadeau surprise).
+- Mission Com SV avec VibeObs (planning commun, livraisons du 05/01, jeu surprise du 11/01).
+- Sessions Sonnet arrêtées le 17/12 à 19:52, Fable seule ; délégation à opencode Go et Codex.
+- Lancements sur l'écran 3, bandeau avant toute fermeture de l'appli, overlays validés par un clic.
+
+## Livrables produits ou modifiés
+- `outils/studio/` : tranches 1 à 31 (dont menu en 5 groupes, VRAM, Monde avec VibeObs) ; 353 tests réussis le 18/12 à 00:33.
+- `outils/bureau/` : overlays, reprise, intégrateur d'atelier, écoute filtrée « Roberto » (4 tests réussis).
+- `run_studio.py`, `run_agents.py`, `run_demarrage.py`, `run_bureau.py`, `TESTEUR/parcours_auto.py`, lanceurs `_codex/`.
+- `_docs/presentation_2026-12-23.md` (version 1), commandes `/agent_studio`, `/prompt_overlay`.
+- Correctif de la pastille des sous-onglets (`9998bea`).
+
+## Hypothèses validées / invalidées
+- VALIDE : test de Nuit Cendrée à la voix (campagne à deux, 17/12) ; parcours automatique 30 passages sans accroc.
+- INVALIDE : serveur lancé avec `pythonw` (terminaux qui clignotent) -> `python.exe` caché.
+- EN ATTENTE : filtre vocal en conditions réelles ; robot qui marche (DESIGN) non relu ; essais de l'utilisateur.
+
+## Prochaine étape exacte
+Trier la Boîte d'entrée (robot qui marche de DESIGN à relire puis intégrer, transparence des cartes), puis reprendre « En cours » de la roadmap : `menu_titres.css` et fonds de cartes.
+
+## Question bloquante pour la session suivante
+Les sessions Sonnet (pilote, DESIGN, maintenance, R&D, Nuit Cendrée, IA_Life) reprennent-elles, et quand ?

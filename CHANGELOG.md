@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.5 — 2026-12-18
+
+### Ajouté
+- C-Studio : guidage pas à pas des tests manuels (`guidage.py`, bouton « Me guider »), animations de l'interface (lots 0 à 5, ouverture), radio des musiques, versions d'assets côte à côte, séquence de lancement d'un jeu (VRAM, RAM, plein écran fenêtré), en-tête identique et écran Header.
+- Reprise à l'identique de studio_jeux : `run_systeme.py` (relevé et relance des sessions et fenêtres), branché à `_contexte/on_start.md`.
+- CoreDive 3D : arche et établi, caméra façon Valheim, HUB en îlots (version astra), décors des 4 mondes.
+
+### Modifié
+- `jeux/coredive_3d` et `commun/` : gabarit en îlots sans île sur la colonne des portes ; robot de test (point de passage depuis une île, assistance après 6 chutes).
+- Pastilles de réponses non lues du chat ; relevé du système à chaque tour de la boucle de reprise.
+
+### Corrigé
+- Échec intermittent du robot au 3e monde (île posée sur la porte du bas).
+
 ## v0.4 — 2026-12-18
 
 ### Ajouté

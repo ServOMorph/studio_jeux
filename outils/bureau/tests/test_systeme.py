@@ -147,3 +147,50 @@ def test_sauver_puis_charger(tmp_path):
     assert systeme.charger(fichier)[0]["id"] == UN
     assert json.loads(fichier.read_text(encoding="utf-8"))["projet"] == "studio_jeux"
     assert systeme.charger(tmp_path / "absent.json") == []
+
+
+def sess(pid, ident, nom, dossier="D:\\Projets\\studio"):
+    return session(pid, ident, dossier=dossier, nom=nom)
+
+
+def choisies(*lignes):
+    return [{"genre": "session", "id": i, "nom": n, "nom_lancement": "", "dossier": "D:\\Projets\\studio",
+             "rouvrir": r, "principale": p, "fenetre": None} for i, n, r, p in lignes]
+
+
+def test_obsoletes_terminal_d_une_session_a_ne_pas_rouvrir():
+    entrees = choisies((UN, "Tranche A", False, False), (DEUX, "Agent B", True, False))
+    sessions = [sess(10, UN, "Tranche A"), sess(11, DEUX, "Agent B")]
+    fenetres = [fenetre(1, "✳ Tranche A"), fenetre(2, "✳ Agent B")]
+    liste = systeme.candidats_obsoletes(sessions, {**processus(10), **processus(11)}, fenetres, entrees, REGISTRE, RACINE)
+    assert [c["hwnd"] for c in liste] == [1]
+
+
+def test_obsoletes_jamais_la_session_principale_ni_un_autre_projet():
+    entrees = choisies((UN, "Studio", False, True), (DEUX, "Autre", False, False))
+    sessions = [sess(10, UN, "Studio"), sess(11, DEUX, "Autre", dossier="D:\\Ailleurs")]
+    fenetres = [fenetre(1, "✳ Studio"), fenetre(2, "✳ Autre")]
+    assert systeme.candidats_obsoletes(sessions, {**processus(10), **processus(11)}, fenetres, entrees, REGISTRE, RACINE) == []
+
+
+def test_obsoletes_session_terminee_proposee_titre_partage_ecarte():
+    entrees = choisies((UN, "Fini", True, False), (DEUX, "Double", False, False))
+    sessions = [sess(10, DEUX, "Double"), sess(11, TROIS, "Double", dossier="D:\\Ailleurs")]
+    fenetres = [fenetre(1, "✳ Fini"), fenetre(2, "✳ Double")]
+    liste = systeme.candidats_obsoletes(sessions, {**processus(10), **processus(11)}, fenetres, entrees, REGISTRE, RACINE)
+    assert [(c["hwnd"], c["raison"]) for c in liste] == [(1, "session terminee")]
+
+
+def test_obsoletes_deux_fenetres_de_meme_titre_ecartees():
+    entrees = choisies((UN, "Fini", True, False))
+    fenetres = [fenetre(1, "✳ Fini"), fenetre(2, "✳ Fini")]
+    assert systeme.candidats_obsoletes([], {}, fenetres, entrees, REGISTRE, RACINE) == []
+
+
+def test_obsoletes_fenetre_vscode():
+    entrees = choisies((UN, "Codeur", False, False))
+    sessions = [sess(10, UN, "Codeur")]
+    fenetres = [fenetre(1, "Codeur - Untitled (Workspace) - Visual Studio Code", "code.exe", 1),
+                fenetre(2, "Autre projet - Visual Studio Code", "code.exe", 1)]
+    liste = systeme.candidats_obsoletes(sessions, processus(10), fenetres, entrees, REGISTRE, RACINE)
+    assert [(c["hwnd"], c["genre"]) for c in liste] == [(1, "vscode")]

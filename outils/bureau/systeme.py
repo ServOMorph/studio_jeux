@@ -1,6 +1,7 @@
 """Releve et relance du systeme de studio_jeux : sessions Claude, appli, position des fenetres.
 
 Usage : systeme.py relever | voir | choisir <numero|tous> oui|non | oublier <numero> | relancer [--essai] [--forcer]
+        | obsoletes | fermer <numero,numero|tous>
 Le releve ne contient ni jeton ni cle. Une session relancee reprend sa conversation (claude --resume)
 sans consigne : elle attend un message, elle ne reprend aucune action seule.
 """
@@ -19,6 +20,8 @@ import bureau  # noqa: E402
 
 RACINE = ICI.parents[1]
 FICHIER = ICI / "donnees" / "systeme_studio_jeux.json"
+OBSOLETES = ICI / "donnees" / "fenetres_obsoletes.json"
+WM_CLOSE = 0x0010
 REGISTRE = RACINE / "_docs" / "agents_permanents.json"
 SESSIONS = Path.home() / ".claude" / "sessions"
 RYTHME = Path.home() / ".codex" / "etat_rythme.json"
@@ -359,6 +362,93 @@ def relancer(essai: bool = False, forcer: bool = False, fichier: Path = FICHIER)
     return 0
 
 
+def candidats_obsoletes(sessions: list[dict], processus: dict, fenetres: list[dict], entrees: list[dict],
+                        registre: list[dict], racine: Path = RACINE) -> list[dict]:
+    """Fenetres du perimetre qu'aucune session a rouvrir n'utilise, reconnues par leur titre.
+
+    Jamais la fenetre de la session principale, d'une session d'un autre projet ou a rouvrir ; jamais une
+    fenetre dont le titre est partage par deux fenetres ou deux sessions vivantes : le titre ne dit plus laquelle.
+    """
+    dossiers = perimetre(registre, racine)
+    vivantes = [s for s in sessions if str(s.get("pid", "")).isdigit() and int(s["pid"]) in processus]
+    choix = {e["id"]: e for e in entrees if e["genre"] == "session"}
+    noms = {(n or "").strip().lower() for e in choix.values() for n in (e.get("nom"), e.get("nom_lancement")) if n}
+
+    def sessions_nommees(nom: str) -> list[dict]:
+        return [s for s in vivantes if (s.get("name") or "").strip().lower() == nom]
+
+    def a_fermer(s: dict) -> bool:
+        e = choix.get(s["sessionId"])
+        return dossier_cle(s["cwd"]) in dossiers and bool(e) and not e.get("rouvrir") and not e.get("principale")
+
+    resultat = []
+    for f in fenetres:
+        titre = nettoyer_titre(f["titre"])
+        if f["programme"] in TERMINAUX:
+            nom = titre
+            if sum(1 for g in fenetres if g["programme"] in TERMINAUX and nettoyer_titre(g["titre"]) == nom) > 1:
+                continue
+            genre = "terminal"
+        elif f["programme"] == "code.exe":
+            nom = next((n for n in sorted(noms, key=len, reverse=True) if titre.startswith(n)), None)
+            if nom is None:
+                continue
+            genre = "vscode"
+        else:
+            continue
+        ici = sessions_nommees(nom)
+        if not ici and nom in noms:
+            resultat.append({"hwnd": f["hwnd"], "titre": f["titre"], "genre": genre, "raison": "session terminee"})
+        elif len(ici) == 1 and a_fermer(ici[0]):
+            resultat.append({"hwnd": f["hwnd"], "titre": f["titre"], "genre": genre,
+                             "raison": "session a ne pas rouvrir : " + (ici[0].get("name") or nom)})
+    return resultat
+
+
+def releve_vivant() -> tuple[list[dict], dict, list[dict]]:
+    processus = processus_complets()
+    fenetres = []
+    for f in bureau.fenetres():
+        p = processus.get(f["pid"], {})
+        fenetres.append({**f, "programme": (p.get("Name") or "").lower(), "commande": p.get("CommandLine") or ""})
+    return lire_sessions(), processus, fenetres
+
+
+def lister_obsoletes(fichier: Path = OBSOLETES) -> list[dict]:
+    sessions, processus, fenetres = releve_vivant()
+    liste = candidats_obsoletes(sessions, processus, fenetres, charger(), lire_registre())
+    fichier.parent.mkdir(parents=True, exist_ok=True)
+    fichier.write_text(json.dumps(liste, ensure_ascii=False, indent="\t"), encoding="utf-8")
+    return liste
+
+
+def fermer(numeros: list[int], fichier: Path = OBSOLETES) -> int:
+    """Ferme poliment (WM_CLOSE) les fenetres de la derniere liste, si elles portent encore le meme titre."""
+    try:
+        liste = json.loads(fichier.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        print("Aucune liste. Lancer d'abord : python run_systeme.py obsoletes")
+        return 1
+    _, _, courantes = releve_vivant()
+    titres = {f["hwnd"]: f["titre"] for f in courantes}
+    fermees = 0
+    for n in numeros:
+        if n < 1 or n > len(liste):
+            print(f"numero hors liste : {n}")
+            continue
+        voulue = liste[n - 1]
+        if titres.get(voulue["hwnd"]) != voulue["titre"]:
+            print(f"{n} : la fenetre a change ou n'existe plus, rien fait ({voulue['titre'][:50]})")
+            continue
+        ctypes.windll.user32.PostMessageW(voulue["hwnd"], WM_CLOSE, 0, 0)
+        time.sleep(3)
+        reste = any(f["hwnd"] == voulue["hwnd"] for f in bureau.fenetres())
+        print(f"{n} : {'encore ouverte (une confirmation attend peut-etre)' if reste else 'fermee'} : {voulue['titre'][:60]}")
+        fermees += 0 if reste else 1
+    print(f"{fermees} fenetre(s) fermee(s)")
+    return 0
+
+
 def afficher(entrees: list[dict]) -> None:
     for i, e in enumerate(entrees, 1):
         f = e.get("fenetre")
@@ -398,6 +488,23 @@ def main(arguments: list[str]) -> int:
         return 0
     if action == "relancer":
         return relancer(essai="--essai" in arguments, forcer="--forcer" in arguments)
+    if action == "obsoletes":
+        liste = lister_obsoletes()
+        for i, c in enumerate(liste, 1):
+            print(f"{i:>2} | {c['genre']:<8} | {c['titre'][:50]:<50} | {c['raison'][:70]}")
+        print(f"{len(liste)} fenetre(s) obsolete(s) proposee(s)")
+        return 0
+    if action == "fermer":
+        if len(arguments) != 2:
+            print("usage : fermer <numero,numero|tous>")
+            return 2
+        try:
+            total = len(json.loads(OBSOLETES.read_text(encoding="utf-8")))
+            numeros = list(range(1, total + 1)) if arguments[1] == "tous" else [int(n) for n in arguments[1].split(",")]
+        except (OSError, ValueError):
+            print("usage : fermer <numero,numero|tous> apres obsoletes")
+            return 2
+        return fermer(numeros)
     print(__doc__)
     return 2
 

@@ -233,3 +233,4 @@ Appuyer sur F5.
 - « Ça marche » passe au suivant ; « Ça bloque » sans remarque demande une phrase ; « Plus tard » passe sans valider.
 - « Bilan » liste chaque contrôle avec son verdict ; fermer puis rouvrir reprend au premier contrôle sans verdict.
 - À la manette : les boutons du guidage se choisissent et se valident.
+- Bas de la page Tests, « C-Studio et hors jeux », « Me guider » : les contrôles de l'appli et du Duel de la Clairière défilent de la même façon.

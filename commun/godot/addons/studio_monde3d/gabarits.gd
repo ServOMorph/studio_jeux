@@ -63,7 +63,7 @@ static func construire(gabarit: String, graine: int, portes: Array, vide: bool, 
 			x += pas
 			var taille := alea.randf_range(3.6, 5.2)
 			_flottant(blocs, x, 0.0, 0, taille, taille, "ile")
-			if alea.randf() < 0.75:
+			if absf(x - x_colonne) >= 6.6 and alea.randf() < 0.75:
 				var cote := 1.0 if alea.randf() < 0.5 else -1.0
 				var y := alea.randf_range(0.6, 2.4)
 				var p := _flottant(blocs, x + alea.randf_range(-1.0, 1.0), y, cote * alea.randf_range(5.4, 7.2), 4.2, 4.2, "ile")

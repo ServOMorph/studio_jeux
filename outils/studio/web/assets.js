@@ -1,6 +1,6 @@
 const etatAssets = {
   projets: [], destinations: [], projet: '', categorie: '3d', filtre: '', tout: false, page: 1,
-  donnees: null, message: '', import: null, apercu: null, demande: 0
+  donnees: null, message: '', import: null, apercu: null, demande: 0, versions: null
 };
 const LICENCES = { libre: 'licence libre confirmée', restreint: 'usage restreint', a_verifier: 'licence à vérifier', inconnue: 'licence inconnue' };
 const ONGLETS = { '3d': '3D', '2d': '2D', son: 'Sons' };
@@ -77,11 +77,48 @@ function panneauPlanche() {
     + '<p class="muted" id="planche-infos"></p><div class="planche-vue"><canvas class="damier"></canvas></div></section>';
 }
 
+function carteVersion(nom, v) {
+  const image = v.apercu
+    ? `<img loading="lazy" alt="" src="/api/versions-assets/${encodeURIComponent(nom)}/${v.indice}/apercu">`
+    : '<span class="sans-image">pas d\'aperçu</span>';
+  const date = v.date ? new Date(v.date).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : 'date inconnue';
+  return `<figure class="version"><div class="vignette">${image}</div><figcaption><strong>${echapper(v.modele)}</strong>`
+    + `<span>${echapper(date)}</span><span class="muted">${echapper(v.source)}</span></figcaption></figure>`;
+}
+
+function listeVersions() {
+  const d = etatAssets.versions;
+  if (!d) return '<p>Lecture des versions en cours.</p>';
+  if (d.erreur) return `<p class="notice">${echapper(d.erreur)}</p>`;
+  if (!d.assets.length) return '<p>Aucune version relevée (fichier de DESIGN absent ou vide).</p>';
+  const plusieurs = d.assets.filter(a => a.versions.length > 1);
+  const section = a => `<h3${a.versions.length > 1 ? '' : ' data-pli-replie'}>${echapper(a.nom)} (${a.versions.length})</h3>`
+    + `<div class="versions-rangee">${a.versions.map(v => carteVersion(a.nom, v)).join('')}</div>`;
+  const releve = d.releve ? new Date(d.releve * 1000).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : 'inconnu';
+  return `<p class="muted">${d.assets.length} assets, dont ${plusieurs.length} avec plusieurs versions &#183; relevé de DESIGN du ${echapper(releve)}</p>`
+    + d.assets.map(section).join('');
+}
+
+async function lireVersions() {
+  try {
+    etatAssets.versions = await lireJson('/api/versions-assets');
+  } catch (erreur) {
+    etatAssets.versions = { erreur: erreur.message, assets: [] };
+  }
+  if (etatAssets.categorie === 'versions') afficherAssets();
+}
+
 function pageAssets() {
   const e = etatAssets;
   const options = e.projets.map(p => `<option value="${echapper(p.id)}" ${p.id === e.projet ? 'selected' : ''}>${echapper(p.nom)}</option>`).join('');
   const comptes = e.donnees?.comptes;
-  const onglets = Object.entries(ONGLETS).map(([cle, nom]) => `<button class="action" role="tab" aria-selected="${cle === e.categorie}" data-asset="categorie" data-categorie="${cle}">${nom}${comptes ? ` (${comptes[cle]})` : ''}</button>`).join('');
+  const onglets = Object.entries(ONGLETS).map(([cle, nom]) => `<button class="action" role="tab" aria-selected="${cle === e.categorie}" data-asset="categorie" data-categorie="${cle}">${nom}${comptes ? ` (${comptes[cle]})` : ''}</button>`).join('')
+    + `<button class="action" role="tab" aria-selected="${e.categorie === 'versions'}" data-asset="categorie" data-categorie="versions">Versions</button>`;
+  if (e.categorie === 'versions') {
+    return `<article class="paper" id="assets-page"><h1>Assets</h1><div class="onglets" role="tablist">${onglets}</div>`
+      + '<div class="reglage"><span>Les versions d\'un même asset, côte à côte, de la plus ancienne à la plus récente.</span>'
+      + '<button class="link" data-asset="actualiser">Actualiser</button></div>' + listeVersions() + '</article>';
+  }
   let destinations = '';
   if (e.categorie === '3d') {
     destinations = e.destinations.length
@@ -145,6 +182,7 @@ async function chargerAssets() {
 function recommencer(changement) {
   Object.assign(etatAssets, { donnees: null, page: 1, message: '', import: null, apercu: null }, changement);
   afficherAssets();
+  if (etatAssets.categorie === 'versions') { lireVersions(); return; }
   lireAssets();
 }
 
@@ -264,6 +302,7 @@ async function agirAsset(bouton) {
   etatAssets.message = '';
   etatAssets.import = null;
   if (action === 'actualiser') {
+    if (etatAssets.categorie === 'versions') { etatAssets.versions = null; afficherAssets(); await lireVersions(); return; }
     etatAssets.donnees = null;
     etatAssets.apercu = null;
     afficherAssets();

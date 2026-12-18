@@ -488,3 +488,37 @@ html.manette:not(.ecran) body{padding-bottom:24px}
 .sous-onglets{height:52px;margin:-4px 0 6px;padding:4px 5px}
 .sous-onglets button.nouveau{padding-right:66px}
 .sous-onglets button.nouveau::after{top:50%;right:6px;transform:translateY(-50%)}
+.versions-rangee{display:flex;flex-wrap:wrap;gap:12px;margin:6px 0 14px}
+.version{margin:0;width:200px;border:1px solid #997338;border-radius:8px;overflow:hidden;background:#fff4d8}
+.version .vignette{width:200px;height:150px;display:flex;align-items:center;justify-content:center;background:#22344f;color:#fadba4;font-size:13px}
+.version .vignette img{width:200px;height:150px;object-fit:contain}
+.version figcaption{display:flex;flex-direction:column;gap:2px;padding:6px 8px;overflow-wrap:anywhere}
+.radio{display:grid;grid-template-columns:minmax(220px,340px) minmax(0,1fr);gap:14px}
+.radio-ligne{display:flex;flex-direction:column;width:100%;text-align:left;gap:2px;background:#fff0c899;border:1px solid #bd8f47;border-radius:7px;padding:8px 10px;margin:0 0 6px;color:#011a37;font-size:16px;overflow-wrap:anywhere}
+.radio-ligne[aria-pressed=true]{outline:3px solid #011a37;background:#fff8e6}
+.radio-ligne span{font-size:max(14px,var(--mini))}
+.radio-validee{border-left:8px solid #2f8f4e}.radio-echec{border-left:8px solid #b3261e}.radio-en_generation,.radio-en_attente{border-left:8px solid #f8b521}
+.radio-poste{display:flex;flex-direction:column;gap:10px;min-width:0}
+.radio-titre{margin:0;font-size:28px;font-weight:bold;overflow-wrap:anywhere}
+.radio-poste audio{width:100%}
+.radio-prompt{display:flex;flex-direction:column;gap:4px}.radio-prompt textarea{width:100%;font:inherit;resize:none}
+.ecran .paper#radio-page{display:flex;flex-direction:column}.ecran #radio-page>*{flex:none}
+/* Titres sous les icones du menu (DESIGN/appli_studio/menu_titres.css) */
+.app .side button{flex-direction:column;justify-content:center;gap:1px;min-height:69px;padding:3px 0}
+.app .side button img{width:42px;height:42px;flex:none}
+.app .side .repli{display:block;font:bold 14px/15px Georgia,serif;color:var(--cream);text-shadow:0 1px 2px #00132b;white-space:nowrap}
+.app .side .sans-icone img{display:none}
+.app .side button.active:not(.sans-icone){background:url('/img/onglet.png') center top 1px/100% 50px no-repeat}
+.app .side button.active:not(.sans-icone) .repli{color:#f8b521;text-shadow:0 1px 2px #00132b}
+.app .side button.active.sans-icone .repli{color:#011a37;text-shadow:none}
+/* Fonds de cartes varies (DESIGN/appli_studio/fonds_cartes.css) */
+.app .cards .card:nth-child(7n+2){border-image-source:url('/img/cadre-fiche-2.png')}
+.app .cards .card:nth-child(7n+3){border-image-source:url('/img/cadre-fiche-3.png')}
+.app .cards .card:nth-child(7n+4){border-image-source:url('/img/cadre-fiche-4.png')}
+.app .cards .card:nth-child(7n+5){border-image-source:url('/img/cadre-fiche-5.png')}
+.app .cards .card:nth-child(7n+6){border-image-source:url('/img/cadre-fiche-6.png')}
+.app .cards .card:nth-child(7n+7){border-image-source:url('/img/cadre-fiche-7.png')}
+/* Images des jeux et fonds du chat plus transparents (demande de l'utilisateur du 2026-12-17) : regler --voile */
+:root{--voile:.9}
+.app .card .art{opacity:var(--voile)}
+.app .panneau-chat .messages,.app .panneau-chat textarea{background-color:rgb(255 244 216 / var(--voile))}

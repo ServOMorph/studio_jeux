@@ -7,7 +7,7 @@ from serveur import creer_app
 
 GROUPES = [
     ("jeux", ["jeux", "tests", "consoles"]),
-    ("creation", ["assets", "design", "titrage", "videos"]),
+    ("creation", ["assets", "design", "titrage", "videos", "radio"]),
     ("agents", ["orchestrateur", "equipe", "rd", "prompts"]),
     ("pilotage", ["planning", "studio"]),
     ("reglages", ["miseenpage", "manette"]),
@@ -111,9 +111,9 @@ def test_barre_sous_onglets_au_dessus_du_contenu(page):
 def test_quinze_pages_rattachees_une_seule_fois_dans_l_ordre(page):
     nav = sous_onglets(page)
     onglets = boutons(page, nav)
-    assert len(onglets) == 15
+    assert len(onglets) == 16
     pages = [b["attrs"].get("data-page") for b in onglets]
-    assert len(set(pages)) == 15
+    assert len(set(pages)) == 16
     attendu = [(page_id, groupe) for groupe, liste in GROUPES for page_id in liste]
     assert [(b["attrs"].get("data-page"), b["attrs"].get("data-groupe")) for b in onglets] == attendu
     assert all(b["attrs"].get("role") == "tab" for b in onglets)
@@ -129,5 +129,5 @@ def test_sous_onglets_objet_commun_mise_en_page():
     assert mise_en_page.COMMUNS["sous-onglets"]["visuel"] is True
     assert sorted(mise_en_page.ECRANS) == [
         "assets", "consoles", "design", "equipe", "jeux", "manette", "orchestrateur",
-        "planning", "prompts", "rd", "studio", "tests", "titrage", "videos",
+        "planning", "prompts", "radio", "rd", "studio", "tests", "titrage", "videos",
     ]

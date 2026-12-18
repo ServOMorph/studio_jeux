@@ -7,10 +7,10 @@ let projets = [];
 let vue = { page: 'jeux', id: null };
 
 const esc = echapper;
-const PAGES = { jeux: 'Jeux', tests: 'Tests', equipe: 'Équipe', studio: 'Studio', assets: 'Assets', design: 'Design', orchestrateur: 'Orchestrateur', manette: 'Manette', videos: 'Vidéos', rd: 'R&D', consoles: 'Consoles', titrage: 'Titrage', prompts: 'Prompts', planning: 'Planning', miseenpage: 'Mise en page' };
+const PAGES = { jeux: 'Jeux', tests: 'Tests', equipe: 'Équipe', studio: 'Studio', assets: 'Assets', design: 'Design', orchestrateur: 'Orchestrateur', manette: 'Manette', videos: 'Vidéos', radio: 'Radio', rd: 'R&D', consoles: 'Consoles', titrage: 'Titrage', prompts: 'Prompts', planning: 'Planning', miseenpage: 'Mise en page' };
 const GROUPES = {
   jeux: ['jeux', 'tests', 'consoles'],
-  creation: ['assets', 'design', 'titrage', 'videos'],
+  creation: ['assets', 'design', 'titrage', 'videos', 'radio'],
   agents: ['orchestrateur', 'equipe', 'rd', 'prompts'],
   pilotage: ['planning', 'studio'],
   reglages: ['miseenpage', 'manette']
@@ -228,6 +228,7 @@ function afficher() {
   else if (vue.page === 'studio') contenu.innerHTML = pageStudio();
   else if (vue.page === 'design') contenu.innerHTML = pageDesign();
   else if (vue.page === 'videos') { if (!document.getElementById('videos-page')) { contenu.innerHTML = pageVideos(); dessinerVideos(); } }
+  else if (vue.page === 'radio') { if (!document.getElementById('radio-page')) { contenu.innerHTML = pageRadio(); dessinerRadio(); } }
   else if (vue.page === 'orchestrateur') contenu.innerHTML = pageOrchestrateur();
   else if (vue.page === 'rd') { if (!document.getElementById('rd-page')) { contenu.innerHTML = pageRd(); dessinerRd(); } }
   else if (vue.page === 'consoles') { if (!document.getElementById('consoles-page')) { contenu.innerHTML = pageConsoles(); dessinerConsoles(); } }
@@ -435,6 +436,7 @@ document.addEventListener('click', e => {
   if (vue.page === 'studio') chargerStudio();
   if (vue.page === 'assets') chargerAssets();
   if (vue.page === 'videos') chargerVideos();
+  if (vue.page === 'radio') chargerRadio();
   if (vue.page === 'orchestrateur') chargerOrchestrateur();
   if (vue.page === 'rd') chargerRd();
   if (vue.page === 'consoles') chargerConsoles();

@@ -9,7 +9,7 @@ from flask import Blueprint, Flask, jsonify, request
 from stockage import ecrire_json
 
 ECRANS = {"jeux": "Jeux", "tests": "Tests", "equipe": "Équipe", "studio": "Studio", "assets": "Assets",
-          "design": "Design", "videos": "Vidéos", "orchestrateur": "Orchestrateur", "rd": "R&D",
+          "design": "Design", "videos": "Vidéos", "radio": "Radio", "orchestrateur": "Orchestrateur", "rd": "R&D",
           "consoles": "Consoles", "titrage": "Titrage", "prompts": "Prompts", "planning": "Planning",
           "manette": "Manette"}
 
@@ -63,6 +63,11 @@ PROPRES = {
         "panneau": _objet("Panneau Vidéos", True),
         "videos-liste": _objet("Liste des clips", True),
         "videos-lecteur": _objet("Lecteur", False),
+    },
+    "radio": {
+        "panneau": _objet("Panneau Radio", True),
+        "radio-liste": _objet("Liste des pistes", True),
+        "radio-poste": _objet("Poste de radio", False),
     },
     "rd": {
         "panneau": _objet("Panneau R&D", True),

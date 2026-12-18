@@ -25,7 +25,9 @@ from phases import modes_projet
 from quotas import brancher_quotas
 from rd import ChatRecherche, brancher_rd
 from routes_tranche4 import brancher
+from radio import brancher_radio
 from routes_assets import brancher_assets
+from versions_assets import brancher_versions
 from atelier import brancher_atelier
 from routes_documents import brancher_documents
 from ecrans import brancher_ecrans
@@ -52,7 +54,7 @@ PORT = 4100
 TEXTE_MAX = 8000
 ECRAN_ID = re.compile(r"[a-z]{1,20}(/[A-Za-z0-9_.-]{1,64})?")
 PAGES = {"jeux": "Jeux", "tests": "Tests", "equipe": "Équipe", "studio": "Studio", "assets": "Assets",
-         "design": "Design", "orchestrateur": "Orchestrateur", "manette": "Manette", "videos": "Vidéos",
+         "design": "Design", "orchestrateur": "Orchestrateur", "manette": "Manette", "videos": "Vidéos", "radio": "Radio",
          "rd": "R&D", "consoles": "Consoles", "titrage": "Titrage", "prompts": "Prompts", "planning": "Planning",
          "miseenpage": "Mise en page"}
 
@@ -382,6 +384,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
     brancher_captures(app, donnees)
     brancher_manette(app, donnees)
     brancher_videos(app, racine)
+    brancher_radio(app, donnees, projets)
     brancher_titrages(app, donnees)
     brancher_prompts(app, donnees)
     brancher_planning(app, racine)
@@ -393,6 +396,7 @@ def creer_app(registre: Path = ICI / "projets.json", dossier_sorties: Path | Non
     brancher_monde(app, racine, donnees, chat)
     brancher_nouveautes(app, donnees)
     brancher_assets(app, projets, donnees, Path(racine) / "jeux")
+    brancher_versions(app, Path(racine) / "DESIGN" / "appli_studio" / "assets_versions.json")
     brancher_atelier(app, projets, donnees, precharger=True)
     brancher_documents(app, projets, racine)
     return app

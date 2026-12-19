@@ -1,15 +1,15 @@
 ---
 type: guide
-description: Onglet Manette de C-Studio : détection de manette, apprentissage des boutons, profils et navigation de l'interface à la manette
+description: Sous-onglet Manette de C-Studio : détection de manette, apprentissage des boutons, profils et navigation de l'interface à la manette
 tags: appli-studio, manette, utilisation
-maj: 2026-12-17
+maj: 2026-12-19
 ---
 
-# Onglet Manette
+# Sous-onglet Manette
 
 Décrit `outils/studio/manette.py`, `outils/studio/web/manette.js` et `outils/studio/web/manette_logique.js`.
 
-La page **Manette** montre la manette branchée, l'origine de son réglage et la liste des commandes, et permet d'apprendre les boutons d'une manette non reconnue ou mal mappée. Les profils appris sont enregistrés par identifiant de manette dans `donnees/manette.json`.
+Le sous-onglet **Manette** (groupe Réglages) montre la manette branchée, l'origine de son réglage et la liste des commandes, et permet d'apprendre les boutons d'une manette non reconnue ou mal mappée. Les profils appris sont enregistrés par identifiant de manette dans `donnees/manette.json`.
 
 ## Ce que l'on voit
 
@@ -40,9 +40,9 @@ Une manette non reconnue déclenche automatiquement l'apprentissage au premier a
 |---|---|
 | croix ou stick gauche | déplacer la sélection |
 | bouton bas (A / B selon disposition) | valider : cliquer, ouvrir un champ, régler une liste ou un nombre, lire/pauser un média |
-| bouton droite (B / A) | retour : annuler une édition, fermer l'aide ou un détail, revenir à l'onglet |
-| épaules gauche / droite | onglet précédent / suivant |
-| gâchettes gauche / droite | sous-onglet précédent / suivant |
+| bouton droite (B / A) | retour : annuler une édition, fermer l'aide ou un détail, revenir au groupe |
+| épaules gauche / droite | groupe précédent / suivant (menu de gauche) |
+| gâchettes gauche / droite | sous-onglet précédent / suivant (pages du groupe) |
 | stick droit | faire défiler le cadre sélectionné, ou tourner ses pages |
 | bouton gauche (X / Y) | lancer ou arrêter la dictée du micro |
 | bouton haut (Y / X) | ouvrir le chat, rejoindre son champ, ou le replier |
@@ -54,7 +54,7 @@ Quand un bouton est désactivé, appuyer sur valider affiche la raison dans un m
 ## Limites connues
 
 - La saisie de texte reste au clavier ou à la voix ; la sélection d'une zone pour une capture, la visionneuse 3D et l'intérieur de la maquette restent à la souris ou au clavier.
-- La manette n'agit que si la fenêtre de C-Studio a le focus ; sans focus, elle est ignorée.
+- La manette n'agit que si la fenêtre de C-Studio a le focus ; sans focus, elle est ignorée. En mode Mise en page, elle ne clique pas sous le calque.
 - Le serveur accepte au plus 20 profils dans `donnees/manette.json` ; chaque identifiant de manette est limité à 200 caractères.
 - Une déconnexion arrête l'apprentissage et sort du mode manette (« Manette débranchée. ») ; un branchement affiche « Manette branchée : … ».
 - Le mapping standard repose sur les indices du Gamepad de Chrome/Edge ; une manette qui n'annonce pas ce mapping doit être apprise.

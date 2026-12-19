@@ -98,7 +98,7 @@ def test_menu_lateral_cinq_groupes(page):
         assert libelle["texte"].strip()
     with_icon = {b["attrs"]["data-groupe"] for b in boutons_menu
                  if any(n["tag"] == "img" and contient(b, n) for n in page.noeuds)}
-    assert with_icon == {"jeux", "creation", "agents", "pilotage"}
+    assert with_icon == {"jeux", "creation", "agents", "pilotage", "reglages"}
 
 
 def test_barre_sous_onglets_au_dessus_du_contenu(page):

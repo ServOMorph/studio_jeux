@@ -1,15 +1,15 @@
 ---
 type: guide
-description: Onglet Vidéos de C-Studio : liste des clips MP4 de outils/promo/sortie, date, durée et lecteur intégré
+description: Sous-onglet Vidéos de C-Studio : liste des clips MP4 de outils/promo/sortie, date, durée et lecteur intégré
 tags: appli-studio, videos, utilisation
-maj: 2026-12-17
+maj: 2026-12-19
 ---
 
-# Onglet Vidéos
+# Sous-onglet Vidéos
 
 Décrit `outils/studio/videos.py` et `outils/studio/web/videos.js`.
 
-La page Vidéos liste les fichiers `.mp4` du dossier `outils/promo/sortie` à la racine du projet et les lit dans le navigateur. Elle ne copie, ne supprime et ne fabrique aucun fichier.
+Le sous-onglet **Vidéos** (groupe Création) liste les fichiers `.mp4` du dossier `outils/promo/sortie` à la racine du projet et les lit dans le navigateur. Il ne copie, ne supprime et ne fabrique aucun fichier.
 
 ## Ce que l'on voit
 
@@ -27,7 +27,7 @@ La page Vidéos liste les fichiers `.mp4` du dossier `outils/promo/sortie` à la
 
 ## Pas à pas
 
-1. Ouvrir l'onglet Vidéos : la liste se charge et le clip le plus récent est prêt dans le lecteur.
+1. Ouvrir le sous-onglet Vidéos : la liste se charge et le clip le plus récent est prêt dans le lecteur.
 2. Cliquer la ligne d'un autre clip pour le lire.
 3. Après avoir ajouté ou régénéré un fichier dans `outils/promo/sortie`, cliquer **Actualiser**.
 4. Utiliser les contrôles du lecteur pour lire, mettre en pause, régler le son ou passer en plein écran.
@@ -35,10 +35,10 @@ La page Vidéos liste les fichiers `.mp4` du dossier `outils/promo/sortie` à la
 ## Limites connues
 
 - Uniquement le dossier `outils/promo/sortie` et uniquement le format `.mp4` : aucun autre dossier n'est parcouru.
-- Aucune commande de l'onglet ne modifie les fichiers (pas d'import, de renommage ni de suppression).
+- Aucune commande du sous-onglet ne modifie les fichiers (pas d'import, de renommage ni de suppression).
 - Si le dossier est vide, la page affiche « Aucune vidéo ». Si la liste ne peut pas être lue, un message d'erreur s'affiche : « Liste des vidéos illisible : … ».
 - La lecture dépend du codec MP4 pris en charge par le navigateur Edge ou Chrome utilisé pour l'application.
-- Tant qu'on reste sur l'onglet, un nouveau rendu de l'interface ne reconstruit pas la page et ne relance pas la lecture. Quitter l'onglet puis y revenir recrée la page et resélectionne le clip le plus récent.
+- Tant qu'on reste sur le sous-onglet, un nouveau rendu de l'interface ne reconstruit pas la page et ne relance pas la lecture. Quitter le sous-onglet puis y revenir recrée la page et resélectionne le clip le plus récent.
 
 ## Voir aussi
 

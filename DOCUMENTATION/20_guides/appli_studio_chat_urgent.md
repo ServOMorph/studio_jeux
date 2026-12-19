@@ -2,14 +2,14 @@
 type: guide
 description: Chat latéral de C-Studio : conversation par écran, Claude rapide, session Claude Code, bouton Urgent, captures, voix et limites
 tags: appli-studio, chat, urgent, utilisation
-maj: 2026-12-17
+maj: 2026-12-19
 ---
 
 # Chat et bouton Urgent
 
 Décrit `outils/studio/chat.py`, `outils/studio/web/chat.js`, `outils/studio/permanent.py`, `outils/studio/demandes.py`, `outils/studio/contexte.py` et les routes `/api/chat*` de `outils/studio/serveur.py`.
 
-Le panneau de chat est à droite de toutes les pages de C-Studio. Il se replie par le bouton **Chat**. Il existe une conversation par écran affiché : l'en-tête « Écran : … » indique l'écran courant et seuls ses messages apparaissent. Les brouillons et les captures jointes restent rattachés à leur écran.
+Le panneau de chat est à droite de tous les sous-onglets de C-Studio. Il se replie par le bouton **Chat**. Il existe une conversation par écran affiché : l'en-tête « Écran : … » indique l'écran courant et seuls ses messages apparaissent. Les brouillons et les captures jointes restent rattachés à leur écran.
 
 ## Envoyer, session, Urgent
 
@@ -43,17 +43,17 @@ La réponse peut être routée par deux marqueurs, invisibles dans l'affichage :
 
 ## Pastilles et limites connues
 
-- Une réponse non lue sur un autre écran pose une pastille sur le bouton de l'onglet concerné ; elle s'efface à l'ouverture de l'écran consulté.
+- Une réponse non lue sur un autre écran pose une pastille sur le bouton du sous-onglet concerné et sur le bouton de son groupe dans le menu de gauche ; elle s'efface à l'ouverture de l'écran consulté.
 - Les messages sont transmis au service en ligne de l'abonnement : ne jamais y mettre de secret ni de donnée personnelle.
 - Le Claude rapide est en lecture seule ; toute modification ou tout travail à confier passe par les marqueurs `[RD]`/`[RELAIS]`, le bouton **Demander à la session** ou le bouton **Urgent**.
 - Si le studio s'arrête pendant une réponse, les messages restés en cours deviennent « Réponse interrompue par l'arrêt du studio. » au redémarrage.
-- Une demande urgente non répondue reste dans `donnees/demandes.json` tant que la session ne l'a pas traitée ; aucune purge automatique n'est faite par l'onglet.
+- Une demande urgente non répondue reste dans `donnees/demandes.json` tant que la session ne l'a pas traitée ; aucune purge automatique n'est faite par l'interface.
 
 ## Voir aussi
 
 - [Utiliser l'application](appli_studio_utilisation.md)
-- [Onglet Agent R&D](appli_studio_rd.md)
-- [Onglet Orchestrateur](appli_studio_orchestrateur.md)
+- [Sous-onglet Agent R&D](appli_studio_rd.md)
+- [Sous-onglet Orchestrateur](appli_studio_orchestrateur.md)
 - [Pièges rencontrés](appli_studio_pieges.md)
 
 ## Sources

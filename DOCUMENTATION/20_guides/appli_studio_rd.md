@@ -1,15 +1,15 @@
 ---
 type: guide
-description: Onglet Agent R&D de C-Studio : file de demandes ordonnée et chat direct avec la zone RECHERCHE
+description: Sous-onglet Agent R&D de C-Studio : file de demandes ordonnée et chat direct avec la zone RECHERCHE
 tags: appli-studio, rd, recherche, utilisation
-maj: 2026-12-17
+maj: 2026-12-19
 ---
 
-# Onglet Agent R&D
+# Sous-onglet Agent R&D
 
 Décrit `outils/studio/rd.py` et `outils/studio/web/rd.js`.
 
-La page **Agent R&D** réunit deux choses : la file de demandes de recherche enregistrée dans `donnees/rd.json` et un chat direct avec l'agent de la zone `RECHERCHE`. Elle est indépendante du chat latéral des autres onglets.
+Le sous-onglet **R&D** (groupe Agents), dont la page s'intitule **Agent R&D**, réunit deux choses : la file de demandes de recherche enregistrée dans `donnees/rd.json` et un chat direct avec l'agent de la zone `RECHERCHE`. Il est indépendant du chat latéral des autres sous-onglets.
 
 ## File R&D
 
@@ -34,7 +34,7 @@ Le lien **Actualiser** relit la file, les messages et l'état d'écoute. Quand l
 - Le serveur ajoute votre message et une réponse marquée en cours, puis répond « Transmis à l'agent R&D » si l'agent écoute, sinon « L'agent R&D n'écoute pas : message gardé, il lui sera remis à son retour ». Le texte affiché dans la zone d'information reprend ce statut.
 - L'agent R&D est considéré comme à l'écoute quand il a consulté sa file récemment : moins de 60 secondes depuis sa dernière consultation, ou moins de 15 minutes si une de ses réponses est en cours. Une session absente retrouve les messages non répondus à sa prochaine consultation.
 
-## Ce que l'onglet ne fait pas
+## Ce que le sous-onglet ne fait pas
 
 - Aucun bouton ne permet d'ajouter, de modifier, de classer ni de changer l'état d'une entrée de la file R&D. Ces opérations passent par le serveur ou le fichier ; l'interface se contente de lire la file triée.
 - Aucun bouton de capture n'est présent dans cette page, même si le serveur accepte des captures pour le chat R&D envoyées par d'autres moyens. Le formulaire envoie le texte seul.

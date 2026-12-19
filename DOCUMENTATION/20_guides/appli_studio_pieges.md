@@ -2,7 +2,7 @@
 type: guide
 description: Pièges rencontrés sur l'application C-Studio : pywebview, serveur périmé, modification en cours d'usage, fenêtre Edge, fichiers réécrits, tests qui écrivent, ports, imports Godot, licences, Ollama
 tags: appli-studio, piege, apprentissage
-maj: 2026-12-17
+maj: 2026-12-19
 ---
 
 # Pièges rencontrés sur l'application C-Studio
@@ -10,14 +10,14 @@ maj: 2026-12-17
 ## pywebview : exception .NET à la fermeture immédiate
 
 - **Symptôme** : ouvrir une fenêtre `pywebview` puis la détruire aussitôt lève une exception .NET mentionnant `BrowserProcessId`.
-- **Décision** : la fenêtre est ouverte par Edge en mode application (`run_studio.py`).
+- **Décision** : la fenêtre est ouverte par Edge (à défaut Chrome) en mode application (`run_studio.py`).
 - **Règle** : ne pas conclure d'un essai « ouvrir puis détruire » ; avant de reprendre `pywebview`, l'essayer avec une fenêtre qui reste ouverte.
 - **Limite** : rapporté par la session chef de projet et `_docs/mission_appli_studio.md` (essai du 2026-12-17), non reproduit ici. La cause n'est pas établie.
 
 ## Serveur démarré avant une livraison
 
 - **Symptôme** : l'interface montre les nouveautés, mais leurs fonctions échouent. Exemple constaté le 2026-12-17 : onglet « Retours » et page « Équipe » présents, chat affichant « Le chat ne répond pas », `GET /api/chat` en 404 dans le journal du serveur.
-- **Cause** : les fichiers de `web/` sont relus sur le disque à chaque requête, le code Python reste celui chargé au démarrage. `run_studio.py` réutilise un serveur qui répond déjà.
+- **Cause** : les fichiers de `web/` sont relus sur le disque à chaque requête, le code Python reste celui chargé au démarrage. `run_studio.py` réutilise un serveur qui répond déjà et, si une fenêtre C-Studio est déjà ouverte, la ramène au premier plan (« Le studio est déjà ouvert. »).
 - **Règle** : après une livraison, arrêter le serveur avant de relancer. N'arrêter que le processus que l'on a soi-même démarré.
 - **Source** : `TESTEUR/captures/05_lancer.png`, `TESTEUR/captures/lanceur_err.txt`, `run_studio.py`.
 
@@ -30,7 +30,7 @@ maj: 2026-12-17
 ## `--start-maximized` sans effet sur Edge en mode application
 
 - **Symptôme** : fenêtre de 1920x1080 non maximisée, les 48 pixels du bas sous la barre des tâches.
-- **Correction** : `run_studio.py` cherche la fenêtre par son titre après l'ouverture et l'agrandit par l'API Windows. Constatée au contrôle de la tranche 3.
+- **Correction** : `run_studio.py` ouvre la fenêtre avec `--window-position=0,0`, puis la replace sur le dernier écran choisi (écran principal par défaut) et la maximise par l'API Windows (`ecrans.placer`). Le sélecteur **Écran** de l'en-tête déplace la fenêtre sur l'écran cliqué et mémorise ce choix dans `donnees/ecran.json`. Constatée au contrôle de la tranche 3 pour l'agrandissement.
 - **Règle** : contrôler la position de la vraie fenêtre ; une capture de navigateur sans fenêtre ne montre pas ce défaut.
 - **Source** : `TESTEUR/bilan_tranche1_2.md` (défaut G2).
 
@@ -92,12 +92,12 @@ maj: 2026-12-17
 ## Lancements d'essai : toujours sur l'écran 3
 
 - **Consigne de l'utilisateur** (2026-12-17, transmise par la session chef de projet) : toute application ou tout jeu lancé par un agent s'ouvre sur l'écran 3 (`\\.\DISPLAY3`, x de 1920 à 3839), jamais sur le principal (x de 0 à 1919).
-- **Piège** : `run_studio.py` demande la position `0,0`, donc l'écran principal ; la visionneuse et les jeux ne reçoivent aucune position de l'application. Un lancement tel quel ne respecte pas la consigne.
+- **Piège** : `run_studio.py` demande la position `0,0` puis replace C-Studio sur le dernier écran choisi (écran principal par défaut) ; les jeux lancés depuis l'application sont mis en plein écran sur l'écran principal (`preparation.placer_le_jeu` sans écran explicite), et la visionneuse Godot ne reçoit aucune position. Le sélecteur **Écran** de l'en-tête ne déplace que C-Studio. Un lancement tel quel ne respecte donc pas la consigne.
 - **Règle** : avant de lancer, prévoir le placement sur l'écran 3 (position à x = 1920 ou plus), puis relever la position réelle de la fenêtre. À défaut de placement possible, ne pas lancer et le signaler.
-- **Source** : `run_studio.py`, `outils/studio/routes_assets.py`. Aucun placement sur l'écran 3 essayé par la documentation.
+- **Source** : `run_studio.py`, `outils/studio/ecrans.py`, `outils/studio/preparation.py`, `outils/studio/routes_assets.py`, `outils/studio/web/ecrans.js`. Aucun placement sur l'écran 3 essayé par la documentation.
 
 ## Voir aussi
 
 - [Utiliser l'application](appli_studio_utilisation.md)
-- [Onglet Orchestrateur](appli_studio_orchestrateur.md)
+- [Sous-onglet Orchestrateur](appli_studio_orchestrateur.md)
 - [Godot lancé depuis Python sous Windows](godot_chemin_path_windows.md)

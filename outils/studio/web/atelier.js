@@ -1,11 +1,11 @@
 // Onglet Assets : trouver, ouvrir (3D ou 2D), enregistrer une variante, la retrouver. Remplace assets.js.
 const etatAssets = {
   projets: [], destinations: [], projet: '', categorie: '3d', texte: '', licence: '', dossier: '', format: '', tout: false,
-  page: 1, parPage: 8, filtres: false, donnees: null, variantes: [], asset: null, message: '', demande: 0
+  page: 1, parPage: 8, filtres: false, donnees: null, variantes: [], asset: null, message: '', demande: 0, versions: null
 };
 const editeur = { reglage: null, camera: null, section: 'vue', nom: '', variante: '', modele: null, image: null, pause: false, temps: 0, erreur: '', import: null, planche: null, joue: false, demande: 0 };
 const LICENCES = { libre: 'licence libre confirmée', restreint: 'usage restreint', a_verifier: 'licence à vérifier', inconnue: 'licence inconnue' };
-const ONGLETS = { '3d': '3D', '2d': '2D', son: 'Sons', variantes: 'Mes variantes' };
+const ONGLETS = { '3d': '3D', '2d': '2D', son: 'Sons', variantes: 'Mes variantes', versions: 'Versions' };
 const TEINTES = { '#ffffff': 'origine', '#ff8a80': 'rouge', '#ffd180': 'orange', '#ffff8d': 'jaune', '#b9f6ca': 'vert', '#82b1ff': 'bleu', '#d1a3ff': 'violet', '#808080': 'sombre' };
 const CAMERA = () => ({ azimut: 30, elevation: 18, zoom: 1 });
 const PREVISUALISABLES = ['glb', 'gltf'];
@@ -88,6 +88,37 @@ function pagination() {
   return `${bouton('page', 'Précédent', `data-pas="-1" ${e.page > 1 ? '' : 'disabled'}`)}<span>${total} élément(s), page ${e.page} sur ${pages}</span>${bouton('page', 'Suivant', `data-pas="1" ${e.page < pages ? '' : 'disabled'}`)}`;
 }
 
+function carteVersion(nom, v) {
+  const image = v.apercu
+    ? `<img loading="lazy" alt="" src="/api/versions-assets/${encodeURIComponent(nom)}/${v.indice}/apercu">`
+    : '<span class="sans-image">pas d\'aperçu</span>';
+  const date = v.date ? new Date(v.date).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : 'date inconnue';
+  return `<figure class="version"><div class="vignette">${image}</div><figcaption><strong>${echapper(v.modele)}</strong>`
+    + `<span>${echapper(date)}</span><span class="muted">${echapper(v.source)}</span></figcaption></figure>`;
+}
+
+function listeVersions() {
+  const d = etatAssets.versions;
+  if (!d) return '<p>Lecture des versions en cours.</p>';
+  if (d.erreur) return `<p class="notice">${echapper(d.erreur)}</p>`;
+  if (!d.assets.length) return '<p>Aucune version relevée (fichier de DESIGN absent ou vide).</p>';
+  const plusieurs = d.assets.filter(a => a.versions.length > 1);
+  const section = a => `<h3${a.versions.length > 1 ? '' : ' data-pli-replie'}>${echapper(a.nom)} (${a.versions.length})</h3>`
+    + `<div class="versions-rangee">${a.versions.map(v => carteVersion(a.nom, v)).join('')}</div>`;
+  const releve = d.releve ? new Date(d.releve * 1000).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : 'inconnu';
+  return `<p class="muted">${d.assets.length} assets, dont ${plusieurs.length} avec plusieurs versions &#183; relevé de DESIGN du ${echapper(releve)}</p>`
+    + d.assets.map(section).join('');
+}
+
+async function lireVersions() {
+  try {
+    etatAssets.versions = await lireJson('/api/versions-assets');
+  } catch (erreur) {
+    etatAssets.versions = { erreur: erreur.message, assets: [] };
+  }
+  if (etatAssets.categorie === 'versions') afficherAssets();
+}
+
 function catalogue() {
   const e = etatAssets;
   const comptes = e.donnees?.comptes || {};
@@ -95,6 +126,11 @@ function catalogue() {
     const n = cle === 'variantes' ? e.variantes.length : comptes[cle];
     return bouton('categorie', `${nom}${n === undefined ? '' : ` (${n})`}`, `role="tab" aria-selected="${cle === e.categorie}" data-categorie="${cle}"`);
   }).join('');
+  if (e.categorie === 'versions') {
+    return `<div class="at-barre" role="tablist">${onglets}</div>`
+      + `<div class="at-barre"><span>Les versions d'un même asset, côte à côte, de la plus ancienne à la plus récente.</span>${bouton('actualiser', 'Actualiser')}</div>`
+      + `<div class="at-versions" id="assets-versions">${listeVersions()}</div>`;
+  }
   const filtres = e.filtres && e.categorie !== 'variantes'
     ? `<div class="at-barre at-filtres"><label>Licence <select id="at-licence">${option('', 'toutes', e.licence)}${Object.entries(LICENCES).map(([c, n]) => option(c, n, e.licence)).join('')}</select></label>`
       + `<label>Format <select id="at-format">${option('', 'tous', e.format)}${(e.donnees?.formats || []).map(f => option(f, f, e.format)).join('')}</select></label>`
@@ -235,7 +271,7 @@ async function chargerAssets() {
     Object.assign(etatAssets, await lireJson('/api/assets'));
     etatAssets.projet ||= etatAssets.projets[0]?.id || '';
     afficherAssets();
-    if (!etatAssets.asset) await lireAssets();
+    if (!etatAssets.asset && etatAssets.categorie !== 'versions') await lireAssets();
   } catch (erreur) {
     contenu.innerHTML = '<p class="paper">La page Assets ne répond pas.</p>';
   }
@@ -243,7 +279,9 @@ async function chargerAssets() {
 
 function recommencer(changement) {
   Object.assign(etatAssets, { donnees: null, page: 1, message: '', asset: null }, changement);
+  if (etatAssets.categorie === 'versions') etatAssets.versions = null;
   afficherAssets();
+  if (etatAssets.categorie === 'versions') { lireVersions(); return; }
   lireAssets();
 }
 
@@ -401,7 +439,9 @@ async function agirAsset(cible) {
   switch (d.at) {
     case 'categorie': recommencer({ categorie: d.categorie, dossier: '', format: '' }); break;
     case 'filtres': etatAssets.filtres = !etatAssets.filtres; afficherAssets(); break;
-    case 'actualiser': etatAssets.donnees = null; afficherAssets(); await lireAssets(true); break;
+    case 'actualiser':
+      if (etatAssets.categorie === 'versions') { etatAssets.versions = null; afficherAssets(); await lireVersions(); break; }
+      etatAssets.donnees = null; afficherAssets(); await lireAssets(true); break;
     case 'page': etatAssets.page += Number(d.pas); if (etatAssets.categorie === 'variantes') afficherAssets(); else await lireAssets(); break;
     case 'ouvrir': await ouvrir(etatAssets.donnees.elements.find(a => a.id === d.id)); break;
     case 'variante': {

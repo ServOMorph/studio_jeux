@@ -1,4 +1,6 @@
 import json
+import re
+from pathlib import Path
 
 import pytest
 from flask import Flask
@@ -6,6 +8,8 @@ from PIL import Image
 
 from atelier import brancher_atelier
 from test_assets import ecrire, glb_triangle
+
+ATELIER_JS = Path(__file__).resolve().parents[1] / "web" / "atelier.js"
 
 
 @pytest.fixture
@@ -90,3 +94,12 @@ def test_copie_2d_recadree_teintee_redimensionnee(client):
     assert source.read_bytes() == avant
     web.delete(f"/api/atelier/source/variantes/{variante['id']}")
     assert web.get(f"/api/atelier/source/variantes/{variante['id']}/copie").status_code == 404
+
+
+def test_onglet_versions_dans_atelier():
+    source = ATELIER_JS.read_text(encoding="utf-8")
+    onglets = next(ligne for ligne in source.splitlines() if ligne.startswith("const ONGLETS"))
+    assert re.findall(r"'?(\w+)'?: '[^']+'", onglets) == ["3d", "2d", "son", "variantes", "versions"]
+    assert "'Versions'" in onglets
+    assert "/api/versions-assets" in source
+    assert "data-pli-replie" in source

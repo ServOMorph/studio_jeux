@@ -1,15 +1,15 @@
 ---
 type: guide
-description: Onglet Prompts de C-Studio : modèles de prompts, composition avec aperçu, copie, historique, création, modification et suppression
+description: Sous-onglet Prompts de C-Studio : modèles de prompts, composition avec aperçu, copie, historique, création, modification et suppression
 tags: appli-studio, prompts, utilisation
-maj: 2026-12-17
+maj: 2026-12-19
 ---
 
-# Onglet Prompts
+# Sous-onglet Prompts
 
 Décrit `outils/studio/prompts.py` et `outils/studio/web/prompts.js`.
 
-La page **Prompts** sert à composer des prompts à partir de modèles réutilisables : on remplit quelques champs, l'aperçu montre le texte final, un clic le copie. Les modèles et l'historique des compositions sont dans `donnees/prompts.json`. Si ce fichier est absent, cinq modèles sont fournis par défaut : « Concevoir avec Claude, puis plan d'implémentation », « Images de référence : 4 propositions numérotées », « Images de référence : décliner la proposition choisie », « Brief pour un agent de code » et « Recherche documentaire ».
+Le sous-onglet **Prompts** (groupe Agents) sert à composer des prompts à partir de modèles réutilisables : on remplit quelques champs, l'aperçu montre le texte final, un clic le copie. Les modèles et l'historique des compositions sont dans `donnees/prompts.json`. Si ce fichier est absent, cinq modèles sont fournis par défaut : « Concevoir avec Claude, puis plan d'implémentation », « Images de référence : 4 propositions numérotées », « Images de référence : décliner la proposition choisie », « Brief pour un agent de code » et « Recherche documentaire ».
 
 ## Ce que l'on voit
 
@@ -32,7 +32,7 @@ La page est relue toutes les 30 secondes quand elle est affichée et qu'aucune �
 
 - **Enregistrer comme nouveau modèle** ouvre l'éditeur prérempli avec le modèle courant, sous le nom « <nom> — copie ». Un nouveau modèle est enregistré avec un identifiant dérivé du nom.
 - **Modifier ce modèle** ouvre le même éditeur, avec l'identifiant du modèle courant : l'enregistrement remplace ce modèle.
-- L'éditeur contient nom (120 caractères), destinataire (200), description (600) et gabarit (8 000, avec compteur). Les champs du formulaire sont déduits des emplacements `{{cle}}` présents dans le gabarit ; les réglages des emplacements déjà connus sont conservés. **Enregistrer le modèle** enregistre et laisse l'onglet afficher le modèle ; **Annuler** ferme l'éditeur sans rien écrire.
+- L'éditeur contient nom (120 caractères), destinataire (200), description (600) et gabarit (8 000, avec compteur). Les champs du formulaire sont déduits des emplacements `{{cle}}` présents dans le gabarit ; les réglages des emplacements déjà connus sont conservés. **Enregistrer le modèle** enregistre et laisse le sous-onglet afficher le modèle ; **Annuler** ferme l'éditeur sans rien écrire.
 - **Supprimer ce modèle** demande une confirmation (« Cette action est définitive. ») avant de supprimer le modèle. Le message « Modèle supprimé. » confirme.
 
 ## Limites connues

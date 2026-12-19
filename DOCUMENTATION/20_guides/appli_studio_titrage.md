@@ -1,15 +1,15 @@
 ---
 type: guide
-description: Onglet Titrage de C-Studio : répertoire de polices générées, validation, invalidation, détail des titres et demandes à DESIGN
+description: Sous-onglet Titrage de C-Studio : répertoire de polices générées, validation, invalidation, détail des titres et demandes à DESIGN
 tags: appli-studio, titrage, polices, utilisation
-maj: 2026-12-17
+maj: 2026-12-19
 ---
 
-# Onglet Titrage
+# Sous-onglet Titrage
 
 Décrit `outils/studio/titrages.py` et `outils/studio/web/titrage.js`.
 
-L'onglet présente un répertoire de polices de titrage (images PNG générées en dehors de C-Studio), permet de valider ou d'invalider chaque police et d'envoyer des demandes à DESIGN : nouveau titre, modification d'une police, nouvelle police ou régénération. Il lit `DESIGN/appli_studio/titrages.json` et les images `DESIGN/appli_studio/maquette/img/titrage/<numero>/<cle>.png`.
+Le sous-onglet **Titrage** (groupe Création) présente un répertoire de polices de titrage (images PNG générées en dehors de C-Studio), permet de valider ou d'invalider chaque police et d'envoyer des demandes à DESIGN : nouveau titre, modification d'une police, nouvelle police ou régénération. Il lit `DESIGN/appli_studio/titrages.json` et les images `DESIGN/appli_studio/maquette/img/titrage/<numero>/<cle>.png`.
 
 ## Écran d'accueil
 
@@ -19,7 +19,7 @@ La page Titrage affiche trois blocs :
 - **Répertoire** : les polices déjà validées, en cartes cliquables. Une carte montre le nom, la direction tronquée, une image d'exemple (ou « (image manquante) », ou « Aucun titre ») et le nombre de titres.
 - **Demandes** : la liste des demandes enregistrées, avec leur type, leur état (`a_faire` « à faire », `fait`, `abandonne` « abandonné »), leur date et un résumé.
 
-Une pastille rouge sur le bouton Titrage de la barre de gauche indique le nombre de polices à valider. L'onglet est relu toutes les 30 secondes quand il est affiché ; sinon seule la pastille est actualisée.
+Une pastille rouge sur le bouton du sous-onglet Titrage indique le nombre de polices à valider. Le sous-onglet est relu toutes les 30 secondes quand il est affiché ; sinon seule la pastille est actualisée.
 
 ## Valider ou invalider
 
@@ -43,8 +43,8 @@ Depuis le **Répertoire**, un clic sur une carte ouvre le détail de la police :
 
 ## Limites connues
 
-- L'onglet ne génère ni les images ni les polices : il affiche les fichiers de `DESIGN/appli_studio/titrages.json` et les demandes sont destinées à l'agent qui les traite.
-- L'onglet ne possède pas de commande pour changer l'état d'une demande (`a_faire`, `fait`, `abandonne`) : le serveur expose cette opération, utilisée hors de l'interface.
+- Le sous-onglet ne génère ni les images ni les polices : il affiche les fichiers de `DESIGN/appli_studio/titrages.json` et les demandes sont destinées à l'agent qui les traite.
+- Le sous-onglet ne possède pas de commande pour changer l'état d'une demande (`a_faire`, `fait`, `abandonne`) : le serveur expose cette opération, utilisée hors de l'interface.
 - Le détail n'est accessible que par les cartes du Répertoire, donc seulement pour une police validée.
 - Si la source est absente, le message serveur est « Source des titrages introuvable. » ; s'il est illisible ou invalide, « Source des titrages illisible. » ou « Source des titrages invalide. ». Si le serveur ne répond pas, la page affiche « Le serveur du studio ne répond pas. ».
 - Une police sans image présente affiche l'image manquante au lieu de l'aperçu, sans empêcher la validation.

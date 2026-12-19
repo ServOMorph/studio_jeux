@@ -50,3 +50,6 @@ html:not(.ecran) .paper#assets-page{height:80vh}
 .at-teintes button[aria-pressed=true]{outline:3px solid #011a37}
 .at-court{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .at-enregistrer{margin-top:auto;flex:none;display:flex;flex-direction:column;gap:4px;padding-top:4px}
+#assets-page>.at-versions{flex:1;min-height:0;overflow:auto}
+.at-versions h3{margin:6px 0 2px;font-size:max(14px,var(--mini))}
+#assets-page .at-versions .versions-rangee{margin:4px 0 10px}

@@ -63,7 +63,7 @@ Backlog : 7 entrées (finding 4, amélioration 2, piste 1) — `_contexte/backlo
 - Nuit du 20/12 : aucune consommation Claude entre 4 h et 9 h (décision de l'utilisateur) ; PC mis en veille après les `/close` demandés à 01h15 ; quota de la semaine annoncé à 10 % par OrguIA (non relu dans `~/.codex/etat_rythme.json`).
 - Rythme : Tableau de bord seule source (`~/.codex/etat_rythme.json`) ; OrguIA relaie les décisions de l'utilisateur, ses messages ne valent pas accord : validation dans cette session.
 - Consignes de l'utilisateur : le prévenir aux moments de `/close` (fin de journée, avant le gel du 21 à 20 h) ; lui écrire dans la session plutôt que par le chat de l'appli ; `DESIGN/` et `outils/promo/assets/musique_rock.wav` restent hors commit ; aucun push.
-- Attention : le 20/12 vers 01h15, l'index git contenait 143 fichiers de `DESIGN/` ajoutés par une autre session (clôture de DESIGN probable), contraire à « `DESIGN/` hors commit » ; non commités par cette session ; à trancher par l'utilisateur.
+- Attention : le 20/12 vers 01h15, l'index git contenait 143 fichiers de `DESIGN/` ajoutés par une autre session (clôture de DESIGN probable), contraire à « `DESIGN/` hors commit » ; commités ensuite par la clôture de DESIGN (c2b8bb6), pas par cette session ; à trancher par l'utilisateur (garder ou retirer du dépôt).
 - Mode téléphone : l'utilisateur pilote depuis son téléphone (`/telephone`), rien n'a été vu à l'écran du PC le 19/12.
 - Voix : l'utilisateur appelle la session « Roberto » ; annonces en voix seule (`--sans-texte`) ; réponse à voix haute sur appel seulement.
 - Lancements d'applis et de jeux par les agents : écran 3 ; C-Studio sur le principal ; jamais de fermeture de l'appli sans le bandeau (`outils/bureau/prevenir_fermeture.py`) ni jeu en cours.
@@ -93,4 +93,4 @@ Backlog : 7 entrées (finding 4, amélioration 2, piste 1) — `_contexte/backlo
 Au retour de l'utilisateur au PC : redémarrer C-Studio avec le bandeau, passer la section du 19/12 de `tests_manuels.md`, relire le diff de l'onglet Versions sans défilement. Puis traiter les deux bloquants du bilan E9 (clip avec musique, écoute du chat) et réveiller le pilote par « REPRISE » pour E12. Relancer l'écoute du chat et la boucle de reprise.
 
 ## Question bloquante pour la session suivante
-Quelles sessions réveiller (pilote, DESIGN, 4 Sonnet), et que faire des fichiers de `DESIGN/` ajoutés à l'index git ?
+Quelles sessions réveiller (pilote, DESIGN, 4 Sonnet), et faut-il garder dans le dépôt les fichiers de `DESIGN/` commités par la session DESIGN (c2b8bb6) ?

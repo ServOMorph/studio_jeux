@@ -1,0 +1,3 @@
+.sous-onglets{height:52px;margin:-4px 0 6px;padding:4px 5px}
+.sous-onglets button.nouveau{padding-right:66px}
+.sous-onglets button.nouveau::after{top:50%;right:6px;transform:translateY(-50%)}

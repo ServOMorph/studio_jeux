@@ -1,0 +1,236 @@
+<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><title>Maquette Versions sans défilement</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0c1c40;font-family:Arial,sans-serif;color:#011a37}
+.paper{box-sizing:border-box;width:1300px;height:760px;margin:20px;padding:12px;background:#f3e2b4;border:2px solid #bd8f47;border-radius:10px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.barre{display:flex;align-items:center;gap:10px;font-size:15px}.barre span{flex:1}
+button{font:inherit;padding:4px 12px;border:1px solid #bd8f47;border-radius:14px;background:#ffd36b;color:#011a37;cursor:pointer}
+button[disabled]{opacity:.4;cursor:default}button.on{background:#011a37;color:#ffd36b}
+.corps{flex:1;min-height:0;display:grid;grid-template-columns:300px 1fr;gap:12px}
+.rail{display:flex;flex-direction:column;gap:6px;min-height:0}
+.puces{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,44px);align-content:start;gap:5px}
+.puce{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:2px 8px;font-size:13px;overflow:hidden;white-space:nowrap;border-radius:8px}
+.puce b{font-size:12px;background:#011a37;color:#ffd36b;border-radius:9px;padding:0 6px}
+.puce.on b{background:#ffd36b;color:#011a37}
+.pager{display:flex;align-items:center;justify-content:space-between;font-size:13px}
+.detail{min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px}
+.detail h3{margin:0;font-size:20px}
+.rangee{flex:1;min-height:0;display:grid;gap:10px;grid-auto-flow:column;grid-auto-columns:1fr}
+.version{margin:0;display:flex;flex-direction:column;min-width:0;min-height:0;padding:6px;border:1px solid #bd8f47;border-radius:8px;background:#fff0c8}
+.vignette{flex:1;min-height:0;background:#17243a;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#aab;font-size:13px;overflow:hidden}
+figcaption{display:flex;flex-direction:column;font-size:14px;padding-top:4px}.muted{color:#6b5a30;font-size:12px}
+</style><body><div class="paper">
+<div class="barre"><span id="resume"></span><button id="f">Plusieurs versions seulement</button></div>
+<div class="corps"><div class="rail"><div class="puces" id="puces"></div>
+<div class="pager"><button id="pm">&#9664;</button><span id="pg"></span><button id="pp">&#9654;</button></div></div>
+<div class="detail" id="detail"></div></div></div>
+<script>
+const D={
+ "Nemo": [
+  {
+   "date": "2026-12-15T22:21:19",
+   "modele": "inconnu",
+   "dossier": "D:/ServOMorph/Anim3D/productions/20261215-222119-Nemo",
+   "glb": "D:/ServOMorph/Anim3D/productions/20261215-222119-Nemo/Nemo.glb",
+   "apercu": "D:/ServOMorph/Anim3D/productions/20261215-222119-Nemo/reference.png"
+  }
+ ],
+ "Haldor": [
+  {
+   "date": "2026-12-15T22:48:18",
+   "modele": "inconnu",
+   "dossier": "D:/ServOMorph/Anim3D/productions/20261215-224818-Haldor",
+   "glb": "D:/ServOMorph/Anim3D/productions/20261215-224818-Haldor/Haldor.glb",
+   "apercu": "D:/ServOMorph/Anim3D/productions/20261215-224818-Haldor/apercu.png"
+  }
+ ],
+ "CoupFatal": [
+  {
+   "date": "2026-12-16T13:43:57",
+   "modele": "gpt-6.3-astra",
+   "dossier": "D:/ServOMorph/Anim3D/productions/20261216-134357-CoupFatal",
+   "glb": "D:/ServOMorph/Anim3D/productions/20261216-134357-CoupFatal/CoupFatal.glb",
+   "apercu": null
+  },
+  {
+   "date": "2026-12-17T18:34:06",
+   "modele": "gpt-6.3-astra",
+   "dossier": "D:/ServOMorph/Anim3D/productions/20261217-183406-BonusCoupFatal",
+   "glb": "D:/ServOMorph/Anim3D/productions/20261217-183406-BonusCoupFatal/BonusCoupFatal.glb",
+   "apercu": "D:/ServOMorph/Anim3D/productions/20261217-183406-BonusCoupFatal/apercu_contexte.png"
+  },
+  {
+   "date": "2026-12-17T19:32:53",
+   "modele": "gpt-6.1-terra",
+   "dossier": "D:/ServOMorph/Anim3D/productions/20261217-193253-RetoucheCoupFatal",
+   "glb": "D:/ServOMorph/Anim3D/productions/20261217-193253-RetoucheCoupFatal/BonusCoupFatal.glb",
+   "apercu": "D:/ServOMorph/Anim3D/productions/20261217-193253-RetoucheCoupFatal/apercu_contexte.png"
+  }
+ ],
+ "PointsDoubles": [
+  {
+   "date": "2026-12-16T13:46:29",
+   "modele": "gpt-6.3-astra",
+   "dossier": "D:/ServOMorph/Anim3D/productions/20261216-134629-PointsDoubles",
+   "glb": "D:/ServOMorph/Anim3D/productions/20261216-134629-PointsDoubles/PointsDoubles.glb",
+   "apercu": null
+  },
+  {
+   "date": "2026-12-17T18:05:54",
+   "modele": "gpt-6.3-astra",
+   "dossier": "D:/ServOMorph/Anim3D/productions/20261217-180554-BonusPointsDoubles",
+   "glb": "D:/ServOMorph/Anim3D/productions/20261217-180554-BonusPointsDoubles/BonusPointsDoubles.glb",
+   "apercu": "D:/ServOMorph/Anim3D/productions/20261217-180554-BonusPointsDoubles/apercu_contexte.png"
+  }
+ ],
+ "Kaboom": [
+  {
+   "date": "2026-12-16T13:48:42",
+   "modele": "gpt-6.3-astra",
+   "dossier": "D:/ServOMorph/Anim3D/productions/20261216-134842-Kaboom",
+   "glb": "D:/ServOMorph/Anim3D/productions/20261216-134842-Kaboom/Kaboom.glb",
+   "apercu": null
+  },
+  {
+   "date": "2026-12-17T16:24:11",
+   "modele": "gpt-6.3-astra",
+   "dossier": "D:/ServOMorph/Anim3D/productions/20261217-162411-BonusKaboom",
+   "glb": "D:/ServOMorph/Anim3D/productions/20261217-162411-BonusKaboom/BonusKaboom.glb",
+   "apercu": "D:/ServOMorph/Anim3D/productions/20261217-162411-BonusKaboom/apercu.png"
+  },
+  {
+   "date": "2026-12-17T19:32:53",
+   "modele": "gpt-6.1-terra",
+   "dossier": "D:/ServOMorph/Anim3D/productions/20261217-193253-RetoucheKaboom",
+   "glb": "D:/ServOMorph/Anim3D/productions/20261217-193253-RetoucheKaboom/BonusKaboom.glb",
+   "apercu": "D:/ServOMorph/Anim3D/productions/20261217-193253-RetoucheKaboom/apercu_contexte.png"
+  }
+ ],
+ "CuveCulture": [
+  {
+   "date": "2026-12-16T13:50:21",
+   "modele": "gpt-6.3-astra",
+   "dossier": "D:/ServOMorph/Anim3D/productions/20261216-135021-CuveCulture",
+   "glb": "D:/ServOMorph/Anim3D/productions/20261216-135021-CuveCulture/CuveCulture.glb",
+   "apercu": null
+  }
+ ],
+ "Sorbonne": [
+  {
+   "date": "2026-12-16T13:52:49",
+   "modele": "gpt-6.3-astra",
+   "dossier": "D:/ServOMorph/Anim3D/productions/20261216-135249-Sorbonne",
+   "glb": "D:/ServOMorph/Anim3D/productions/20261216-135249-Sorbonne/Sorbonne.glb",
+   "apercu": null
+  }
+ ],
+ "BaieServeurs": [
+  {
+   "date": "2026-12-16T13:55:01",
+   "modele": "gpt-6.3-astra",
+   "dossier": "D:/ServOMorph/Anim3D/productions/20261216-135501-BaieServeurs",
+   "glb": "D:/ServOMorph/Anim3D/productions/20261216-135501-BaieServeurs/BaieServeurs.glb",
+   "apercu": null
+  }
+ ],
+ "LaboTableExamen": [
+  {
+   "date": "2026-12-16T13:57:23",
+   "modele": "gpt-6.3-astra",
+   "dossier": "D:/ServOMorph/Anim3D/productions/20261216-135723-LaboTableExamen",
+   "glb": "D:/ServOMorph/Anim3D/productions/20261216-135723-LaboTableExamen/TableExamen.glb",
+   "apercu": null
+  }
+ ],
+ "ArcheDecontamination": [
+  {
+   "date": "2026-12-16T13:59:49",
+   "modele": "gpt-6.3-astra",
+   "dossier": "D:/ServOMorph/Anim3D/productions/20261216-135949-ArcheDecontamination",
+   "glb": "D:/ServOMorph/Anim3D/productions/20261216-135949-ArcheDecontamination/Arche.glb",
+   "apercu": null
+  }
+ ],
+ "Barillet": [
+  {
+   "date": "2026-12-16T14:01:47",
+   "modele": "gpt-6.3-astra",
+   "dossier": "D:/ServOMorph/Anim3D/productions/20261216-140147-Barillet",
+   "glb": "D:/ServOMorph/Anim3D/productions/20261216-140147-Barillet/Barillet.glb",
+   "apercu": null
+  }
+ ],
+ "BarilletCouleurs": [
+  {
+   "date": "2026-12-16T14:04:18",
+   "modele": "gpt-6.3-astra",
+   "dossier": "D:/ServOMorph/Anim3D/productions/20261216-140418-BarilletCouleurs",
+   "glb": "D:/ServOMorph/Anim3D/productions/20261216-140418-BarilletCouleurs/Barillet.glb",
+   "apercu": null
+  }
+ ],
+ "Munitions": [
+  {
+   "date": "2026-12-17T17:47:53",
+   "modele": "gpt-6.3-astra",
+   "dossier": "D:/ServOMorph/Anim3D/productions/20261217-174753-BonusMunitions",
+   "glb": "D:/ServOMorph/Anim3D/productions/20261217-174753-BonusMunitions/BonusMunitions.glb",
+   "apercu": "D:/ServOMorph/Anim3D/productions/20261217-174753-BonusMunitions/apercu_contexte.png"
+  }
+ ],
+ "RoncierMures": [
+  {
+   "date": "2026-12-17T18:21:40",
+   "modele": "gpt-6.3-astra",
+   "dossier": "D:/ServOMorph/Anim3D/productions/20261217-182140-RoncierMures",
+   "glb": "D:/ServOMorph/Anim3D/productions/20261217-182140-RoncierMures/RoncierMures.glb",
+   "apercu": "D:/ServOMorph/Anim3D/productions/20261217-182140-RoncierMures/apercu_contexte.png"
+  }
+ ],
+ "Etabli": [
+  {
+   "date": "2026-12-18T00:47:26",
+   "modele": "gpt-6.1-terra",
+   "dossier": "D:/ServOMorph/Anim3D/productions/20261218-004726-CoreDiveEtabli",
+   "glb": "D:/ServOMorph/Anim3D/productions/20261218-004726-CoreDiveEtabli/CoreDiveEtabli.glb",
+   "apercu": "D:/ServOMorph/Anim3D/productions/20261218-004726-CoreDiveEtabli/apercu_contexte.png"
+  },
+  {
+   "date": "2026-12-18T00:57:26",
+   "modele": "gpt-6.3-astra",
+   "dossier": "D:/ServOMorph/Anim3D/productions/20261218-005726-RetoucheEtabli",
+   "glb": "D:/ServOMorph/Anim3D/productions/20261218-005726-RetoucheEtabli/CoreDiveEtabli.glb",
+   "apercu": "D:/ServOMorph/Anim3D/productions/20261218-005726-RetoucheEtabli/apercu_contexte.png"
+  }
+ ],
+ "ArmePistolet": [
+  {
+   "date": "2026-12-18T01:06:17",
+   "modele": "gpt-6.3-astra",
+   "dossier": "D:/ServOMorph/Anim3D/productions/20261218-010617-ArmePistolet",
+   "glb": "D:/ServOMorph/Anim3D/productions/20261218-010617-ArmePistolet/ArmePistolet.glb",
+   "apercu": "D:/ServOMorph/Anim3D/productions/20261218-010617-ArmePistolet/apercu_contexte.png"
+  }
+ ],
+ "ArmeFusil": [
+  {
+   "date": "2026-12-18T01:14:58",
+   "modele": "inconnu",
+   "dossier": "D:/ServOMorph/Anim3D/productions/20261218-011458-ArmeFusil",
+   "glb": "D:/ServOMorph/Anim3D/productions/20261218-011458-ArmeFusil/ArmeFusil.glb",
+   "apercu": "D:/ServOMorph/Anim3D/productions/20261218-011458-ArmeFusil/apercu_contexte.png"
+  }
+ ]
+};const PAR=12;let page=0,choix=null,multi=true;
+const noms=()=>Object.keys(D).filter(n=>!multi||D[n].length>1);
+const dt=s=>s?new Date(s).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'date inconnue';
+function rendre(){const N=noms();const pages=Math.max(1,Math.ceil(N.length/PAR));page=Math.min(page,pages-1);
+ if(!N.includes(choix))choix=N[0];
+ resume.textContent=Object.keys(D).length+' assets, dont '+Object.keys(D).filter(n=>D[n].length>1).length+' avec plusieurs versions';
+ f.classList.toggle('on',multi);
+ puces.innerHTML=N.slice(page*PAR,page*PAR+PAR).map(n=>'<button class="puce'+(n===choix?' on':'')+'" data-n="'+n+'">'+n+'<b>'+D[n].length+'</b></button>').join('');
+ pg.textContent=(page+1)+' / '+pages;pm.disabled=page<1;pp.disabled=page>=pages-1;
+ detail.innerHTML=choix?'<h3>'+choix+' ('+D[choix].length+' versions)</h3><div class="rangee">'+D[choix].map(v=>'<figure class="version"><div class="vignette">'+(v.apercu?'aperçu':"pas d'aperçu")+'</div><figcaption><strong>'+v.modele+'</strong><span>'+dt(v.date)+'</span><span class="muted">'+v.dossier.split('/').pop()+'</span></figcaption></figure>').join('')+'</div>':'';}
+puces.onclick=e=>{const b=e.target.closest('.puce');if(b){choix=b.dataset.n;rendre()}};
+pm.onclick=()=>{page--;rendre()};pp.onclick=()=>{page++;rendre()};
+f.onclick=()=>{multi=!multi;page=0;rendre()};rendre();
+</script></body></html>

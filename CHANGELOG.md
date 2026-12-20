@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.6 — 2026-12-20
+
+### Ajouté
+- DESIGN : mascotte qui marche sur les cartes et dossier d'intégration ; quatre icônes (Manette, Vidéos, Orchestrateur, Réglages) ; maquette de l'onglet Versions sans défilement ; en-tête uniforme et sous-onglets ; références CoreDive 3D (HUB, biomes, héros).
+
 ## v0.5 — 2026-12-18
 
 ### Ajouté

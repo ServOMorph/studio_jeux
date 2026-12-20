@@ -64,8 +64,8 @@ html:not(.ecran) .paper#assets-page{height:80vh}
 .at-versions-detail{min-width:0;min-height:0;display:flex;flex-direction:column;gap:6px;overflow:hidden}
 .at-versions h3{margin:0;font-size:max(16px,var(--mini));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #assets-page .at-versions .versions-rangee{flex:1;min-height:0;margin:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;overflow:hidden}
-#assets-page .at-versions .version{margin:0;display:flex;flex-direction:column;min-width:0;min-height:0;padding:5px;overflow:hidden;background:#fff0c8;border:1px solid #bd8f47;border-radius:7px}
-#assets-page .at-versions .vignette{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#17243a;color:#fadba4;border-radius:5px}
+#assets-page .at-versions .version{margin:0;width:auto;display:flex;flex-direction:column;min-width:0;min-height:0;padding:5px;overflow:hidden;background:#fff0c8;border:1px solid #bd8f47;border-radius:7px}
+#assets-page .at-versions .vignette{flex:1;width:auto;height:auto;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#17243a;color:#fadba4;border-radius:5px}
 #assets-page .at-versions .vignette img{width:100%;height:100%;object-fit:contain}
 #assets-page .at-versions .sans-image{padding:4px;font-size:max(12px,var(--mini));text-align:center}
 #assets-page .at-versions figcaption{display:flex;flex-direction:column;min-width:0;padding-top:4px;font-size:max(13px,var(--mini))}

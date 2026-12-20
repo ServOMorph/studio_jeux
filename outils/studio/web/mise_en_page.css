@@ -46,3 +46,21 @@
 .ecran .side button{padding:6px 0}
 /* Le libelle « Mise en page » tient sur une ligne dans le bouton etroit. */
 .side button[data-page=miseenpage] .repli{font-size:max(11px,calc(var(--mini) * .72));letter-spacing:-.4px;line-height:1.15;white-space:nowrap}
+/* Reglages visuels dans le panneau d'edition. */
+.mep-visuel{border:1px solid #c99738;border-radius:8px;padding:3px 8px 5px;margin:0 0 6px}
+.mep-visuel summary{cursor:pointer;font-weight:bold;padding:2px 0}
+.mep-visuel label{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:2px 0}
+.mep-visuel input{width:88px;font:15px Arial,sans-serif;background:#fff8e6;color:#011a37;border:1px solid #997338;border-radius:5px;padding:3px 5px}
+.mep-visuel input:disabled{opacity:.45;background:#e8dcc2}
+.mep-note{font-size:13px;line-height:1.25;margin:2px 0}
+#mep-panneau .mep-note{color:#70431a}
+/* Theme, profils, export et import dans l'onglet. */
+.mep-theme{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:4px 0}
+.mep-theme label{display:flex;align-items:center;gap:6px}
+.mep-theme input[type=color]{width:44px;height:30px;padding:1px;border:1px solid #997338;border-radius:5px;background:#fff8e6}
+.mep-theme select,.mep-profil-nom input{font:15px Arial,sans-serif;background:#fff8e6;color:#011a37;border:1px solid #997338;border-radius:5px;padding:3px 6px}
+.mep-profil-nom input{width:240px}
+.mep-profils{list-style:none;padding:0;margin:4px 0;display:flex;flex-direction:column;gap:3px}
+.mep-profils li{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mep-profils .muted{font-size:13px}
+.mep-profils button{margin-left:4px}

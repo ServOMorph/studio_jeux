@@ -113,8 +113,8 @@ function listeVersions() {
   if (!visibles.length) return resume + '<p class="muted">Aucun asset avec plusieurs versions.</p>';
   const pages = Math.max(1, Math.ceil(visibles.length / VERSIONS_PAR_PAGE));
   e.versionPage = Math.max(1, Math.min(e.versionPage, pages));
-  if (!visibles.some(a => a.nom === e.versionAsset)) e.versionAsset = visibles[0].nom;
   const debut = (e.versionPage - 1) * VERSIONS_PAR_PAGE;
+  if (!visibles.some(a => a.nom === e.versionAsset)) e.versionAsset = visibles[debut].nom;
   const puces = visibles.slice(debut, debut + VERSIONS_PAR_PAGE).map(a => {
     const active = a.nom === e.versionAsset;
     return `<button type="button" class="at-versions-puce${active ? ' on' : ''}" data-at="version-asset" data-nom="${echapper(a.nom)}" aria-pressed="${active}">`
@@ -465,7 +465,7 @@ async function agirAsset(cible) {
       etatAssets.donnees = null; afficherAssets(); await lireAssets(true); break;
     case 'page': etatAssets.page += Number(d.pas); if (etatAssets.categorie === 'variantes') afficherAssets(); else await lireAssets(); break;
     case 'version-asset': etatAssets.versionAsset = d.nom; afficherAssets(); break;
-    case 'version-page': etatAssets.versionPage += Number(d.pas); afficherAssets(); break;
+    case 'version-page': etatAssets.versionPage += Number(d.pas); etatAssets.versionAsset = null; afficherAssets(); break;
     case 'version-filtre': etatAssets.versionMulti = !etatAssets.versionMulti; etatAssets.versionPage = 1; afficherAssets(); break;
     case 'ouvrir': await ouvrir(etatAssets.donnees.elements.find(a => a.id === d.id)); break;
     case 'variante': {

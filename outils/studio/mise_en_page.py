@@ -2,6 +2,7 @@
 import json
 import re
 import threading
+from datetime import datetime
 from pathlib import Path
 
 from flask import Blueprint, Flask, jsonify, request
@@ -113,10 +114,32 @@ COULEURS = ("creme", "encre", "or")
 COULEUR = re.compile(r"#[0-9a-fA-F]{6}")
 POLICES = ("Georgia", "Arial", "Verdana", "Trebuchet MS", "Times New Roman", "Palatino Linotype")
 PORTEES = ("objet", "ecran", "tout")
+PROFILS_MAX = 20
+NOM_PROFIL_MAX = 60
 
 
 class Inconnu(Exception):
     pass
+
+
+class Illisible(Exception):
+    pass
+
+
+def _nom_profil(valeur) -> str:
+    if not isinstance(valeur, str) or not valeur.strip():
+        raise ValueError("Nom de profil vide.")
+    if len(valeur) > NOM_PROFIL_MAX:
+        raise ValueError(f"Nom de profil : {NOM_PROFIL_MAX} caractères au plus.")
+    if any(ord(caractere) < 32 or ord(caractere) == 127 for caractere in valeur):
+        raise ValueError("Nom de profil : caractère de contrôle interdit.")
+    return valeur
+
+
+def _corps_nom(corps) -> str:
+    if not isinstance(corps, dict) or set(corps) != {"nom"}:
+        raise ValueError("Demande invalide.")
+    return _nom_profil(corps.get("nom"))
 
 
 def objets(ecran: str) -> dict[str, dict]:
@@ -212,6 +235,7 @@ def valider(valeur) -> dict:
 class MiseEnPage:
     def __init__(self, donnees: Path):
         self.fichier = Path(donnees) / "mise_en_page.json"
+        self.fichier_profils = Path(donnees) / "mise_en_page_profils.json"
         self.verrou = threading.RLock()
 
     def etat(self) -> tuple[dict, str]:
@@ -250,6 +274,75 @@ class MiseEnPage:
                 document["ecrans"].get(ecran, {}).pop(objet, None)
             return self.ecrire(document)
 
+    def _lire_profils(self) -> dict:
+        try:
+            texte = self.fichier_profils.read_text(encoding="utf-8-sig")
+        except FileNotFoundError:
+            return {}
+        except OSError as erreur:
+            raise Illisible("Profils illisibles.") from erreur
+        try:
+            valeur = json.loads(texte)
+        except (ValueError, RecursionError) as erreur:
+            raise Illisible("Profils illisibles.") from erreur
+        if not isinstance(valeur, dict):
+            raise Illisible("Profils illisibles.")
+        for nom, profil in valeur.items():
+            try:
+                _nom_profil(nom)
+            except ValueError as erreur:
+                raise Illisible("Profils illisibles.") from erreur
+            if not isinstance(profil, dict) or set(profil) != {"date", "ecrans", "theme"}:
+                raise Illisible("Profils illisibles.")
+            if not isinstance(profil["date"], str):
+                raise Illisible("Profils illisibles.")
+            try:
+                valider({"version": 1, "ecrans": profil["ecrans"], "theme": profil["theme"]})
+            except ValueError as erreur:
+                raise Illisible("Profils illisibles.") from erreur
+        return valeur
+
+    def lister_profils(self) -> list[dict]:
+        with self.verrou:
+            profils = self._lire_profils()
+            return [{"nom": nom, "date": profils[nom]["date"]} for nom in sorted(profils, key=str.casefold)]
+
+    def enregistrer_profil(self, nom) -> dict:
+        nom = _nom_profil(nom)
+        with self.verrou:
+            profils = self._lire_profils()
+            if nom not in profils and len(profils) >= PROFILS_MAX:
+                raise ValueError(f"{PROFILS_MAX} profils au plus.")
+            document, erreur = self.etat()
+            if erreur:
+                raise ValueError("Réglages illisibles : enregistrez d'abord un document valide.")
+            date = datetime.now().isoformat(timespec="seconds")
+            profils[nom] = {"date": date, "ecrans": document["ecrans"], "theme": document["theme"]}
+            ecrire_json(self.fichier_profils, profils)
+            return {"nom": nom, "date": date}
+
+    def charger_profil(self, nom) -> dict:
+        nom = _nom_profil(nom)
+        with self.verrou:
+            profils = self._lire_profils()
+            if nom not in profils:
+                raise Inconnu("Profil inconnu.")
+            profil = profils[nom]
+            try:
+                document = valider({"version": 1, "ecrans": profil["ecrans"], "theme": profil["theme"]})
+            except ValueError as erreur:
+                raise Illisible("Profils illisibles.") from erreur
+            return self.ecrire(document)
+
+    def supprimer_profil(self, nom) -> None:
+        nom = _nom_profil(nom)
+        with self.verrou:
+            profils = self._lire_profils()
+            if nom not in profils:
+                raise Inconnu("Profil inconnu.")
+            del profils[nom]
+            ecrire_json(self.fichier_profils, profils)
+
 
 def brancher_mise_en_page(app: Flask, donnees: Path) -> None:
     """A appeler apres la creation de l'application : les controles Host et Origin restent ceux de l'application."""
@@ -264,7 +357,8 @@ def brancher_mise_en_page(app: Flask, donnees: Path) -> None:
         reglages, erreur = mise_en_page.etat()
         corps = {
             "reglages": reglages,
-            "catalogue": {"ecrans": EDITABLES, "communs": COMMUNS, "propres": PROPRES, "entete": list(OBJETS_ENTETE)},
+            "catalogue": {"ecrans": EDITABLES, "communs": COMMUNS, "propres": PROPRES, "entete": list(OBJETS_ENTETE),
+                          "polices": list(POLICES)},
             "bornes": BORNES,
         }
         if erreur:
@@ -295,5 +389,65 @@ def brancher_mise_en_page(app: Flask, donnees: Path) -> None:
         except OSError as erreur:
             return echec(erreur)
         return jsonify(ok=True, reglages=reglages)
+
+    @routes.get("/api/mise_en_page/profils")
+    def lister_profils():
+        try:
+            return jsonify(mise_en_page.lister_profils())
+        except Illisible as erreur:
+            return jsonify(erreur=str(erreur)), 500
+        except OSError as erreur:
+            return echec(erreur)
+
+    @routes.post("/api/mise_en_page/profils")
+    def enregistrer_profil():
+        try:
+            corps = request.get_json(silent=True)
+            if not isinstance(corps, dict) or set(corps) != {"nom"}:
+                raise ValueError("Demande invalide.")
+            profil = mise_en_page.enregistrer_profil(corps["nom"])
+        except ValueError as erreur:
+            return jsonify(erreur=str(erreur)), 400
+        except Illisible as erreur:
+            return jsonify(erreur=str(erreur)), 500
+        except OSError as erreur:
+            return echec(erreur)
+        return jsonify(ok=True, **profil), 201
+
+    @routes.post("/api/mise_en_page/profils/charger")
+    def charger_profil():
+        try:
+            nom = _corps_nom(request.get_json(silent=True))
+        except ValueError as erreur:
+            return jsonify(erreur=str(erreur)), 400
+        try:
+            reglages = mise_en_page.charger_profil(nom)
+        except Inconnu as erreur:
+            return jsonify(erreur=str(erreur)), 404
+        except ValueError as erreur:
+            return jsonify(erreur=str(erreur)), 400
+        except Illisible as erreur:
+            return jsonify(erreur=str(erreur)), 500
+        except OSError as erreur:
+            return echec(erreur)
+        return jsonify(reglages=reglages)
+
+    @routes.post("/api/mise_en_page/profils/supprimer")
+    def supprimer_profil():
+        try:
+            nom = _corps_nom(request.get_json(silent=True))
+        except ValueError as erreur:
+            return jsonify(erreur=str(erreur)), 400
+        try:
+            mise_en_page.supprimer_profil(nom)
+        except Inconnu as erreur:
+            return jsonify(erreur=str(erreur)), 404
+        except ValueError as erreur:
+            return jsonify(erreur=str(erreur)), 400
+        except Illisible as erreur:
+            return jsonify(erreur=str(erreur)), 500
+        except OSError as erreur:
+            return echec(erreur)
+        return jsonify(ok=True)
 
     app.register_blueprint(routes)

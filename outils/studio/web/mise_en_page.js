@@ -7,6 +7,9 @@ const miseEnPage = (() => {
   const HISTORIQUE_MAX = 100;
   const PAS_GRILLE = 10;
   const SEUIL_AIMANT = 6;
+  const COULEURS_THEME = [['creme', 'Crème'], ['encre', 'Encre'], ['or', 'Or']];
+  const LIBELLES_VISUELS = { texte: 'Taille du texte', marge: 'Marge intérieure', coins: 'Coins arrondis', opacite: 'Opacité' };
+  const VALEURS_VISUELLES = { texte: 'Taille du texte (px)', marge: 'Marge intérieure (px)', coins: 'Coins arrondis (px)', opacite: 'Opacité' };
 
   let catalogue = null;
   let bornes = null;
@@ -17,8 +20,21 @@ const miseEnPage = (() => {
   let confirmation = false;
   let messagePage = '';
   let relance = 0;
+  let profils = [];
+  let erreurProfils = '';
+  let profilNom = '';
+  let profilASupprimer = null;
+  let importEnAttente = null;
 
   const application = document.querySelector('.app');
+  const defautsTheme = (() => {
+    const style = getComputedStyle(document.documentElement);
+    const lire = (variable, repli) => {
+      const valeur = style.getPropertyValue(variable).trim();
+      return /^#[0-9a-f]{6}$/i.test(valeur) ? valeur.toLowerCase() : repli;
+    };
+    return { creme: lire('--cream', '#fadba4'), encre: lire('--ink', '#011a37'), or: lire('--gold', '#f8b521') };
+  })();
   const feuille = document.createElement('style');
   feuille.id = 'mep-regles';
   document.head.append(feuille);
@@ -36,6 +52,10 @@ const miseEnPage = (() => {
   };
   const nomDe = id => objetsDe(edition?.ecran || vue.page)[id]?.nom || id;
   const copie = v => JSON.parse(JSON.stringify(v));
+  const ecransCibles = id => {
+    if (!catalogue || !edition) return [];
+    return Object.keys(catalogue.ecrans).filter(e => e !== edition.ecran && e !== ENTETE && objetsDe(e)[id]);
+  };
 
   function nombre(champ, valeur) {
     const [minimum, maximum] = bornes[champ];
@@ -91,10 +111,40 @@ const miseEnPage = (() => {
 
   function reglesTheme(theme) {
     const variables = [['creme', '--cream'], ['encre', '--ink'], ['or', '--gold']]
-      .filter(([cle]) => /^#[0-9a-f]{6}$/.test(theme[cle] || ''))
-      .map(([cle, variable]) => `${variable}:${theme[cle]}`);
-    const police = /^[A-Za-z ]+$/.test(theme.police || '') ? `html.ecran body{font-family:"${theme.police}"!important}` : '';
+      .filter(([cle]) => /^#[0-9a-f]{6}$/i.test(theme[cle] || ''))
+      .map(([cle, variable]) => `${variable}:${theme[cle].toLowerCase()}`);
+    const polices = catalogue?.polices || [];
+    const police = polices.includes(theme.police)
+      ? `html.ecran body{font-family:"${theme.police}",serif!important}` : '';
     return (variables.length ? `html.ecran{${variables.join(';')}}` : '') + police;
+  }
+
+  function arrondir(champ, valeur) {
+    const decimales = bornes[champ][2] || 0;
+    const facteur = 10 ** decimales;
+    return decimales ? Math.round(valeur * facteur) / facteur : valeur;
+  }
+
+  function valeurCalculee(id, champ) {
+    const element = elementDe(id);
+    if (!element) return '';
+    const style = getComputedStyle(element);
+    const lire = texte => {
+      const valeur = parseFloat(texte);
+      return Number.isFinite(valeur) ? valeur : '';
+    };
+    if (champ === 'texte') return lire(style.fontSize);
+    if (champ === 'marge') return lire(style.paddingLeft);
+    if (champ === 'coins') return lire(style.borderTopLeftRadius);
+    if (champ === 'opacite') return lire(style.opacity);
+    return '';
+  }
+
+  function coinsSansEffet(id) {
+    const element = elementDe(id);
+    if (!element) return false;
+    const source = getComputedStyle(element).borderImageSource;
+    return Boolean(source) && source !== 'none';
   }
 
   function appliquer(paginer = true) {
@@ -313,7 +363,7 @@ const miseEnPage = (() => {
     if (!catalogue || edition) return;
     if (!grand()) { messagePage = 'Fenêtre trop petite : 1100 × 560 au minimum.'; dessinerPage(); return; }
     document.activeElement?.blur();
-    edition = { ecran, choisi: null, historique: [], refaire: [], gauche: false, sortie: false, message: '', glisse: null, cadres: new Map(), magnetisme: true };
+    edition = { ecran, choisi: null, historique: [], refaire: [], gauche: false, sortie: false, message: '', glisse: null, cadres: new Map(), magnetisme: true, visuelOuvert: true };
     monter();
   }
 
@@ -351,6 +401,9 @@ const miseEnPage = (() => {
     edition.calque.addEventListener('pointercancel', lacher);
     edition.panneau.addEventListener('click', clicPanneau);
     edition.panneau.addEventListener('change', changementPanneau);
+    edition.panneau.addEventListener('toggle', e => {
+      if (e.target.classList?.contains('mep-visuel')) edition.visuelOuvert = e.target.open;
+    }, true);
     dessinerPanneau();
     suivre();
   }
@@ -579,6 +632,17 @@ const miseEnPage = (() => {
     const regles = reglages.ecrans[edition.ecran] || {};
     const choisi = edition.choisi;
     const r = choisi ? regles[choisi] || {} : {};
+    const declaration = choisi ? objetsDe(edition.ecran)[choisi] : null;
+    const estVisuel = Boolean(declaration?.visuel);
+    const coinsGrise = Boolean(choisi && coinsSansEffet(choisi));
+    const ciblesCommunes = choisi ? ecransCibles(choisi) : [];
+    const champVisuel = (champ, desactive = false, note = '') => {
+      const [minimum, maximum, decimales] = bornes[champ];
+      const valeur = r[champ] ?? valeurCalculee(choisi, champ);
+      const affichage = Number.isFinite(Number(valeur)) && valeur !== '' ? Number(Number(valeur).toFixed(decimales)) : '';
+      return `<label>${VALEURS_VISUELLES[champ]}<input type="number" min="${minimum}" max="${maximum}" step="${champ === 'opacite' ? 0.05 : 1}" data-visuel="${champ}" data-cle="visuel-${champ}" value="${affichage}" ${desactive ? 'disabled' : ''}></label>`
+        + (note ? `<p class="mep-note">${note}</p>` : '');
+    };
     p.classList.toggle('a-gauche', edition.gauche);
     p.innerHTML = `<h2>${echapper(catalogue.ecrans[edition.ecran])}</h2>`
       + `<label class="mep-ecran">Écran<select data-mep-ecran data-cle="ecran">${Object.entries(catalogue.ecrans).map(([cle, nom]) =>
@@ -598,10 +662,19 @@ const miseEnPage = (() => {
           + `<label>Valeur<input type="number" min="${bornes.pile[0]}" max="${bornes.pile[1]}" step="1" data-pile data-cle="pile" value="${r.pile ?? ''}"></label></div>`
           + '</div>'
         : '')
+      + (estVisuel
+        ? `<details class="mep-visuel" ${edition.visuelOuvert !== false ? 'open' : ''}><summary>Visuel</summary>`
+          + champVisuel('texte')
+          + champVisuel('marge')
+          + champVisuel('coins', coinsGrise, coinsGrise ? 'Sans effet : ce cadre est dessiné par une image (border-image).' : '')
+          + champVisuel('opacite')
+          + '</details>'
+        : '')
       + `<p class="mep-magnetisme"><label><input type="checkbox" data-mep-magnetisme data-cle="magnetisme" ${edition.magnetisme ? 'checked' : ''}> Magnétisme</label> <span class="muted">Alt : désactiver pendant le glisser.</span></p>`
       + '<div class="mep-actions">'
       + bouton('annuler', 'Annuler', !edition.historique.length) + bouton('refaire', 'Refaire', !edition.refaire.length)
       + bouton('objet', 'Réinitialiser l\'objet', !regles[edition.choisi]) + bouton('ecran', 'Réinitialiser l\'écran', !Object.keys(regles).length)
+      + (choisi && ciblesCommunes.length ? bouton('tous-ecrans', 'Appliquer à tous les écrans', !regles[choisi]) : '')
       + bouton('enregistrer', 'Enregistrer', !modifie()) + bouton('cote', 'Changer de côté') + bouton('terminer', 'Terminer')
       + '</div>'
       + '<p class="mep-aide">Flèches : 1 px (Maj : 10). Alt : taille. Tab : objet. Entrée : valeurs. Suppr : réinitialiser. Ctrl+Z / Y. Ctrl+S. Échap : terminer.</p>';
@@ -620,6 +693,7 @@ const miseEnPage = (() => {
     else if (action === 'cote') { edition.gauche = !edition.gauche; dessinerPanneau(); }
     else if (action === 'devant') empiler('devant');
     else if (action === 'derriere') empiler('derriere');
+    else if (action === 'tous-ecrans') appliquerTousEcrans();
     else if (action === 'terminer') terminer();
     else if (action === 'sortie-continuer') { edition.sortie = false; dessinerPanneau(); }
     else if (action === 'sortie-abandonner') abandonner();
@@ -666,12 +740,63 @@ const miseEnPage = (() => {
     operation(() => { reglage(edition.choisi).pile = valeur; appliquer(); });
   }
 
+  function changerVisuel(champ, valeur) {
+    if (!edition.choisi) return;
+    if (valeur === '') {
+      operation(() => {
+        const r = reglage(edition.choisi);
+        delete r[champ];
+        nettoyer();
+        appliquer();
+        dire('Réglage visuel retiré.');
+      });
+      return;
+    }
+    const nombreValeur = Number(valeur);
+    if (!Number.isFinite(nombreValeur) || !nombre(champ, nombreValeur)) {
+      dire(`${LIBELLES_VISUELS[champ]} hors bornes (${bornes[champ][0]} à ${bornes[champ][1]}).`);
+      dessinerPanneau();
+      return;
+    }
+    operation(() => {
+      reglage(edition.choisi)[champ] = arrondir(champ, nombreValeur);
+      appliquer();
+      dire('');
+    });
+  }
+
+  function appliquerTousEcrans() {
+    if (!edition.choisi) return;
+    const id = edition.choisi;
+    const source = reglages.ecrans[edition.ecran]?.[id];
+    if (!source) { dire('Aucun réglage à recopier.'); return; }
+    const cibles = ecransCibles(id);
+    if (!cibles.length) { dire('Objet présent sur un seul écran.'); return; }
+    const autre = id === 'barre' ? 'contenu' : id === 'contenu' ? 'barre' : null;
+    if (source.masque && autre) {
+      const conflit = cibles.find(e => reglages.ecrans[e]?.[autre]?.masque === true);
+      if (conflit) {
+        dire(`Impossible de masquer la barre et le contenu ensemble sur « ${catalogue.ecrans[conflit]} ».`);
+        dessinerPanneau();
+        return;
+      }
+    }
+    operation(() => {
+      for (const cible of cibles) {
+        (reglages.ecrans[cible] ||= {})[id] = copie(source);
+      }
+      appliquer();
+      dire(`Réglage recopié sur ${cibles.length} écran${cibles.length > 1 ? 's' : ''}.`);
+    });
+  }
+
   function changementPanneau(e) {
     const t = e.target;
     if (t.matches('[data-mep-ecran]')) { changerEcran(t.value); return; }
     if (t.matches('[data-mep-magnetisme]')) { edition.magnetisme = t.checked; return; }
     if (t.matches('[data-mep-masque]')) { basculerMasque(t.checked); return; }
     if (t.dataset.pile !== undefined) { changerPile(Number(t.value)); return; }
+    if (t.dataset.visuel !== undefined) { changerVisuel(t.dataset.visuel, t.value); return; }
     const champ = t.dataset.champ;
     if (!champ || !edition.choisi) return;
     const valeur = Number(t.value);
@@ -742,13 +867,21 @@ const miseEnPage = (() => {
     return '<article class="paper" id="mep-page"><h1>Mise en page</h1><div id="mep-corps"><p>Lecture en cours.</p></div></article>';
   }
 
+  function majThemeEtat() {
+    const zone = document.querySelector('[data-theme-etat]');
+    if (zone) zone.textContent = modifie() ? 'Thème non enregistré.' : '';
+  }
+
   function dessinerPage() {
     const corps = document.getElementById('mep-corps');
     if (!corps || !catalogue) return;
     const actif = corps.contains(document.activeElement) ? document.activeElement.dataset.cle : '';
-    const bouton = (action, libelle, ecran = '') => `<button type="button" class="action" data-mep="${action}" data-ecran-mep="${ecran}" data-cle="${action}-${ecran}">${libelle}</button>`;
+    const bouton = (action, libelle, ecran = '') => `<button type="button" class="action" data-mep="${action}" data-ecran-mep="${echapper(ecran)}" data-cle="${action}-${echapper(ecran)}">${libelle}</button>`;
+    const boutonProfil = (action, libelle, nom) => `<button type="button" class="action" data-mep="${action}" data-nom="${echapper(nom)}" data-cle="${action}-${echapper(nom)}">${libelle}</button>`;
     const regles = Object.keys(catalogue.ecrans).filter(e => reglages.ecrans[e]);
     const message = messagePage || erreurLecture;
+    const theme = reglages.theme || {};
+    const polices = catalogue.polices || [];
     corps.innerHTML = (message ? `<p class="notice" role="status">${echapper(message)}</p>` : '')
       + '<section><h2>Écran à modifier</h2><p class="muted">Sans réglage, l\'application reste telle quelle. La place libérée par un objet réduit reste vide.</p><p>'
       + Object.entries(catalogue.ecrans).map(([cle, nom]) => {
@@ -762,8 +895,37 @@ const miseEnPage = (() => {
       + (confirmation
         ? `<div class="box"><p>Effacer les réglages de tous les écrans ?</p>${bouton('tout-oui', 'Confirmer')}${bouton('tout-non', 'Annuler')}</div>`
         : `<p>${bouton('tout', 'Tout réinitialiser')}</p>`)
+      + '</section>'
+      + '<section><h2>Thème</h2>'
+      + '<p class="muted">Le thème agit par les variables CSS existantes (--cream, --ink, --gold) et la police du corps. Les couleurs écrites en dur dans style.css (fond, cadres, images) ne changent pas ; --gold n\'est utilisée nulle part dans style.css.</p>'
+      + '<div class="mep-theme">'
+      + COULEURS_THEME.map(([cle, libelle]) =>
+        `<label>${libelle}<input type="color" data-theme-couleur="${cle}" data-cle="theme-${cle}" value="${theme[cle] || defautsTheme[cle]}"></label>`).join('')
+      + `<label>Police<select data-theme-police data-cle="theme-police"><option value="">Par défaut</option>${polices.map(p =>
+        `<option value="${echapper(p)}" ${theme.police === p ? 'selected' : ''}>${echapper(p)}</option>`).join('')}</select></label>`
+      + '</div>'
+      + `<p class="muted" data-theme-etat>${modifie() ? 'Thème non enregistré.' : ''}</p>`
+      + `<p>${bouton('theme-enregistrer', 'Enregistrer le thème')}</p>`
+      + '</section>'
+      + '<section><h2>Profils</h2>'
+      + `<p class="mep-profil-nom"><label>Nom<input type="text" maxlength="60" data-mep-profil-nom data-cle="profil-nom" value="${echapper(profilNom)}"></label> ${bouton('profil-enregistrer', 'Enregistrer sous')}</p>`
+      + (erreurProfils ? `<p class="notice">${echapper(erreurProfils)}</p>` : '')
+      + (profils.length
+        ? '<ul class="mep-profils">' + profils.map(p =>
+          `<li><span>${echapper(p.nom)} <span class="muted">${echapper(p.date || '')}</span></span><span>${boutonProfil('profil-charger', 'Charger', p.nom)}${boutonProfil('profil-supprimer', 'Supprimer', p.nom)}</span></li>`).join('') + '</ul>'
+        : '<p>Aucun profil enregistré.</p>')
+      + (profilASupprimer !== null
+        ? `<div class="box"><p>Supprimer le profil « ${echapper(profilASupprimer)} » ?</p>${bouton('profil-supprimer-oui', 'Confirmer')}${bouton('profil-supprimer-non', 'Annuler')}</div>`
+        : '')
+      + '</section>'
+      + '<section><h2>Export et import</h2>'
+      + `<p>${bouton('exporter', 'Exporter le document')}</p>`
+      + '<p><label>Importer un fichier JSON <input type="file" accept="application/json,.json" data-mep-import data-cle="import"></label></p>'
+      + (importEnAttente
+        ? `<div class="box"><p>Remplacer tous les réglages par le fichier « ${echapper(importEnAttente.nom)} » ?</p>${bouton('import-oui', 'Confirmer')}${bouton('import-non', 'Annuler')}</div>`
+        : '')
       + '</section>';
-    if (actif) corps.querySelector(`[data-cle="${actif}"]`)?.focus();
+    if (actif) [...corps.querySelectorAll('[data-cle]')].find(n => n.dataset.cle === actif)?.focus();
   }
 
   async function reinitialiser(corps) {
@@ -779,14 +941,116 @@ const miseEnPage = (() => {
     dessinerPage();
   }
 
+  async function chargerProfils() {
+    try {
+      const recu = await lireJson('/api/mise_en_page/profils');
+      profils = Array.isArray(recu) ? recu : [];
+      erreurProfils = '';
+    } catch (erreur) {
+      profils = [];
+      erreurProfils = `Profils indisponibles : ${erreur.message}`;
+    }
+  }
+
+  async function enregistrerTheme() {
+    try {
+      const recu = (await envoyer('/api/mise_en_page', reglages)).reglages;
+      reglages = recu;
+      enregistres = instantane();
+      erreurLecture = '';
+      appliquer();
+      messagePage = 'Thème enregistré.';
+    } catch (erreur) {
+      messagePage = erreur.message;
+    }
+    dessinerPage();
+  }
+
+  async function enregistrerProfil() {
+    const champ = document.querySelector('#mep-page [data-mep-profil-nom]');
+    const nom = champ ? champ.value : profilNom;
+    profilNom = nom;
+    try {
+      await envoyer('/api/mise_en_page/profils', { nom });
+      profilNom = '';
+      profilASupprimer = null;
+      await chargerProfils();
+      messagePage = `Profil « ${nom} » enregistré.`;
+    } catch (erreur) {
+      messagePage = erreur.message;
+    }
+    dessinerPage();
+  }
+
+  async function chargerProfil(nom) {
+    try {
+      reglages = (await envoyer('/api/mise_en_page/profils/charger', { nom })).reglages;
+      enregistres = instantane();
+      erreurLecture = '';
+      appliquer();
+      messagePage = `Profil « ${nom} » chargé.`;
+    } catch (erreur) {
+      messagePage = `Chargement refusé : ${erreur.message}`;
+    }
+    dessinerPage();
+  }
+
+  async function supprimerProfil(nom) {
+    if (nom === null || nom === undefined) return;
+    try {
+      await envoyer('/api/mise_en_page/profils/supprimer', { nom });
+      await chargerProfils();
+      messagePage = `Profil « ${nom} » supprimé.`;
+    } catch (erreur) {
+      messagePage = `Suppression refusée : ${erreur.message}`;
+    }
+    dessinerPage();
+  }
+
+  function exporter() {
+    const blob = new Blob([JSON.stringify(reglages, null, '\t')], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'mise_en_page.json';
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+
+  async function importer() {
+    const attente = importEnAttente;
+    if (!attente) return;
+    importEnAttente = null;
+    try {
+      const reponse = await fetch('/api/mise_en_page', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: attente.texte
+      });
+      const corps = await reponse.json().catch(() => ({}));
+      if (!reponse.ok) throw new Error(corps.erreur || `Erreur ${reponse.status}`);
+      reglages = corps.reglages;
+      enregistres = instantane();
+      erreurLecture = '';
+      appliquer();
+      messagePage = 'Import effectué.';
+    } catch (erreur) {
+      messagePage = `Import refusé : ${erreur.message}`;
+    }
+    dessinerPage();
+  }
+
   async function chargerPage() {
     messagePage = '';
     confirmation = false;
+    profilASupprimer = null;
+    importEnAttente = null;
     try {
       await lire();
     } catch (erreur) {
       messagePage = `Réglages indisponibles : ${erreur.message}`;
     }
+    await chargerProfils();
     dessinerPage();
   }
 
@@ -795,12 +1059,61 @@ const miseEnPage = (() => {
     if (!cible) return;
     const action = cible.dataset.mep;
     const ecran = cible.dataset.ecranMep;
+    const nom = cible.dataset.nom;
     messagePage = '';
     if (action === 'modifier') entrer(ecran);
     else if (action === 'oublier') reinitialiser({ portee: 'ecran', ecran });
     else if (action === 'tout') { confirmation = true; dessinerPage(); }
     else if (action === 'tout-non') { confirmation = false; dessinerPage(); }
     else if (action === 'tout-oui') { confirmation = false; reinitialiser({ portee: 'tout' }); }
+    else if (action === 'theme-enregistrer') enregistrerTheme();
+    else if (action === 'profil-enregistrer') enregistrerProfil();
+    else if (action === 'profil-charger') chargerProfil(nom);
+    else if (action === 'profil-supprimer') { profilASupprimer = nom; dessinerPage(); }
+    else if (action === 'profil-supprimer-non') { profilASupprimer = null; dessinerPage(); }
+    else if (action === 'profil-supprimer-oui') {
+      const aSupprimer = profilASupprimer;
+      profilASupprimer = null;
+      supprimerProfil(aSupprimer);
+    } else if (action === 'exporter') exporter();
+    else if (action === 'import-non') { importEnAttente = null; dessinerPage(); }
+    else if (action === 'import-oui') importer();
+  });
+
+  contenu.addEventListener('input', e => {
+    if (e.target.matches('[data-mep-profil-nom]')) profilNom = e.target.value;
+  });
+
+  contenu.addEventListener('change', e => {
+    const t = e.target;
+    if (t.matches('[data-theme-couleur]')) {
+      if (!/^#[0-9a-f]{6}$/i.test(t.value)) return;
+      (reglages.theme ||= {})[t.dataset.themeCouleur] = t.value.toLowerCase();
+      appliquer();
+      majThemeEtat();
+      return;
+    }
+    if (t.matches('[data-theme-police]')) {
+      reglages.theme ||= {};
+      if (t.value === '') delete reglages.theme.police;
+      else if ((catalogue.polices || []).includes(t.value)) reglages.theme.police = t.value;
+      else { dessinerPage(); return; }
+      appliquer();
+      majThemeEtat();
+      return;
+    }
+    if (t.matches('[data-mep-import]')) {
+      const fichier = t.files && t.files[0];
+      if (!fichier) return;
+      fichier.text().then(texte => {
+        importEnAttente = { nom: fichier.name || 'fichier', texte };
+        messagePage = '';
+        dessinerPage();
+      }).catch(erreur => {
+        messagePage = `Lecture impossible : ${erreur.message}`;
+        dessinerPage();
+      });
+    }
   });
 
   addEventListener('keydown', clavier, true);

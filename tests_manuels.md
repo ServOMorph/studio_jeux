@@ -249,5 +249,25 @@ Appuyer sur F5.
 - Menu latéral : le groupe « Réglages » montre une icône (engrenage et clé), dans le même style que les quatre autres ; elle reste lisible quand le groupe est actif.
 - Création, Assets : un cinquième onglet « Versions » apparaît après « Mes variantes ».
 - Onglet Versions : les assets s'affichent avec leurs versions côte à côte, la date et le modèle sous chaque vignette ; « Actualiser » relit la liste.
-- Aucun défilement : la liste tient dans la zone de l'Atelier ; sinon le noter (la zone défile à l'intérieur quand la liste est longue).
+- Onglet Versions : rail de puces à gauche (nom et nombre de versions), un seul asset affiché, ses cartes se partagent toute la largeur ; « Plusieurs versions seulement » filtre le rail ; les flèches changent de page et affichent le premier asset de la page.
+- Aucun défilement dans l'onglet Versions.
+- À juger : les aperçus de CoupFatal sont presque noirs (un point rouge au centre) ; dire si l'aperçu fourni par DESIGN est à refaire.
 - Les onglets 3D, 2D, Sons et Mes variantes fonctionnent comme avant.
+
+## C-Studio : clip promo avec musique (2026-12-20)
+
+- Création, Vidéos : `c-studio_promo_v1_musique.mp4` est en haut de la liste (25,6 s) ; le lire avec le son.
+- Attendu : la musique démarre avec l'image, volume correct, fondu sur la dernière seconde et demie.
+- À juger : la musique convient-elle au clip (montée telle quelle, sans calage sur les plans) ; garder ou retirer le brouillon muet de la liste.
+- Chat : le bouton « Demander à la session » n'est plus grisé quand la session écoute ; envoyer une demande et constater qu'elle arrive.
+
+## C-Studio : Mise en page, thème, profils et réglages visuels (2026-12-20)
+
+Appuyer sur F5. Réglages, « Mise en page ».
+- Section « Thème » : changer une couleur ou la police, l'effet se voit tout de suite ; « Enregistrer le thème » le garde après F5. À savoir : seuls le texte clair, l'encre des cadres et la police changent, les fonds et cadres peints restent tels quels.
+- Section « Profils » : donner un nom, « Enregistrer sous » ; « Charger » remet les réglages du profil ; « Supprimer » demande une confirmation.
+- Section « Export et import » : « Exporter le document » télécharge un fichier ; le réimporter demande une confirmation ; un fichier quelconque est refusé avec un message.
+- « Écran à modifier », Jeux, choisir « Chat » : section « Visuel » (taille du texte, marge, opacité ; « Coins arrondis » grisé avec son explication) ; « Appliquer à tous les écrans » recopie le réglage du chat sur les autres écrans.
+- Aucun défilement dans l'onglet ni dans le panneau.
+- Vérifié à ce jour : navigateur invisible seulement (thème, profil enregistré, opacité) ; charger et supprimer un profil, export, import et « Appliquer à tous les écrans » jamais essayés.
+- Pour tout annuler : « Tout réinitialiser ».

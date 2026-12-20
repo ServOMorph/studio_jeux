@@ -16,6 +16,8 @@ Trois moments doivent marquer : le clip, un jeu lancé depuis le studio et joué
 4. Manette branchée et reconnue (onglet Manette), son du PC réglé, clip chargé dans l'onglet Vidéos.
 5. Écran principal : C-Studio en plein écran, onglet Jeux. Écran 3 : libre, les jeux s'y ouvrent.
 6. Fermer tout ce qui peut afficher une notification personnelle.
+7. Demander à la session « Studio Jeux » d'écouter le chat (`python outils/studio/chat_session.py attendre`) : sans elle, le bouton « Demander à la session » reste grisé et l'étape de la demande en direct tombe (bilan E9, accroc 2).
+8. Carte graphique libre : aucun détenteur chez VertIA (`creation_llm` arrêté ou verrou rendu), sinon « Lancer » attend à l'étape 1 ou 2 (bilan E9, accroc 4).
 
 ## Déroulé
 
@@ -43,6 +45,9 @@ Ensuite, temps libre : Ponganoid, Jeu pour Nino (2D), l'onglet Consoles s'il veu
 | Si ça tombe | Ce que tu fais |
 |---|---|
 | Le clip ne se lit pas dans l'appli | Ouvrir le fichier MP4 directement (`outils/promo/sortie/`), ou commencer par la page des jeux. |
+| Le clip est sans son | Vérifier que le clip lu est `c-studio_promo_v1_musique.mp4` (le plus récent, en haut de la liste) et non le brouillon muet. |
+| « Demander à la session » est grisé | La session n'écoute pas : le lui demander à l'écrit dans sa fenêtre, ou passer à la demande préparée. |
+| « Lancer » reste bloqué sur la carte graphique | « Lancer sans attendre » dans le panneau de préparation. |
 | Un jeu ne se lance pas depuis sa carte | Passer au suivant sans commenter ; ordre de repli : Nuit Cendrée, CoreDive 3D, Ponganoid, Jeu pour Nino (2D). Lancement manuel possible depuis le dossier du jeu. |
 | La manette n'est pas reconnue | Clavier et souris ; la manette n'est indispensable pour aucune étape. |
 | La voix (dictée ou lecture) ne répond pas | Écrire la demande dans le chat : l'étape garde tout son effet. |
@@ -53,7 +58,7 @@ Ensuite, temps libre : Ponganoid, Jeu pour Nino (2D), l'onglet Consoles s'il veu
 
 ## À préparer d'ici le 21 (ce que ce déroulé suppose)
 
-- Clip final avec musique (E13) ; il est aujourd'hui en brouillon muet.
+- Clip final avec musique (E13) ; depuis le 20/12, `c-studio_promo_v1_musique.mp4` (brouillon de 25 s + `musique_rock.wav`, fondu de fin) est dans l'onglet Vidéos, jamais écouté par un humain.
 - Une demande « déjà traitée » à montrer en secours, avec son résultat visible.
 - Les quatre jeux lancés une fois depuis l'appli sur l'écran 3 (E7), constaté.
 - Un bonus de Nuit Cendrée visible dans l'onglet Assets.

@@ -78,3 +78,27 @@ Trier la Boîte d'entrée (robot qui marche de DESIGN à relire puis intégrer, 
 
 ## Question bloquante pour la session suivante
 Les sessions Sonnet (pilote, DESIGN, maintenance, R&D, Nuit Cendrée, IA_Life) reprennent-elles, et quand ?
+
+---
+# Session du 2026-12-19
+
+## Décisions prises
+- Utilisateur (au téléphone) : consigne d'OrguIA validée, 5 sessions Sonnet en pause, autonomie jusqu'à 17 h ; corrections confiées à opencode ; commits locaux ; tout commiter au `/close` du 20/12.
+- Lanceur OpenCode : 5 lignes de contrôle du drapeau d'arrêt (S048) au lieu du remplacement complet par le template de VibeObs.
+- Aucune consommation Claude entre 4 h et 9 h le 20/12 ; pilote à l'arrêt jusqu'à « REPRISE ».
+
+## Livrables produits ou modifiés
+- `DOCUMENTATION/20_guides/` : 6 guides écrits, 13 mis à jour par opencode (E11), non relus sauf un ; `check_docs` sans écart.
+- `outils/studio/web/` : icône Réglages, onglet Versions de l'Atelier puis version sans défilement (diff non relu) ; `preparation.py` (`ecran_jeux`, pilote) ; 391 tests réussis.
+- `_codex/run_opencode.ps1` (d7a2380) ; `TESTEUR/bilan_e9_repetition.md` (pilote) ; `tests_manuels.md` (section du 19/12) ; `CHANGELOG.md` v0.7.
+
+## Hypothèses validées / invalidées
+- VALIDE : reprise à l'identique au `/start` (7 relancées sur 7).
+- INVALIDE : remplacer le lanceur par le template de VibeObs (2 tests en échec) -> pivot vers l'insertion de 5 lignes.
+- EN ATTENTE : tout ce qui se voit à l'écran (C-Studio non redémarré) ; placement des jeux sur l'écran 3 (constaté par le pilote seul).
+
+## Prochaine étape exacte
+Au retour de l'utilisateur au PC : redémarrer C-Studio avec le bandeau, passer la section du 19/12 de `tests_manuels.md`, relire le diff de l'onglet Versions sans défilement. Puis traiter les deux bloquants du bilan E9 (clip avec musique, écoute du chat) et réveiller le pilote par « REPRISE » pour E12. Relancer l'écoute du chat et la boucle de reprise.
+
+## Question bloquante pour la session suivante
+Quelles sessions réveiller (pilote, DESIGN, 4 Sonnet) ?

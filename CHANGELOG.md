@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.8 — 2026-12-20
+
+### Ajouté
+- C-Studio : mise en page (tranche 29 lot 3 : thème, profils, export/import), 500 tests réussis ; correctif de l'onglet Versions (cartes rognées, changement de page du rail).
+- Préparation du déroulé du 23/12 : section « Secours », étape d'écoute du chat ; clip promo avec musique (brouillon, jamais écouté).
+- Jeu pour Nino : références et planches d'animations régénérées par Codex dans `game_art/propositions_*` (hors dépôt, non intégrées).
+
+### Modifié
+- Guides Titrage et Versions d'assets mis à jour (d27b29f).
+
 ## v0.7 — 2026-12-20
 
 ### Ajouté

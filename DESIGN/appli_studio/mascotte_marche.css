@@ -1,8 +1,0 @@
-.mascotte{width:110px}
-.mascotte .m-bascule{position:fixed;left:auto;right:290px;top:68px}
-.mascotte.m-marche .m-ambiance{animation:m-demarche .5s ease-in-out infinite !important}
-.mascotte.m-marche .m-jambes{animation:none}
-.mascotte.m-marche .m-jambe-g,.mascotte.m-marche .m-pied-g{animation:m-leve .5s ease-in-out infinite}
-.mascotte.m-marche .m-jambe-d,.mascotte.m-marche .m-pied-d{animation:m-leve .5s ease-in-out -.25s infinite}
-@keyframes m-leve{0%,50%,100%{transform:translateY(0)}25%{transform:translateY(-11px)}}
-@keyframes m-demarche{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}

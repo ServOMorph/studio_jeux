@@ -1,6 +1,0 @@
-.app .cards .card:nth-child(7n+2){border-image-source:url('/img/cadre-fiche-2.png')}
-.app .cards .card:nth-child(7n+3){border-image-source:url('/img/cadre-fiche-3.png')}
-.app .cards .card:nth-child(7n+4){border-image-source:url('/img/cadre-fiche-4.png')}
-.app .cards .card:nth-child(7n+5){border-image-source:url('/img/cadre-fiche-5.png')}
-.app .cards .card:nth-child(7n+6){border-image-source:url('/img/cadre-fiche-6.png')}
-.app .cards .card:nth-child(7n+7){border-image-source:url('/img/cadre-fiche-7.png')}

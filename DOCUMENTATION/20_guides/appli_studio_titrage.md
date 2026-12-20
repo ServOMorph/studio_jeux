@@ -2,7 +2,7 @@
 type: guide
 description: Sous-onglet Titrage de C-Studio : répertoire de polices générées, validation, invalidation, détail des titres et demandes à DESIGN
 tags: appli-studio, titrage, polices, utilisation
-maj: 2026-12-19
+maj: 2026-12-20
 ---
 
 # Sous-onglet Titrage
@@ -44,6 +44,7 @@ Depuis le **Répertoire**, un clic sur une carte ouvre le détail de la police :
 ## Limites connues
 
 - Le sous-onglet ne génère ni les images ni les polices : il affiche les fichiers de `DESIGN/appli_studio/titrages.json` et les demandes sont destinées à l'agent qui les traite.
+- État de la source au 2026-12-20 : quatre polices (Enluminure, Pinceau d'aventure, Astrolabe, Enseigne sculptée), chacune avec 12 titres (5 en-têtes et 7 fiches de jeu). Le fichier est versionné par DESIGN, pas par ce guide.
 - Le sous-onglet ne possède pas de commande pour changer l'état d'une demande (`a_faire`, `fait`, `abandonne`) : le serveur expose cette opération, utilisée hors de l'interface.
 - Le détail n'est accessible que par les cartes du Répertoire, donc seulement pour une police validée.
 - Si la source est absente, le message serveur est « Source des titrages introuvable. » ; s'il est illisible ou invalide, « Source des titrages illisible. » ou « Source des titrages invalide. ». Si le serveur ne répond pas, la page affiche « Le serveur du studio ne répond pas. ».

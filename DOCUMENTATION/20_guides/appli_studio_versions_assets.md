@@ -2,14 +2,14 @@
 type: guide
 description: Versions d'assets dans C-Studio : relevé de DESIGN, lecture par l'API versions-assets, aperçus, tri et état de l'interface
 tags: appli-studio, assets, versions
-maj: 2026-12-19
+maj: 2026-12-20
 ---
 
 # Versions d'assets
 
 Décrit le relevé `DESIGN/appli_studio/versions_assets.py` et son fichier `DESIGN/appli_studio/assets_versions.json`, leur lecture par `outils/studio/versions_assets.py` et leur exposition par les routes `/api/versions-assets`. Il s'agit des versions successives d'un même asset 3D, pas des versions de la maquette gérées par `DESIGN/appli_studio/run_versions.py`.
 
-`outils/studio/web/assets.js` n'est plus chargé par `outils/studio/web/index.html` : l'onglet **Versions** qu'il portait n'est plus atteignable dans l'application. La page Assets charge `atelier.js`, avec les onglets 3D, 2D, Sons et Mes variantes ; aucune interface de consultation des versions n'y figure.
+`outils/studio/web/index.html` charge `atelier.js` (onglet Assets) ; `assets.js` n'est plus chargé. L'onglet **Versions** est rattaché à l'Atelier : il fait partie des cinq onglets 3D, 2D, Sons, Mes variantes et Versions.
 
 ## Constitution du relevé (côté DESIGN)
 
@@ -28,9 +28,12 @@ Décrit le relevé `DESIGN/appli_studio/versions_assets.py` et son fichier `DESI
 
 ## Interface
 
-- Aucun écran de C-Studio ne consomme ces routes depuis que `assets.js` n'est plus chargé : ni le catalogue Assets, ni l'éditeur, ni les variantes de `atelier.js` n'affichent le relevé.
-- Pour consulter le relevé, interroger directement `GET /api/versions-assets` et les routes d'aperçu sur le serveur du studio.
-- L'onglet **Versions** décrit par les versions antérieures de ce guide n'existe plus dans l'application ; il faudrait recharger un script dédié pour le rétablir.
+- Onglet **Versions** (groupe Création, Assets) : barre d'onglets, texte d'explication, bouton à bascule **Plusieurs versions seulement** (état `versionMulti`, masque les assets à une seule version), bouton **Actualiser** qui relit `/api/versions-assets`.
+- Résumé : nombre d'assets, nombre d'assets avec plusieurs versions, date du relevé de DESIGN.
+- Colonne de gauche : une puce par asset (nom et nombre de versions), 12 puces par page, pagination ◀ ▶ affichant « page / total ».
+- Zone de droite : le titre de l'asset choisi (« Nom (N versions) ») et ses versions côte à côte, de la plus ancienne à la plus récente. Chaque carte montre l'aperçu (ou « pas d'aperçu »), le modèle (`inconnu` si non tracé), la date au format court (ou « date inconnue ») et le dossier de production.
+- L'aperçu est servi par `/api/versions-assets/<nom>/<indice>/apercu`.
+- Pour consulter le relevé en dehors de l'interface, interroger `GET /api/versions-assets` sur le serveur du studio.
 
 ## Limites
 
@@ -45,4 +48,4 @@ Décrit le relevé `DESIGN/appli_studio/versions_assets.py` et son fichier `DESI
 
 ## Sources
 
-`DESIGN/appli_studio/versions_assets.py`, `DESIGN/appli_studio/assets_versions.json`, `outils/studio/versions_assets.py`, `outils/studio/web/index.html`, `outils/studio/web/atelier.js`, `outils/studio/serveur.py`, `outils/studio/tests/test_versions_assets.py`.
+`DESIGN/appli_studio/versions_assets.py`, `DESIGN/appli_studio/assets_versions.json`, `outils/studio/versions_assets.py`, `outils/studio/web/index.html`, `outils/studio/web/atelier.js`, `outils/studio/web/atelier.css`, `outils/studio/serveur.py`, `outils/studio/tests/test_versions_assets.py`.

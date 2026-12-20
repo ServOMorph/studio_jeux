@@ -142,6 +142,17 @@ def ecran_principal() -> dict | None:
     return next((e for e in moniteurs() if e["principal"]), None)
 
 
+ECRAN_JEUX_X = 1920
+
+
+def ecran_jeux() -> dict | None:
+    """Ecran 3 (coin gauche a x=1920) s'il est branche, sinon l'ecran principal."""
+    from ecrans import moniteurs
+    liste = moniteurs()
+    return next((e for e in liste if e["x"] == ECRAN_JEUX_X and not e["principal"]), None) or \
+        next((e for e in liste if e["principal"]), None)
+
+
 def placer_le_jeu(pids, actif, ecran=None, delai: float = DELAI_FENETRE, periode: float = PERIODE_FENETRE,
                   passes: int = 3) -> bool:
     """Attend la fenetre du jeu puis la met en plein ecran fenetre sur l'ecran principal."""
@@ -152,7 +163,7 @@ def placer_le_jeu(pids, actif, ecran=None, delai: float = DELAI_FENETRE, periode
     faites = 0
     while time.monotonic() < fin and actif() and faites < passes:
         candidates = fenetres_de(set(pids()))
-        cible = ecran or ecran_principal()
+        cible = ecran or ecran_jeux()
         if candidates and cible:
             time.sleep(periode * 2)
             plein_ecran_fenetre(candidates[0][0], cible)

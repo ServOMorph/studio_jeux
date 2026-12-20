@@ -242,3 +242,12 @@ Appuyer sur F5.
 - DESIGN, qui tournait dans VS Code, revient dans un terminal avec sa conversation.
 - Aucun agent ne reprend une action seul : chacun attend un message.
 - Créer le fichier vide `_contexte/pas_de_relance` puis refaire `/start` : rien n'est relancé.
+
+## C-Studio : icône Réglages et onglet Versions de l'Atelier (2026-12-19)
+
+À faire après un redémarrage de C-Studio (bandeau de fermeture, aucun jeu en cours).
+- Menu latéral : le groupe « Réglages » montre une icône (engrenage et clé), dans le même style que les quatre autres ; elle reste lisible quand le groupe est actif.
+- Création, Assets : un cinquième onglet « Versions » apparaît après « Mes variantes ».
+- Onglet Versions : les assets s'affichent avec leurs versions côte à côte, la date et le modèle sous chaque vignette ; « Actualiser » relit la liste.
+- Aucun défilement : la liste tient dans la zone de l'Atelier ; sinon le noter (la zone défile à l'intérieur quand la liste est longue).
+- Les onglets 3D, 2D, Sons et Mes variantes fonctionnent comme avant.

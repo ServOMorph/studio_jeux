@@ -1,7 +1,8 @@
 // Onglet Assets : trouver, ouvrir (3D ou 2D), enregistrer une variante, la retrouver. Remplace assets.js.
 const etatAssets = {
   projets: [], destinations: [], projet: '', categorie: '3d', texte: '', licence: '', dossier: '', format: '', tout: false,
-  page: 1, parPage: 8, filtres: false, donnees: null, variantes: [], asset: null, message: '', demande: 0, versions: null
+  page: 1, parPage: 8, filtres: false, donnees: null, variantes: [], asset: null, message: '', demande: 0, versions: null,
+  versionAsset: null, versionPage: 1, versionMulti: true
 };
 const editeur = { reglage: null, camera: null, section: 'vue', nom: '', variante: '', modele: null, image: null, pause: false, temps: 0, erreur: '', import: null, planche: null, joue: false, demande: 0 };
 const LICENCES = { libre: 'licence libre confirmée', restreint: 'usage restreint', a_verifier: 'licence à vérifier', inconnue: 'licence inconnue' };
@@ -97,17 +98,35 @@ function carteVersion(nom, v) {
     + `<span>${echapper(date)}</span><span class="muted">${echapper(v.source)}</span></figcaption></figure>`;
 }
 
+const VERSIONS_PAR_PAGE = 12;
+
 function listeVersions() {
   const d = etatAssets.versions;
   if (!d) return '<p>Lecture des versions en cours.</p>';
   if (d.erreur) return `<p class="notice">${echapper(d.erreur)}</p>`;
   if (!d.assets.length) return '<p>Aucune version relevée (fichier de DESIGN absent ou vide).</p>';
-  const plusieurs = d.assets.filter(a => a.versions.length > 1);
-  const section = a => `<h3${a.versions.length > 1 ? '' : ' data-pli-replie'}>${echapper(a.nom)} (${a.versions.length})</h3>`
-    + `<div class="versions-rangee">${a.versions.map(v => carteVersion(a.nom, v)).join('')}</div>`;
+  const e = etatAssets;
+  const plusieurs = d.assets.filter(a => a.versions.length > 1).length;
   const releve = d.releve ? new Date(d.releve * 1000).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : 'inconnu';
-  return `<p class="muted">${d.assets.length} assets, dont ${plusieurs.length} avec plusieurs versions &#183; relevé de DESIGN du ${echapper(releve)}</p>`
-    + d.assets.map(section).join('');
+  const visibles = d.assets.filter(a => !e.versionMulti || a.versions.length > 1);
+  const resume = `<p class="muted">${d.assets.length} assets, dont ${plusieurs} avec plusieurs versions &#183; relevé de DESIGN du ${echapper(releve)}</p>`;
+  if (!visibles.length) return resume + '<p class="muted">Aucun asset avec plusieurs versions.</p>';
+  const pages = Math.max(1, Math.ceil(visibles.length / VERSIONS_PAR_PAGE));
+  e.versionPage = Math.max(1, Math.min(e.versionPage, pages));
+  if (!visibles.some(a => a.nom === e.versionAsset)) e.versionAsset = visibles[0].nom;
+  const debut = (e.versionPage - 1) * VERSIONS_PAR_PAGE;
+  const puces = visibles.slice(debut, debut + VERSIONS_PAR_PAGE).map(a => {
+    const active = a.nom === e.versionAsset;
+    return `<button type="button" class="at-versions-puce${active ? ' on' : ''}" data-at="version-asset" data-nom="${echapper(a.nom)}" aria-pressed="${active}">`
+      + `<span>${echapper(a.nom)}</span><b>${a.versions.length}</b></button>`;
+  }).join('');
+  const choisie = visibles.find(a => a.nom === e.versionAsset);
+  return resume
+    + `<div class="at-versions-corps"><div class="at-versions-rail"><div class="at-versions-puces">${puces}</div>`
+    + `<div class="at-versions-pager">${bouton('version-page', '&#9664;', `data-pas="-1" ${e.versionPage > 1 ? '' : 'disabled'}`)}`
+    + `<span>${e.versionPage} / ${pages}</span>${bouton('version-page', '&#9654;', `data-pas="1" ${e.versionPage < pages ? '' : 'disabled'}`)}</div></div>`
+    + `<div class="at-versions-detail"><h3 title="${echapper(choisie.nom)}">${echapper(choisie.nom)} (${choisie.versions.length} versions)</h3>`
+    + `<div class="versions-rangee">${choisie.versions.map(v => carteVersion(choisie.nom, v)).join('')}</div></div></div>`;
 }
 
 async function lireVersions() {
@@ -128,7 +147,9 @@ function catalogue() {
   }).join('');
   if (e.categorie === 'versions') {
     return `<div class="at-barre" role="tablist">${onglets}</div>`
-      + `<div class="at-barre"><span>Les versions d'un même asset, côte à côte, de la plus ancienne à la plus récente.</span>${bouton('actualiser', 'Actualiser')}</div>`
+      + `<div class="at-barre"><span>Les versions d'un même asset, côte à côte, de la plus ancienne à la plus récente.</span>`
+      + `<button type="button" class="action at-versions-filtre${e.versionMulti ? ' on' : ''}" data-at="version-filtre" aria-pressed="${e.versionMulti}">Plusieurs versions seulement</button>`
+      + `${bouton('actualiser', 'Actualiser')}</div>`
       + `<div class="at-versions" id="assets-versions">${listeVersions()}</div>`;
   }
   const filtres = e.filtres && e.categorie !== 'variantes'
@@ -278,7 +299,7 @@ async function chargerAssets() {
 }
 
 function recommencer(changement) {
-  Object.assign(etatAssets, { donnees: null, page: 1, message: '', asset: null }, changement);
+  Object.assign(etatAssets, { donnees: null, page: 1, message: '', asset: null, versionAsset: null, versionPage: 1 }, changement);
   if (etatAssets.categorie === 'versions') etatAssets.versions = null;
   afficherAssets();
   if (etatAssets.categorie === 'versions') { lireVersions(); return; }
@@ -443,6 +464,9 @@ async function agirAsset(cible) {
       if (etatAssets.categorie === 'versions') { etatAssets.versions = null; afficherAssets(); await lireVersions(); break; }
       etatAssets.donnees = null; afficherAssets(); await lireAssets(true); break;
     case 'page': etatAssets.page += Number(d.pas); if (etatAssets.categorie === 'variantes') afficherAssets(); else await lireAssets(); break;
+    case 'version-asset': etatAssets.versionAsset = d.nom; afficherAssets(); break;
+    case 'version-page': etatAssets.versionPage += Number(d.pas); afficherAssets(); break;
+    case 'version-filtre': etatAssets.versionMulti = !etatAssets.versionMulti; etatAssets.versionPage = 1; afficherAssets(); break;
     case 'ouvrir': await ouvrir(etatAssets.donnees.elements.find(a => a.id === d.id)); break;
     case 'variante': {
       const v = etatAssets.variantes.find(x => x.id === d.id);

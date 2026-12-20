@@ -10,6 +10,7 @@ from atelier import brancher_atelier
 from test_assets import ecrire, glb_triangle
 
 ATELIER_JS = Path(__file__).resolve().parents[1] / "web" / "atelier.js"
+ATELIER_CSS = Path(__file__).resolve().parents[1] / "web" / "atelier.css"
 
 
 @pytest.fixture
@@ -102,4 +103,17 @@ def test_onglet_versions_dans_atelier():
     assert re.findall(r"'?(\w+)'?: '[^']+'", onglets) == ["3d", "2d", "son", "variantes", "versions"]
     assert "'Versions'" in onglets
     assert "/api/versions-assets" in source
-    assert "data-pli-replie" in source
+
+
+def test_versions_rail_pagine_et_filtre_sans_defilement():
+    source = ATELIER_JS.read_text(encoding="utf-8")
+    assert "VERSIONS_PAR_PAGE = 12" in source
+    assert 'data-at="version-asset"' in source
+    assert "bouton('version-page'" in source
+    assert "data-at=\"version-filtre\"" in source
+    assert "Plusieurs versions seulement" in source
+    assert "versionAsset: null" in source and "versionPage: 1" in source and "versionMulti: true" in source
+    css = ATELIER_CSS.read_text(encoding="utf-8")
+    regles = [ligne for ligne in css.splitlines() if ".at-versions" in ligne]
+    assert regles and all("overflow:auto" not in ligne for ligne in regles)
+    assert any(ligne.startswith("#assets-page>.at-versions{") for ligne in regles)

@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.7 — 2026-12-20
+
+### Ajouté
+- C-Studio : onglet « Versions » des assets rebranché dans l'Atelier, puis refait sans défilement (un asset à la fois, puces paginées, filtre « Plusieurs versions seulement ») ; icône du bouton Réglages ; jeux lancés sur l'écran 3 (`ecran_jeux` dans `preparation.py`) ; 391 tests réussis.
+- Documentation : 6 guides de C-Studio écrits et 13 mis à jour (E11).
+- Répétition de la démonstration : `TESTEUR/bilan_e9_repetition.md`.
+
+### Corrigé
+- `_codex/run_opencode.ps1` : le lanceur respecte le drapeau d'arrêt de l'utilisateur (code 3).
+
 ## v0.6 — 2026-12-20
 
 ### Ajouté

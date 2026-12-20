@@ -1,12 +1,12 @@
 # Parcours automatique de C-Studio
 
-- URL : http://127.0.0.1:4100/
-- Horodatage : 20261217_210433
-- Passes : 1920x1080, 1280x800
+- URL : http://127.0.0.1:4199
+- Horodatage : 20261219_181714
+- Passes : 1280x720, 1280x800
 
-## Passe 1920x1080
+## Passe 1280x720
 
-### Jeux : réponse non lue (Jeux : Nuit Cendrée, Jeux : Jeu pour Nino (3D, CoreDive))
+### Jeux
 
 | Contrôle | Résultat |
 |---|---|
@@ -18,7 +18,7 @@
 | Contenu vide | non |
 | Éléments qui débordent | 0 |
 | Images cassées | 0 |
-| Pagination | 1 pagination(s), 0 page(s) tournée(s) |
+| Pagination | aucune |
 
 ### Tests
 
@@ -88,13 +88,27 @@
 | Contenu vide | non |
 | Éléments qui débordent | 0 |
 | Images cassées | 0 |
-| Pagination | 1 pagination(s), 0 page(s) tournée(s) |
+| Pagination | 1 pagination(s), 2 page(s) tournée(s) |
 
 ### Vidéos
 
 | Contrôle | Résultat |
 |---|---|
 | Capture | `videos.png` |
+| Erreurs de console | 0 |
+| Erreurs JS (pageerror) | 0 |
+| Requêtes en échec | 0 |
+| Défilement de page | non |
+| Contenu vide | non |
+| Éléments qui débordent | 0 |
+| Images cassées | 0 |
+| Pagination | aucune |
+
+### Radio
+
+| Contrôle | Résultat |
+|---|---|
+| Capture | `radio.png` |
 | Erreurs de console | 0 |
 | Erreurs JS (pageerror) | 0 |
 | Requêtes en échec | 0 |
@@ -116,7 +130,7 @@
 | Contenu vide | non |
 | Éléments qui débordent | 0 |
 | Images cassées | 0 |
-| Pagination | 1 pagination(s), 0 page(s) tournée(s) |
+| Pagination | aucune |
 
 ### Équipe
 
@@ -144,7 +158,7 @@
 | Contenu vide | non |
 | Éléments qui débordent | 0 |
 | Images cassées | 0 |
-| Pagination | 1 pagination(s), 3 page(s) tournée(s) |
+| Pagination | 1 pagination(s), 1 page(s) tournée(s) |
 
 ### Prompts
 
@@ -214,11 +228,11 @@
 | Contenu vide | non |
 | Éléments qui débordent | 0 |
 | Images cassées | 0 |
-| Pagination | aucune |
+| Pagination | 1 pagination(s), 1 page(s) tournée(s) |
 
 ## Passe 1280x800
 
-### Jeux : réponse non lue (Jeux : Nuit Cendrée, Jeux : Jeu pour Nino (3D, CoreDive))
+### Jeux
 
 | Contrôle | Résultat |
 |---|---|
@@ -230,7 +244,7 @@
 | Contenu vide | non |
 | Éléments qui débordent | 0 |
 | Images cassées | 0 |
-| Pagination | 1 pagination(s), 0 page(s) tournée(s) |
+| Pagination | aucune |
 
 ### Tests
 
@@ -300,13 +314,27 @@
 | Contenu vide | non |
 | Éléments qui débordent | 0 |
 | Images cassées | 0 |
-| Pagination | 1 pagination(s), 0 page(s) tournée(s) |
+| Pagination | 1 pagination(s), 1 page(s) tournée(s) |
 
 ### Vidéos
 
 | Contrôle | Résultat |
 |---|---|
 | Capture | `videos_1280.png` |
+| Erreurs de console | 0 |
+| Erreurs JS (pageerror) | 0 |
+| Requêtes en échec | 0 |
+| Défilement de page | non |
+| Contenu vide | non |
+| Éléments qui débordent | 0 |
+| Images cassées | 0 |
+| Pagination | aucune |
+
+### Radio
+
+| Contrôle | Résultat |
+|---|---|
+| Capture | `radio_1280.png` |
 | Erreurs de console | 0 |
 | Erreurs JS (pageerror) | 0 |
 | Requêtes en échec | 0 |
@@ -328,7 +356,7 @@
 | Contenu vide | non |
 | Éléments qui débordent | 0 |
 | Images cassées | 0 |
-| Pagination | 1 pagination(s), 0 page(s) tournée(s) |
+| Pagination | aucune |
 
 ### Équipe
 
@@ -356,7 +384,7 @@
 | Contenu vide | non |
 | Éléments qui débordent | 0 |
 | Images cassées | 0 |
-| Pagination | 1 pagination(s), 3 page(s) tournée(s) |
+| Pagination | aucune |
 
 ### Prompts
 

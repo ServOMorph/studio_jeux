@@ -102,3 +102,27 @@ Au retour de l'utilisateur au PC : redémarrer C-Studio avec le bandeau, passer 
 
 ## Question bloquante pour la session suivante
 Quelles sessions réveiller (pilote, DESIGN, 4 Sonnet) ?
+
+---
+## Dernière session (2026-12-20)
+<!-- Écrasé intégralement par /close. Synthèse < 25 lignes. -->
+# Session du 2026-12-20
+
+## Décisions prises
+- Utilisateur : seule DESIGN rouverte ; ne pas écouter le chat ; Codex gpt-6.3-astra pour refaire les visuels de Jeu pour Nino (accueil, hub, biome 1, animations), title.gd et hub.gd autorisés pour le visuel seul ; 5 références du lot 4 validées ; fermeture de la session [33fad4] validée ; boucle de reprise et écoute du chat arrêtées.
+- Tranche 29 lot 3 (mise en page) intégrée par la session ; diff de l'onglet Versions relu et corrigé ; guides Titrage et Versions mis à jour.
+
+## Livrables produits ou modifiés
+- `outils/studio/` (mise_en_page, atelier) : lot 3 et correctif des cartes, 500 tests, navigateur invisible ; rien vu à l'écran.
+- `DOCUMENTATION/20_guides/` : 2 guides mis à jour (d27b29f).
+- Jeu pour Nino (hors dépôt, non commité) : refonte visuelle accueil, hub, biome 1 ; références et planches d'animations (sol, volant, projectile, gardien 8 sur 9) dans `game_art/propositions_*`, non intégrées.
+
+## Hypothèses validées / invalidées
+- VALIDE : 5 références du lot 4 (utilisateur) ; planches Codex conformes en taille d'après Pillow.
+- EN ATTENTE : fidélité et fluidité des planches, lot 5e partiel, rendu en jeu ; contrôles à l'écran de C-Studio.
+
+## Prochaine étape exacte
+Au retour de l'utilisateur au PC : verdict sur les planches de Jeu pour Nino, fermer la session [33fad4], redémarrer C-Studio avec le bandeau et passer les sections du 19 et du 20/12 de `tests_manuels.md`. Plan Fable du 21/12 (ordre 1 à 11 h) soumis à son accord.
+
+## Question bloquante pour la session suivante
+Les planches de Jeu pour Nino sont-elles à intégrer, à refaire, ou à compléter (mort du gardien, joueur) ?

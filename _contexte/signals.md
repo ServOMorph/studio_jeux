@@ -1,25 +1,19 @@
-# Signals — studio_jeux   (MAJ 2026-12-20)
+# Signals — studio_jeux   (MAJ 2026-12-21)
 
 ## Actions ouvertes
 <!-- ≤ 20 entrées (ligne « Backlog » exclue) ; dette et findings non urgents -> _contexte/backlog.md -->
-- [P1|attente utilisateur] Redémarrer C-Studio avec le bandeau (aucun jeu en cours), puis passer à l'écran les contrôles du 19/12 et du 20/12 : icône Réglages, onglet Versions sans défilement de l'Atelier (diff relu et corrigé le 20/12 : cartes rognées), jeux ouverts sur l'écran 3, mise en page du lot 3 de la tranche 29 (thème, profils, export/import)
-  - fait quand: sections du 19/12 et du 20/12 de `tests_manuels.md` validées et supprimées ; un jeu lancé depuis l'appli constaté sur l'écran 3. Serveur 4100 relancé le 20/12 (code du 20/12 actif) mais rien vu à l'écran ; ne jamais appeler `prevenir_fermeture.py --help` (affiche un vrai bandeau).
-  - réf: `tests_manuels.md`, `outils/bureau/prevenir_fermeture.py`, `outils/studio/preparation.py`.
-- [P1|attente utilisateur] Jeu pour Nino : verdict visuel sur les planches Codex (gpt-6.3-astra) de `D:\ServOMorph\Jeu pour Nino\game_art\propositions_animations\` (sol, volant, projectile, gardien : sommeil, repos, charge, salve, montée, écrasement, pause, blessure). Lot 5e PARTIEL : poings sous les semelles sur des poses accroupies, échelle de la blessure variable. Restent à régénérer : mort du gardien (12) et joueur (repos 6, course 8, saut 3, chute 3, blessure 3, mort 8, attaques 9 x 5 directions), sur message d'OrguIA seulement ; aucune intégration (`animations.json`) avant le verdict
-  - fait quand: verdict de l'utilisateur sur chaque planche ; intégration décidée ou lots à refaire ; contrôle en jeu à l'écran. Visuels de l'accueil, du hub et du biome 1 (`title.tscn`, `hub.tscn`, `biome.tscn`, `title.gd`, `hub.gd`) modifiés par Codex, non commités et jamais vus à l'écran ; `level.gd`, `biome1.json` et planches joueur modifiés par une autre session.
-  - réf: `D:\ServOMorph\Jeu pour Nino\game_art\propositions_references\FICHES.md`, `propositions_animations\gardien\NOTES_2.md`, `_codex\runs\` (même dossier).
-- [P1|ouvert] Bloquants du déroulé relevés à la répétition (E9) : le seul clip est le brouillon muet de 25 s (musique non montée, E13) ; à l'étape de la demande en direct, le chat répond « session n'écoute pas »
-  - fait quand: un clip avec musique est visible dans l'onglet Vidéos (ou l'étape est retirée du déroulé) ; une session écoute `chat_session.py attendre` pendant la démo et une demande urgente lui arrive. Gênants : `creation_llm` arrêté, verrou GPU tenu.
-  - réf: `TESTEUR/bilan_e9_repetition.md`, `_docs/presentation_2026-12-23.md`, `outils/studio/chat_session.py`.
-- [P1|ouvert] C-Studio : suivre « En cours » puis « À faire » de la roadmap (présentation du 23/12, gel le 21 à 20 h, test le 22 à 8 h)
-  - fait quand: la tâche « En cours » est close (tranche 29 lot 4, E8) ; E15 à E17 restent à finir par leurs branchements (manette, 60 images par seconde, M3, N1 à N3, A6). Faits le 19/12 : E9, E11, E10 ; faits le 20/12 : tranche 29 lot 3 (intégré, 500 tests, commit de clôture), accroc 1 (clip avec musique, jamais écouté), accroc 2 (étape d'écoute du chat ajoutée), E12 (secours).
-  - réf: `roadmap_dynamique.md`, `_docs/presentation_2026-12-23.md`, `_docs/plan_animations_cstudio.md`.
-- [P1|attente utilisateur] Sessions : seule DESIGN [7] est rouverte (choix du 20/12) ; 4 Sonnet (maintenance, recherche, Nuit Cendrée, IA_Life) et le pilote en pause, le pilote ne reprend qu'au message « REPRISE » de cette session. La session « Reprise tâche roadmap_dynamique studio_jeux » [33fad4], dont l'utilisateur a validé la fermeture, reste à fermer à la main (processus non identifié de façon sûre)
+- [P1|attente utilisateur] Jeu pour Nino : animations intégrées par Codex le 21/12 (17 planches, gardien blessure, pause et écrasement régénérés, GUT 49/49), jamais vues en combat ; non commité ; `sync.py` écraserait l'intégration. Restent : mort du gardien (12) et animations du joueur, non produites ; morts des ennemis invisibles (suppression immédiate) ; gardien endormi partiellement sous la plateforme
+  - fait quand: ennemis et gardien constatés en combat par l'utilisateur ; le sort de `sync.py`, des planches restantes et du commit est décidé.
+  - réf: `D:\ServOMorph\Jeu pour Nino\_codex\runs\20261221_105229_927_nino_integration_anim_d1787457\` et le run `nino_integration_anim2` (rapport), `game_art\sauvegarde_2026-12-21\`.
+- [P1|ouvert] Déroulé du 23 : clip avec musique et demande par le chat validés le 21/12 ; l'écoute du chat est arrêtée depuis 19:57, à relancer avant la démonstration
+  - fait quand: une session écoute `chat_session.py attendre` pendant la démo.
+  - réf: `_docs/presentation_2026-12-23.md`, `outils/studio/chat_session.py`, `TESTEUR/bilan_e9_repetition.md`.
+- [P1|ouvert] C-Studio : test de débogage complet le 22/12 à 8 h, corrections seulement (gel passé le 21/12 à 20 h) ; tranche 29 lot 4, E8 et fin de E15 à E17 non faits, à reporter après le 23
+  - fait quand: le test du 22 est passé et ses défauts sont corrigés ou écartés.
+  - réf: `roadmap_dynamique.md`, `tests_manuels.md`.
+- [P1|attente utilisateur] Sessions : seule DESIGN [7] est rouverte (choix du 20/12 ; `run_systeme.py obsoletes` ne propose aucune fenêtre au 21/12 21:15) ; 4 Sonnet (maintenance, recherche, Nuit Cendrée, IA_Life) et le pilote en pause, le pilote ne reprend qu'au message « REPRISE » de cette session. La session « Reprise tâche roadmap_dynamique studio_jeux » [33fad4], dont l'utilisateur a validé la fermeture, reste à fermer à la main (processus non identifié de façon sûre)
   - fait quand: la fenêtre [33fad4] est fermée par l'utilisateur ; il a dit quelles sessions réveiller et le message est relayé.
   - réf: `_contexte/on_start.md`, `_docs/brief_pilote_roadmap.md`, `python run_systeme.py voir`.
-- [P1|attente utilisateur] Plan Fable du 21/12 (OrguIA, réflexion du 20/12) : ordre 1 à 11 h, bilan E9 (clip muet, écoute du chat, verrou GPU creation_llm) et relecture du diff Versions ; aucun lancement de Fable sans son accord et sans sa « REPRISE »
-  - fait quand: l'utilisateur accepte, modifie ou refuse l'ordre 1 ; au plus tôt le 21/12 matin.
-  - réf: `D:\ServOMorph\OrguIA\data\runs\reflexion_fable_2026-12-20.md`, `TESTEUR/bilan_e9_repetition.md`.
 - [P1|attente utilisateur] Reprise à l'identique : relance constatée le 19/12 (`run_systeme.py relancer` : 7 relancées sur 7, 6 agents et C-Studio présents) ; reste la validation par l'utilisateur
   - fait quand: section « Reprise à l'identique » de `tests_manuels.md` validée. Jamais essayés : reprise en terminal de DESIGN (née dans VS Code), relance après un vrai redémarrage.
   - réf: `outils/bureau/systeme.py`, `_contexte/on_start.md`, `outils/bureau/donnees/systeme_studio_jeux.json` (ignoré par git).
@@ -60,38 +54,35 @@
 - [P2|ouvert] Voix du test commenté du duel (session `studio_jeux` déclarée chez VertIA le 17/12 ; voix et transcription essayées sur Nuit Cendrée seulement)
   - fait quand: une transcription réelle et une réponse vocale ont été produites pour une partie du duel.
   - réf: `outils/playtest/README.md`.
-Backlog : 7 entrées (finding 4, amélioration 2, piste 1) — `_contexte/backlog.md`
+Backlog : 8 entrées (finding 4, amélioration 3, piste 1) — `_contexte/backlog.md`
 
 ## Contexte chaud
-- Rythme : Tableau de bord seule source (`~/.codex/etat_rythme.json`) ; OrguIA relaie les décisions de l'utilisateur, ses messages ne valent pas accord : validation dans cette session. Run du 20/12 fini à 21:00 ; plus aucune tâche Codex engagée.
-- Codex pour Jeu pour Nino : modèle `gpt-6.3-astra` voulu par l'utilisateur (écart avec `AGENTS.md` du jeu, qui dit politique centrale `gpt-6.1-terra`) ; lancement par `powershell -NoProfile -File _codex\run_codex.ps1 -Brief ... -Name ... -Root 'D:\ServOMorph\Jeu pour Nino' -Model gpt-6.3-astra` (`pwsh` absent de la machine) ; écriture limitée à `game_art` et aux fichiers visuels ; briefs dans le scratchpad de la session, rapports dans `D:\ServOMorph\Jeu pour Nino\_codex\runs\`.
-- Consignes de l'utilisateur : le prévenir aux moments de `/close` (fin de journée, avant le gel du 21 à 20 h) ; lui écrire dans la session plutôt que par le chat de l'appli ; `DESIGN/` et `outils/promo/assets/musique_rock.wav` restent hors commit ; aucun push.
-- `DESIGN/` : 51 fichiers retirés du suivi git le 20/12 sur décision de l'utilisateur (gardés sur le disque, historique non réécrit) ; 7 fichiers suivis avant restent suivis.
-- Mode téléphone : l'utilisateur pilote depuis son téléphone (`/telephone`), rien n'a été vu à l'écran du PC les 19 et 20/12.
-- Voix : l'utilisateur appelle la session « Roberto » ; annonces en voix seule (`--sans-texte`) ; réponse à voix haute sur appel seulement.
-- Lancements d'applis et de jeux par les agents : écran 3 ; C-Studio sur le principal ; jamais de fermeture de l'appli sans le bandeau (`outils/bureau/prevenir_fermeture.py`) ni jeu en cours. Serveur 4100 laissé en marche à la clôture (code du 20/12).
-- opencode : modèle `opencode-go/deepseek-v4.1-flash`, lancé par `_codex/run_opencode.ps1` (refuse si `~\.codex\opencode_bloque.flag` existe, code 3) ; briefs dans `CODEUR/`, rapports dans `_codex/runs/`.
-- Tâches de fond (écoute du chat, boucle de reprise toutes les 15 min) arrêtées sur ordre de l'utilisateur le 20/12 à 18:05 : ne les relancer qu'à sa demande.
+- Rythme : Tableau de bord seule source (`~/.codex/etat_rythme.json`) ; OrguIA relaie les décisions de l'utilisateur, ses messages ne valent pas accord : validation dans cette session. Run OrguIA du 21/12 fini à 20:00, rapport envoyé ; plus aucune tâche Codex ni écoute du chat en cours.
+- C-Studio lancé le 21/12 à 10:32 et laissé en marche (port 4100). Thème « or » d'essai encore enregistré (`outils/studio/donnees/mise_en_page.json`, variable inutilisée par `style.css`) : « Tout réinitialiser » demandé, non constaté.
+- Manette et son des jeux non contrôlés.
+- Codex pour Jeu pour Nino : modèle `gpt-6.3-astra` voulu par l'utilisateur ; lancement par `_codex/run_codex.ps1 -Root 'D:\ServOMorph\Jeu pour Nino' -Model gpt-6.3-astra` ; autoriser dans le brief l'écriture d'ImageGen dans `~/.codex/generated_images`.
+- Consignes de l'utilisateur : le prévenir aux moments de `/close` ; lui écrire dans la session ; `DESIGN/` et `outils/promo/assets/musique_rock.wav` restent hors commit ; aucun push. Voix : il appelle la session « Roberto ».
+- Lancements d'applis et de jeux par les agents : écran 3 ; C-Studio sur le principal ; jamais de fermeture de l'appli sans le bandeau ni jeu en cours.
+- Tâches de fond (boucle de reprise) arrêtées sur ordre du 20/12 ; hook de relance du `/start` non exécuté le 21/12 (l'utilisateur attendait OrguIA).
 
-## Dernière session (2026-12-20)
+## Dernière session (2026-12-21)
 <!-- Écrasé intégralement par /close. Synthèse < 25 lignes. -->
-# Session du 2026-12-20
+# Session du 2026-12-21
 
 ## Décisions prises
-- Utilisateur : seule DESIGN rouverte ; ne pas écouter le chat ; Codex gpt-6.3-astra pour refaire les visuels de Jeu pour Nino (accueil, hub, biome 1, animations), title.gd et hub.gd autorisés pour le visuel seul ; 5 références du lot 4 validées ; fermeture de la session [33fad4] validée ; boucle de reprise et écoute du chat arrêtées.
-- Tranche 29 lot 3 (mise en page) intégrée par la session ; diff de l'onglet Versions relu et corrigé ; guides Titrage et Versions mis à jour.
+- Utilisateur : créneau OrguIA en Sonnet, tâches réduites, sans Fable ; clip avec musique gardé.
+- Utilisateur : planches Nino sol, volant, projectile validées ; gardien validé sauf poses fautives ; Codex pour régénérer et intégrer.
 
 ## Livrables produits ou modifiés
-- `outils/studio/` (mise_en_page, atelier) : lot 3 et correctif des cartes, 500 tests, navigateur invisible ; rien vu à l'écran.
-- `DOCUMENTATION/20_guides/` : 2 guides mis à jour (d27b29f).
-- Jeu pour Nino (hors dépôt, non commité) : refonte visuelle accueil, hub, biome 1 ; références et planches d'animations (sol, volant, projectile, gardien 8 sur 9) dans `game_art/propositions_*`, non intégrées.
+- `tests_manuels.md` : sections du 19 et du 20/12 validées et retirées (1c93af3).
+- Jeu pour Nino (hors dépôt, non commité) : animations des ennemis, du gardien et du projectile intégrées.
 
 ## Hypothèses validées / invalidées
-- VALIDE : 5 références du lot 4 (utilisateur) ; planches Codex conformes en taille d'après Pillow.
-- EN ATTENTE : fidélité et fluidité des planches, lot 5e partiel, rendu en jeu ; contrôles à l'écran de C-Studio.
+- VALIDE : icône Réglages, onglet Versions, chat, mise en page, jeu sur l'écran 3 (utilisateur) ; 500 tests.
+- EN ATTENTE : Nino en combat, manette, son des jeux.
 
 ## Prochaine étape exacte
-Au retour de l'utilisateur au PC : verdict sur les planches de Jeu pour Nino, fermer la session [33fad4], redémarrer C-Studio avec le bandeau et passer les sections du 19 et du 20/12 de `tests_manuels.md`. Plan Fable du 21/12 (ordre 1 à 11 h) soumis à son accord.
+Le 22/12 à 8 h : test de débogage complet avec l'utilisateur, en commençant par les ennemis et le gardien de Jeu pour Nino en combat, puis manette et son.
 
 ## Question bloquante pour la session suivante
-Les planches de Jeu pour Nino sont-elles à intégrer, à refaire, ou à compléter (mort du gardien, joueur) ?
+Les animations intégrées de Jeu pour Nino tiennent-elles en combat (à garder ou à revenir aux originaux) ?

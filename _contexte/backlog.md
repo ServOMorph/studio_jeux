@@ -21,3 +21,6 @@
 - [finding] CoreDive 3D : le robot de test tombe en boucle sur l'escalier en spirale au-dessus du vide (graine 211 du 3e monde avant la correction du gabarit, 120 chutes) ; cause non expliquée, masquée par le changement de forme de la salle
   - fait quand: un parcours robot sur salle en îlots avec la porte « haut » ne chute plus en boucle, ou la cause est écartée.
   - réf: `jeux/coredive_3d/scripts/robot.gd`
+- [amélioration] `telephone` : pour un test manuel, guider un geste à la fois avec les libellés réels de l'écran (retour du 21/12 : « guide moi je ne comprends pas »)
+  - fait quand: la commande est modifiée sur accord ou la piste est écartée.
+  - réf: `.claude/commands/telephone.md`

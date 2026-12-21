@@ -7,11 +7,11 @@ Studio de création de jeu vidéo complet, du début jusqu'à la commercialisati
 Godot 4.5 (GDScript, Forward+), PC Windows ; un projet Godot par jeu dans `jeux/` ; lanceur `python run.py` ; assets Mixamo hors git.
 
 ## État actuel (réécrit intégralement à chaque /close)
-Application « C-Studio » (`python run_studio.py`, Flask 127.0.0.1:4100, fenêtre Edge) : menu en 5 groupes, animations, guidage des tests, onglet Versions sans défilement dans l'Atelier, mise en page (lot 3 de la tranche 29) ; 500 tests réussis le 2026-12-20 ; serveur relancé le 20/12, rien vu à l'écran.
-Reprise à l'identique : `python run_systeme.py relever|voir|choisir|relancer` ; seule DESIGN rouverte le 20/12. Cap : gel le 21/12 à 20 h, test le 22 à 8 h, présentation le 23 à Nino ; mission Com SV avec VibeObs jusqu'au 11/01.
-Jeu pour Nino (`D:\ServOMorph\Jeu pour Nino`, hors dépôt) : refonte visuelle par Codex gpt-6.3-astra le 20/12 (accueil, hub, biome 1 non commités ; planches d'animations dans `game_art/propositions_*`, non intégrées, verdict de l'utilisateur attendu).
-Deux jeux dans `jeux/` : `duel_clairiere` intouchable ; `coredive_3d` modifié sur accord de l'utilisateur, jamais joué par un humain. Outils : `outils/studio/`, `outils/bureau/`, lanceurs `_codex/`, rythme par Tableau de bord via OrguIA. Kit v9.3.
-Suivi : `roadmap_dynamique.md`, `tests_manuels.md`. Base de connaissances : `DOCUMENTATION/INDEX.md` (guides à jour au 20/12).
+Application « C-Studio » (`python run_studio.py`, Flask 127.0.0.1:4100) : 500 tests réussis le 2026-12-21 ; contrôles du 19 et du 20/12 validés à l'écran par l'utilisateur ; gel passé le 21/12 à 20 h.
+Cap : test le 22/12 à 8 h (corrections seulement), présentation le 23 à Nino ; mission Com SV avec VibeObs jusqu'au 11/01. Seule DESIGN rouverte depuis le 20/12.
+Jeu pour Nino (`D:\ServOMorph\Jeu pour Nino`, hors dépôt) : animations des ennemis, gardien et projectile intégrées par Codex le 21/12, non commitées, non vues en combat.
+Deux jeux dans `jeux/` : `duel_clairiere` intouchable ; `coredive_3d` modifié sur accord, jamais joué par un humain. Outils : `outils/studio/`, `outils/bureau/`, lanceurs `_codex/`. Kit v9.3.
+Suivi : `roadmap_dynamique.md`, `tests_manuels.md`. Base de connaissances : `DOCUMENTATION/INDEX.md`.
 
 ## Décisions structurantes (append only — 10 entrées max, 5 lignes max/entrée, archiver au-delà)
 - 2026-12-16 : règles du jeu séparées de l'affichage, scènes construites par le code, pilotes interchangeables (clavier ou robot) ; code commun dans `commun/`, recopié dans chaque jeu.
